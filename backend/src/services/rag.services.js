@@ -53,10 +53,10 @@ const query = async ({ question, sessionId, userId, mode = "grounded" }) => {
         question,
         session_id: sessionId.toString(),
         user_profile: profile,
-        // Pass mode from frontend toggle so Python can honour the user's explicit choice.
-        // Python's detect_mode() still runs but Node's mode acts as a hint/override
-        // when the user explicitly flips the toggle to "general" / "extended".
-        mode,
+        // Python's QueryRequest accepts "grounded" or "general".
+        // The frontend toggle sends "grounded" | "extended" — map "extended" → "general"
+        // so Python's prompt_builder receives the correct mode hint.
+        mode: mode === "extended" ? "general" : "grounded",
       }),
       signal: controller.signal,
     });

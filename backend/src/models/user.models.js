@@ -33,7 +33,7 @@ const userSchema = new mongoose.Schema({
     googleId: {
         type: String
     },
-    avatar: {
+    profilePicture: {
         type: String
     },
     refreshToken: {

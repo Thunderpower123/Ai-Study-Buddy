@@ -1,5 +1,4 @@
 import fitz  # PyMuPDF
-from io import BytesIO
 from utils.logging import get_logger
 
 logger = get_logger(__name__)

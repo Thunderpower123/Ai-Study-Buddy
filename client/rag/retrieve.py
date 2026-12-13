@@ -14,20 +14,14 @@ logger = get_logger(__name__)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# HELPER: expand meta-command into broad sweeping queries
-# Defined BEFORE retrieve_chunks so it's always in scope.
+# HELPER: expand meta-command into broad sweeping queries — unchanged from v1
 # ─────────────────────────────────────────────────────────────────────────────
 
 def _expand_meta_query(meta: str, question: str) -> List[str]:
     """
     For meta-commands, use hand-crafted broad queries instead of Groq expansion.
     These sweep wide across the document rather than targeting a specific topic.
-    Groq would return unhelpful expansions for commands like "quiz me" or "summarise my notes".
-
-    Also handles chapter/topic-specific commands by including the original question
-    so the chapter name/number is embedded alongside the broad sweep.
     """
-    # Always include the original question so chapter/topic references are captured
     base = [question]
 
     if meta == "summarise":
@@ -65,10 +59,10 @@ def _expand_meta_query(meta: str, question: str) -> List[str]:
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# HELPER: retrieval config based on query type
+# HELPER: retrieval config based on pre-resolved meta and detail flags
 # ─────────────────────────────────────────────────────────────────────────────
 
-def _get_retrieval_config(question: str) -> Dict:
+def _get_retrieval_config(meta: Optional[str], is_detail: bool) -> Dict:
     """
     Returns top_k, mmr_top_k, and score_threshold based on query type.
 
@@ -77,14 +71,7 @@ def _get_retrieval_config(question: str) -> Dict:
     | Normal question    |   8   |     5     |      0.5        |
     | Detail / elaborate |  15   |    10     |      0.3        |
     | Meta-command       |  20   |    15     |      0.0        |
-
-    score_threshold=0.0 for meta/detail means we take everything Pinecone returns
-    and let MMR handle diversity filtering. This is critical for broad commands
-    like "summarise my notes" where query-chunk similarity is naturally lower.
     """
-    meta = detect_meta_command(question)
-    is_detail = detect_detail_mode(question)
-
     if meta is not None:
         return {"top_k": 20, "mmr_top_k": 15, "score_threshold": 0.0}
     elif is_detail:
@@ -95,33 +82,33 @@ def _get_retrieval_config(question: str) -> Dict:
 
 # ─────────────────────────────────────────────────────────────────────────────
 # MAIN: retrieve_chunks
+# Returns (context, sources, confidence, meta)
+# meta is returned so chat_service.py doesn't need to call detect_meta_command
+# again — avoids a redundant embedding API call per request.
 # ─────────────────────────────────────────────────────────────────────────────
 
 async def retrieve_chunks(
     question: str,
     session_id: str,
     chat_history: List[Dict] = None
-) -> Tuple[str, List[Dict], str]:
+) -> Tuple[str, List[Dict], str, Optional[str]]:
     """
-    Full retrieval pipeline. Returns (context_string, sources, confidence).
+    Full retrieval pipeline.
+    Returns (context_string, sources, confidence, meta).
 
-    Steps:
-      0. Determine retrieval config (top_k, mmr_top_k, score_threshold)
-      1. Rewrite query (skip for meta-commands — rewriting "quiz me" makes it worse)
-      2. Expand query (hand-crafted for meta, Groq-powered for normal)
-      3. Embed + search Pinecone for each query variant
-      4. Deduplicate results
-      5. MMR selection for diversity
-      6. Build context string + sources + confidence
+    meta is the resolved intent ("notes" | "summarise" | ... | None).
+    Returned so the caller (chat_service) can reuse it without a second
+    detect_meta_command call and a second embedding API call.
     """
     try:
-        config = _get_retrieval_config(question)
+        # Step 0: Detect intent once — result passed to config + expansion
+        meta = await detect_meta_command(question)
+        is_detail = detect_detail_mode(question)
+
+        config = _get_retrieval_config(meta, is_detail)
         top_k = config["top_k"]
         mmr_top_k = config["mmr_top_k"]
         score_threshold = config["score_threshold"]
-
-        meta = detect_meta_command(question)
-        is_detail = detect_detail_mode(question)
 
         logger.info(
             f"Retrieval config | top_k={top_k} mmr_top_k={mmr_top_k} "
@@ -129,7 +116,6 @@ async def retrieve_chunks(
         )
 
         # Step 1: Query rewrite
-        # Skip for meta-commands — "summarise my notes" must not be rewritten
         if meta is None:
             rewritten_question = await rewrite_query(question, chat_history or [])
             logger.info(f"Rewritten query: {rewritten_question}")
@@ -165,7 +151,7 @@ async def retrieve_chunks(
 
         if not all_results:
             logger.info("No relevant chunks found after all query variants.")
-            return "", [], "low"
+            return "", [], "low", meta
 
         # Step 4: Deduplicate by text content
         unique_texts = set()
@@ -179,12 +165,10 @@ async def retrieve_chunks(
         logger.info(f"After dedup: {len(deduped)} unique chunks from {len(all_results)} total")
 
         # Step 5: MMR selection
-        # Re-embed the rewritten question for MMR scoring
         query_vector = await get_embedding(rewritten_question)
         mmr_candidates = [r for r in deduped if r.get("vector")]
 
         if not query_vector or not mmr_candidates:
-            # Fallback: take top chunks by score
             selected = sorted(deduped, key=lambda r: r.get("score", 0), reverse=True)[:mmr_top_k]
             logger.info(f"MMR skipped (no vectors) — using top-{mmr_top_k} by score")
         else:
@@ -220,8 +204,8 @@ async def retrieve_chunks(
             f"avg_score={avg_score:.3f} | confidence={confidence}"
         )
 
-        return context, sources, confidence
+        return context, sources, confidence, meta
 
     except Exception as e:
         logger.error(f"Error during retrieval: {e}")
-        return "", [], "low"
+        return "", [], "low", None

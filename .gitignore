@@ -19,6 +19,8 @@ yarn-error.log*
 # Python / Client
 # ========================
 __pycache__/
+.pytest_cache/
+.ruff_cache/
 *.py[cod]
 *$py.class
 *.pyc
@@ -62,6 +64,11 @@ desktop.ini
 # ========================
 logs/
 *.log
+
+# ========================
+# Docs (kept local)
+# ========================
+*.md
 
 # ========================
 # Misc

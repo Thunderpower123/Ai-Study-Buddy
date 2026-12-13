@@ -19,9 +19,11 @@ import httpx
 import asyncio
 import time
 
+from config.settings import settings
+
 NODE_URL    = "http://localhost:8000"
 PY_URL      = "http://localhost:8001"
-SERVICE_KEY = "studdybuddy_internal_2026"
+SERVICE_KEY = settings.SERVICE_KEY
 
 
 # ── helpers ───────────────────────────────────────────────────────────────────

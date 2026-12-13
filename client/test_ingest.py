@@ -2,6 +2,8 @@ import base64
 import json
 import urllib.request
 
+from config.settings import settings
+
 PDF_PATH = r"C:\Users\HP\Desktop\8051 Microcontroller book Mazidi.pdf"
 
 print("Reading and encoding PDF...")
@@ -23,7 +25,7 @@ req = urllib.request.Request(
     data=payload,
     headers={
         'Content-Type': 'application/json',
-        'x-service-key': 'studdybuddy_internal_2026'
+        'x-service-key': settings.SERVICE_KEY
     }
 )
 

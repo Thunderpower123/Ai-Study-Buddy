@@ -41,6 +41,7 @@ export default function Navbar({
   mode, onModeChange,
   sessionTitle,
   onSidebarToggle,
+  sidebarOpen = false,
   showModeToggle = true,
   // docCount, onFilesClick, filesActive — removed, upload is now in the chat area
 }) {
@@ -65,7 +66,7 @@ export default function Navbar({
         <button className="nav-menu-btn" style={{ display:"flex" }} onClick={onSidebarToggle} title="Toggle sidebar">
           <MenuIco />
         </button>
-        <a href="/dashboard" className="nav-brand">
+        <a href="/dashboard" className={`nav-brand${sidebarOpen ? " sidebar-open" : ""}`}>
           <div className="nav-brand-box">A</div>
           <span>AcadAI</span>
         </a>
@@ -79,7 +80,7 @@ export default function Navbar({
             <button className={`mode-btn ${mode === "grounded" ? "active" : ""}`} onClick={() => onModeChange?.("grounded")}>
               <AnchorIco /> <span>Grounded</span>
             </button>
-            <button className={`mode-btn ext ${mode === "general" ? "active" : ""}`} onClick={() => onModeChange?.("general")}>
+            <button className={`mode-btn ext ${mode === "extended" ? "active" : ""}`} onClick={() => onModeChange?.("extended")}>
               <GlobeIco /> <span>General</span>
             </button>
           </div>

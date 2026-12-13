@@ -3,22 +3,33 @@ from routes.ingest import router as ingest_router
 from routes.query import router as query_router
 from routes.delete_namespace import router as delete_namespace_router
 from routes.delete_document import router as delete_document_router
+from chatbot.intent_detector import warmup_intent_cache
 
 # Create the FastAPI app
 # title and version appear in the auto-generated docs at localhost:8001/docs
 app = FastAPI(
     title="AI Study Buddy — Python Client",
-    version="0.1.0",
+    version="0.2.0",
     description="RAG pipeline service. Handles document ingestion and AI-powered querying."
 )
 
 # Mount routers
 # Each router lives in its own file — main.py only wires things together
-# It never implements logic directly
 app.include_router(ingest_router)
 app.include_router(query_router)
 app.include_router(delete_namespace_router)  # POST /delete-namespace — called on session delete
 app.include_router(delete_document_router)   # POST /delete          — called on document delete
+
+
+@app.on_event("startup")
+async def startup():
+    """
+    Pre-compute intent seed embeddings on server start.
+    Embeds all seed phrases in parallel and caches them in memory.
+    Prevents cold-start latency on the first user query.
+    Without this, the first query after server start pays the init cost (~2-3s).
+    """
+    await warmup_intent_cache()
 
 
 @app.get("/health")

@@ -24,7 +24,9 @@ import pytest
 import httpx
 import asyncio
 
-SERVICE_KEY = "studdybuddy_internal_2026"
+from config.settings import settings
+
+SERVICE_KEY = settings.SERVICE_KEY
 BASE_URL = "http://localhost:8001"
 TEST_SESSION = "test-session-chatbot-001"
 

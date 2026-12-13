@@ -1,34 +1,50 @@
-from pydantic import ConfigDict
-from pydantic_settings import BaseSettings
+import os
+from pathlib import Path
+from typing import Annotated
+
+from pydantic import StringConstraints, ValidationError
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# client/.env regardless of the working directory. ENV_FILE overrides it (tests, deploys).
+_DEFAULT_ENV_FILE = Path(__file__).resolve().parent.parent / ".env"
+
+Required = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
 
 class Settings(BaseSettings):
-    model_config = ConfigDict(env_file=".env")
+    model_config = SettingsConfigDict(
+        env_file=os.environ.get("ENV_FILE", _DEFAULT_ENV_FILE),
+        extra="ignore",
+    )
 
-    # Required — app will crash on startup if missing
-    # This is intentional: you cannot run the client without a service key
-    SERVICE_KEY: str
+    # Required: the service refuses to start without them (see .env.example)
+    SERVICE_KEY: Required
+    OPENAI_API_KEY: Required
+    GROQ_API_KEY: Required
+    PINECONE_API_KEY: Required
+    PINECONE_INDEX_NAME: Required
+    UPSTASH_REDIS_REST_URL: Required
+    UPSTASH_REDIS_REST_TOKEN: Required
 
-    # Optional for now — default to empty string so app starts today without them
-    # These will be filled in when the OpenAI key arrives in ~2 days
-    OPENAI_API_KEY: str = ""
-    GROQ_API_KEY: str = ""
-    PINECONE_API_KEY: str = ""
-    PINECONE_INDEX_NAME: str = ""
+    # Groq helper model (providers retire models; override in .env)
+    GROQ_MODEL: str = "openai/gpt-oss-20b"
+    GROQ_REASONING_EFFORT: str = "low"
 
-    # Upstash Redis — variable names must match .env exactly
-    # Upstash's own SDK uses REST_URL / REST_TOKEN naming
-    UPSTASH_REDIS_REST_URL: str = ""
-    UPSTASH_REDIS_REST_TOKEN: str = ""
-
-    # Port the FastAPI server listens on (read in uvicorn launch or startup logs)
     PORT: int = 8001
-
-    # URL of the Node backend — used for any callbacks if needed
     BACKEND_URL: str = "http://localhost:8000"
 
 
-# Single instance — every other file imports this object
-# Usage: from config.settings import settings
-# Then: settings.OPENAI_API_KEY, settings.SERVICE_KEY, etc.
-settings = Settings()
+def load_settings() -> Settings:
+    try:
+        return Settings()
+    except ValidationError as e:
+        # pydantic's own message echoes input values (secrets), so report names only
+        names = ", ".join(sorted({str(err["loc"][0]) for err in e.errors()}))
+        raise RuntimeError(
+            f"Missing or blank required settings: {names}. "
+            "Set them in client/.env (see client/.env.example)."
+        ) from None
+
+
+# Single instance: from config.settings import settings
+settings = load_settings()

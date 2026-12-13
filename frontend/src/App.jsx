@@ -3,8 +3,8 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
 import StudentDetails from "./pages/StudentDetails";
-import Session from "./pages/SessionPage";   // ✅ ADD
-import Profile from "./pages/Profile";   // ✅ ADD
+import Session from "./pages/SessionPage";
+import Profile from "./pages/Profile";
 
 import ProtectedRoute from "./components/common/ProtectedRoute";
 
@@ -36,7 +36,6 @@ function App() {
         }
       />
 
-      {/* NEW */}
       <Route
         path="/session/:id"
         element={

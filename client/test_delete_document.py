@@ -1,9 +1,11 @@
 import json
 import urllib.request
 
+from config.settings import settings
+
 HEADERS = {
     'Content-Type': 'application/json',
-    'x-service-key': 'studdybuddy_internal_2026'
+    'x-service-key': settings.SERVICE_KEY
 }
 
 def post(url, payload):

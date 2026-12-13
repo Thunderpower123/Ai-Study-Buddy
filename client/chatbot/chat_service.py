@@ -2,7 +2,7 @@ from typing import List
 
 from cache.redis_client import get_chat_history, save_chat_history
 from rag.retrieve import retrieve_chunks
-from chatbot.prompt_builder import build_prompt, detect_meta_command, get_node_mode
+from chatbot.prompt_builder import build_prompt, get_node_mode
 from llm.openai_client import get_chat_response
 
 from schemas.query import QueryRequest, QueryResponse, Source
@@ -26,16 +26,15 @@ async def run_chat(body: QueryRequest) -> QueryResponse:
         logger.info(f"Chat history loaded: {len(chat_history)} messages")
 
         # Step 2: Retrieve chunks
-        # retrieve_chunks scales top_k and score_threshold based on query type
-        context, sources_raw, confidence = await retrieve_chunks(
+        # retrieve_chunks also returns meta so we don't call detect_meta_command twice
+        context, sources_raw, confidence, meta = await retrieve_chunks(
             question,
             session_id,
             chat_history
         )
 
         # Step 3: Handle empty context with specific messages per command type
-        meta = detect_meta_command(question)
-
+        # meta is already resolved from retrieve_chunks — no second embedding call needed
         if not context.strip():
             if meta == "notes":
                 no_doc_answer = (
@@ -69,20 +68,21 @@ async def run_chat(body: QueryRequest) -> QueryResponse:
             return QueryResponse(
                 success=True,
                 answer=no_doc_answer,
-                mode="grounded",   # always Node-safe when returning early
+                mode="grounded",
                 sources=[],
                 confidence="low"
             )
 
         # Step 4: Build prompt
-        # Pass mode_hint so build_prompt can force "extended" when the user
-        # explicitly set the toggle to "general", overriding keyword detection.
-        messages, internal_mode = build_prompt(
+        # build_prompt is ASYNC — must be awaited
+        # Pass meta so build_prompt doesn't need to re-detect intent either
+        messages, internal_mode = await build_prompt(
             question,
             context,
             chat_history,
             user_profile=user_profile,
             mode_hint=mode_hint,
+            resolved_meta=meta,
         )
 
         logger.info(f"Prompt built | internal_mode={internal_mode} | messages={len(messages)}")
@@ -96,7 +96,6 @@ async def run_chat(body: QueryRequest) -> QueryResponse:
 
         # Step 6: Save to Redis history
         # We save even for meta-commands so the student can follow up
-        # ("explain Q3 from the quiz in detail", "add more to the summary", etc.)
         if answer:
             updated_history = chat_history + [
                 {"role": "user", "content": question},

@@ -13,8 +13,10 @@ Usage:
 import json
 import urllib.request
 
+from config.settings import settings
+
 SESSION_ID = "test-session-003"   # ← change to your real session ID
-SERVICE_KEY = "studdybuddy_internal_2026"  # ← must match .env SERVICE_KEY
+SERVICE_KEY = settings.SERVICE_KEY
 BASE_URL = "http://localhost:8001"
 
 

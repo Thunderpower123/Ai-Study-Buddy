@@ -201,7 +201,7 @@ export default function SessionPage() {
             </button>
             <span className="sp-chat-title">{session?.title || "Chat"}</span>
             <span className={`sp-mode-badge ${mode}`}>
-              {mode === "grounded" ? "⚓ Grounded" : "🌐 General"}
+              {mode === "grounded" ? "⚓ Grounded" : "🌐 Extended"}
             </span>
           </div>
 
@@ -236,9 +236,9 @@ export default function SessionPage() {
                   {m.confidence && (
                     <div className="sp-conf">
                       <span className="sp-conf-dot" style={{
-                        background: m.confidence >= 0.8 ? "var(--ok)" : m.confidence >= 0.5 ? "var(--warn)" : "var(--err)"
+                        background: m.confidence === "high" ? "var(--ok)" : m.confidence === "medium" ? "var(--warn)" : "var(--err)"
                       }} />
-                      {Math.round(m.confidence * 100)}% confident · {m.mode}
+                      {m.confidence} confidence · {m.mode}
                     </div>
                   )}
                 </div>
@@ -292,7 +292,7 @@ export default function SessionPage() {
             <p className="sp-input-hint">
               {mode === "grounded"
                 ? "⚓ Grounded — answers strictly from your uploaded documents"
-                : "🌐 General — extends your notes with broader knowledge"
+                : "🌐 Extended — extends your notes with broader knowledge"
               }
             </p>
           </div>

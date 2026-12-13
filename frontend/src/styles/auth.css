@@ -85,16 +85,13 @@
 .auth-right {
   background: var(--bg, #f7f9f4);
   display: flex;
-  flex-direction: column; /* Add this */
-  /* align-items: center;     <-- REMOVE this */
-  /* justify-content: center; <-- REMOVE this */
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   padding: 1.5rem;
   position: relative;
-
-  align-items: center;
-  justify-content:flex-start;
-  height: 100vh;          /* Change from min-height to strict height */
-  overflow-y: auto;       /* This will now trigger the scrollbar correctly */
+  height: 100vh;
+  overflow-y: auto;
   scrollbar-width: thin;
 }
 .auth-right::before {
@@ -116,6 +113,8 @@
   box-shadow: 0 8px 40px rgba(28,47,28,0.08);
   position: relative; z-index:1;
   animation: cardIn 0.6s 0.1s cubic-bezier(0.16,1,0.3,1) both;
+  /* Smooth height transitions when switching tabs */
+  transition: min-height 0.35s cubic-bezier(0.16,1,0.3,1);
 }
 [data-theme="dark"] .auth-card {
   background: #161b22;
@@ -141,6 +140,29 @@
 .auth-tab.active { background:#fff; color:#1c2f1c; box-shadow:0 1px 6px rgba(28,47,28,0.09); }
 [data-theme="dark"] .auth-tab       { color: #556070; }
 [data-theme="dark"] .auth-tab.active{ background:#1c2333; color:#e6edf3; }
+
+/* ── Tab content transition ─────────────────────── */
+.auth-tab-body {
+  animation: tabSlideIn 0.3s cubic-bezier(0.16,1,0.3,1) both;
+}
+.auth-tab-body.slide-left {
+  animation: tabSlideInFromRight 0.32s cubic-bezier(0.16,1,0.3,1) both;
+}
+.auth-tab-body.slide-right {
+  animation: tabSlideInFromLeft 0.32s cubic-bezier(0.16,1,0.3,1) both;
+}
+@keyframes tabSlideIn {
+  from { opacity:0; transform:translateY(10px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+@keyframes tabSlideInFromRight {
+  from { opacity:0; transform:translateX(28px); }
+  to   { opacity:1; transform:translateX(0); }
+}
+@keyframes tabSlideInFromLeft {
+  from { opacity:0; transform:translateX(-28px); }
+  to   { opacity:1; transform:translateX(0); }
+}
 
 /* Form heading */
 .auth-form-head { margin-bottom:1.25rem; }
@@ -214,7 +236,7 @@
 @media (max-width:900px) {
   .auth-root { grid-template-columns:1fr; height:auto; min-height:100vh; overflow-y:auto; }
   .auth-left { height:auto; min-height:auto; padding:1.5rem; }
-  .auth-right { height:auto; padding:1.5rem 1rem 2rem; overflow:visible; align-items:flex-start; }
+  .auth-right { height:auto; padding:1.5rem 1rem 2rem; overflow:visible; justify-content:flex-start; align-items:center; }
   .auth-features { display:none; }
   .auth-hero-title { font-size:1.75rem; }
   .auth-card { max-width:100%; }

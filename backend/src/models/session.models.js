@@ -10,6 +10,11 @@ const sessionSchema = new mongoose.Schema({
         type: String,
         required: true,
     },
+    lastMode: {
+        type: String,
+        enum: ["grounded", "extended"],
+        default: "grounded",
+    },
 }, { timestamps: true });
 
 export const Session = mongoose.model("Session", sessionSchema);

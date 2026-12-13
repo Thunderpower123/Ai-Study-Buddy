@@ -21,6 +21,10 @@ const messageSchema = new mongoose.Schema({
         },
     ],
     confidence: {
+        // Python client returns a string label: "high" | "medium" | "low"
+        // (see rag/retrieve.py — confidence is derived from avg Pinecone score)
+        // Do NOT use Number here — Mongoose will reject the string and every
+        // assistant message save will silently fail.
         type: String,
         enum: ["high", "medium", "low"],
     },

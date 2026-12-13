@@ -83,7 +83,8 @@ export default function AuthPage() {
   const navigate = useNavigate();
   const { setUser } = useAuth();
 
-  const [tab,     setTab]     = useState("login");
+  const [tab,       setTab]       = useState("login");
+  const [slideDir,  setSlideDir]  = useState("");
   const [showPw,  setShowPw]  = useState(false);
   const [showPw2, setShowPw2] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -100,7 +101,7 @@ export default function AuthPage() {
       const { data } = await loginUser(loginForm);
       const u = data.data ?? data.user ?? data;
       setUser(u);
-      navigate(u.isProfileComplete ? "/dashboard" : "/student-details");
+      navigate("/dashboard");
     } catch (e) {
       setError(e.response?.data?.message || "Invalid email or password.");
     } finally { setLoading(false); }
@@ -134,7 +135,12 @@ export default function AuthPage() {
     } finally { setLoading(false); }
   };
 
-  const switchTab = (t) => { setTab(t); setError(""); };
+  const switchTab = (t) => {
+    if (t === tab) return;
+    setSlideDir(t === "register" ? "slide-left" : "slide-right");
+    setTab(t);
+    setError("");
+  };
 
   return (
     <div className="auth-root">
@@ -193,7 +199,7 @@ export default function AuthPage() {
 
           {/* LOGIN */}
           {tab === "login" && (
-            <>
+            <div className={`auth-tab-body ${slideDir}`}>
               <div className="auth-form-head">
                 <h2>Welcome back</h2>
                 <p>No account? <span onClick={() => switchTab("register")}>Sign up free</span></p>
@@ -230,12 +236,12 @@ export default function AuthPage() {
                     width="100%" text="continue_with" shape="rectangular" theme="outline" />
                 </div>
               </form>
-            </>
+            </div>
           )}
 
           {/* REGISTER */}
           {tab === "register" && (
-            <>
+            <div className={`auth-tab-body ${slideDir}`}>
               <div className="auth-form-head">
                 <h2>Create account</h2>
                 <p>Already have one? <span onClick={() => switchTab("login")}>Sign in</span></p>
@@ -299,7 +305,7 @@ export default function AuthPage() {
                     width="100%" text="continue_with" shape="rectangular" theme="outline" />
                 </div>
               </form>
-            </>
+            </div>
           )}
         </div>
       </div>

@@ -1,7 +1,7 @@
 /* frontend/src/styles/Navbar.css */
 
 .navbar {
-  height: 56px;
+  height: 64px;
   display: flex; align-items: center; justify-content: space-between;
   padding: 0 1.25rem;
   background: var(--bg-surface);
@@ -117,8 +117,12 @@
 }
 [data-theme="dark"] .dark-toggle-pill { background: var(--ac); color: #fff; }
 
+/* Hide brand in navbar when sidebar is open (desktop) — avoids duplicate AcadAI */
+.nav-brand.sidebar-open { display: none; }
+
 /* Responsive */
 @media (max-width: 768px) {
+  .nav-brand.sidebar-open { display: flex; } /* always show on mobile */
   /* hamburger already always visible */
   .nav-brand span { display: none; }
   .nav-session-title { display: none; }

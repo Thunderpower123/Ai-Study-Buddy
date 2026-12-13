@@ -1,5 +1,8 @@
 import connectDB from "./db/index.js";
 import { app } from './app.js';
+import { assertEnv } from "./config/env.js";
+
+assertEnv();
 
 connectDB()
   .then(() => {

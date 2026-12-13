@@ -198,7 +198,9 @@ async def test_get_chat_response_returns_text():
 
 
 # ── 8. Full /ingest endpoint (LIVE HTTP — server must be running on :8001) ───
-SERVICE_KEY = "studdybuddy_internal_2026"
+from config.settings import settings
+
+SERVICE_KEY = settings.SERVICE_KEY
 BASE_URL = "http://localhost:8001"
 
 

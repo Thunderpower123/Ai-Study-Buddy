@@ -1,99 +1,13 @@
 import re
 from typing import Optional, List
 
-# ─────────────────────────────────────────────────────────────────────────────
-# META-COMMAND KEYWORD LISTS
-# These are instructions TO the AI, not questions ABOUT content.
-# Order matters — more specific patterns first.
-# ─────────────────────────────────────────────────────────────────────────────
+from chatbot.intent_detector import detect_intent, detect_extended_mode_semantic
+from utils.logging import get_logger
 
-META_NOTES = [
-    # Catches: "give me detailed notes", "make notes on chapter 1", "notes for chapter 2"
-    # Must come before META_SUMMARISE to avoid "notes" being swallowed by summary logic
-    "give me notes",
-    "make notes",
-    "create notes",
-    "generate notes",
-    "write notes",
-    "detailed notes",
-    "notes for",
-    "notes on",
-    "notes from",
-    "make me notes",
-    "give notes",
-]
-
-META_SUMMARISE = [
-    "summarise my notes",
-    "summarize my notes",
-    "summarise these notes",
-    "summarize these notes",
-    "summarise the notes",
-    "summarize the notes",
-    "summarise everything",
-    "summarize everything",
-    "give me a summary",
-    "give a summary",
-    "summary of my notes",
-    "summary of notes",
-    "what are my notes about",
-    "what is in my notes",
-    "overview of my notes",
-    "overview of the notes",
-]
-
-META_KEY_CONCEPTS = [
-    "explain key concepts",
-    "key concepts",
-    "what are the key concepts",
-    "list key concepts",
-    "important concepts",
-    "main concepts",
-    "core concepts",
-    "what are the main topics",
-    "main topics",
-    "important topics",
-    "list topics",
-    "what topics are covered",
-    "topics covered",
-]
-
-META_QUIZ = [
-    "quiz me",
-    "quiz me on",
-    "quiz on",
-    "give me a quiz",
-    "give quizzes",
-    "give me quizzes",
-    "test me",
-    "test me on",
-    "create a quiz",
-    "generate a quiz",
-    "make a quiz",
-    "ask me questions",
-    "give me questions",
-    "practice questions",
-    "generate questions",
-    "questions on",
-    "questions for",
-]
-
-META_STUDY_PLAN = [
-    "create a study plan",
-    "make a study plan",
-    "study plan",
-    "help me study",
-    "how should i study",
-    "how do i study this",
-    "plan my study",
-    "what should i study first",
-    "study schedule",
-    "learning plan",
-]
+logger = get_logger(__name__)
 
 # ─────────────────────────────────────────────────────────────────────────────
-# DETAIL-LEVEL DETECTION
-# "explain in detail", "elaborate", "deep dive" → more chunks, richer prompt
+# DETAIL-LEVEL DETECTION — stays keyword-based (unambiguous, no false positives)
 # ─────────────────────────────────────────────────────────────────────────────
 
 DETAIL_KEYWORDS = [
@@ -118,34 +32,44 @@ DETAIL_KEYWORDS = [
     "explain fully",
 ]
 
-# ─────────────────────────────────────────────────────────────────────────────
-# EXTENDED MODE DETECTION
-# Notes + general knowledge
-# ─────────────────────────────────────────────────────────────────────────────
 
-EXTENDED_KEYWORDS = [
-    "explain further",
-    "explain more",
-    "tell me more",
-    "simplify",
-    "in simple terms",
-    "real world example",
-    "give me an example",
-    "example of this",
-    "why does",
-    "how does",
-    "can you explain",
-    "i don't understand",
-    "i dont understand",
-    "what do you mean",
-    "more detail",
-    "break it down",
-    "make it simpler",
-    "easier to understand",
-]
+def detect_detail_mode(question: str) -> bool:
+    """Returns True if the user wants an in-depth explanation. Sync — still keyword-based."""
+    q = question.lower()
+    return any(kw in q for kw in DETAIL_KEYWORDS)
+
 
 # ─────────────────────────────────────────────────────────────────────────────
-# SYSTEM PROMPTS
+# ASYNC WRAPPERS
+# ─────────────────────────────────────────────────────────────────────────────
+
+async def detect_meta_command(question: str) -> Optional[str]:
+    """
+    Async. Returns intent string or None.
+    Uses semantic cosine similarity via intent_detector.py.
+    Returns: "notes" | "summarise" | "key_concepts" | "quiz" | "study_plan" | None
+    """
+    return await detect_intent(question)
+
+
+async def detect_extended_mode(question: str, mode_hint: Optional[str] = None) -> bool:
+    """
+    Async. Returns True if extended mode should be used.
+
+    BUG FIX — toggle override priority:
+      mode_hint == "grounded" → ALWAYS False  (user explicitly chose grounded)
+      mode_hint == "general"  → ALWAYS True   (user explicitly chose extended)
+      mode_hint == None       → use semantic detection
+    """
+    if mode_hint == "grounded":
+        return False
+    if mode_hint == "general":
+        return True
+    return await detect_extended_mode_semantic(question)
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# SYSTEM PROMPTS — completely unchanged from v1
 # ─────────────────────────────────────────────────────────────────────────────
 
 GROUNDED_SYSTEM_PROMPT = """
@@ -407,53 +331,28 @@ NOTES:
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# DETECTION FUNCTIONS
+# MODE → NODE-SAFE MODE MAPPING — unchanged from v1
 # ─────────────────────────────────────────────────────────────────────────────
 
-def detect_meta_command(question: str) -> Optional[str]:
-    """
-    Returns the meta-command type if the question is a meta-command, else None.
-
-    Returns: "notes" | "summarise" | "key_concepts" | "quiz" | "study_plan" | None
-
-    Priority: notes > quiz > summarise > key_concepts > study_plan
-    "notes" is checked first so "give me detailed notes" doesn't fall into summarise.
-    "quiz" is checked before key_concepts so "quiz me on key concepts" → quiz, not key_concepts.
-    """
-    q = question.lower().strip()
-
-    for kw in META_NOTES:
-        if kw in q:
-            return "notes"
-    for kw in META_QUIZ:
-        if kw in q:
-            return "quiz"
-    for kw in META_SUMMARISE:
-        if kw in q:
-            return "summarise"
-    for kw in META_KEY_CONCEPTS:
-        if kw in q:
-            return "key_concepts"
-    for kw in META_STUDY_PLAN:
-        if kw in q:
-            return "study_plan"
-    return None
+NODE_MODE_MAP = {
+    "grounded":     "grounded",
+    "extended":     "extended",
+    "detail":       "extended",
+    "notes":        "grounded",
+    "summarise":    "grounded",
+    "key_concepts": "grounded",
+    "quiz":         "grounded",
+    "study_plan":   "grounded",
+}
 
 
-def detect_detail_mode(question: str) -> bool:
-    """Returns True if the user wants an in-depth explanation."""
-    q = question.lower()
-    return any(kw in q for kw in DETAIL_KEYWORDS)
-
-
-def detect_extended_mode(question: str) -> bool:
-    """Returns True if the user wants to go beyond the notes."""
-    q = question.lower()
-    return any(kw in q for kw in EXTENDED_KEYWORDS)
+def get_node_mode(internal_mode: str) -> str:
+    """Returns the Node-safe mode string for saving in MongoDB."""
+    return NODE_MODE_MAP.get(internal_mode, "grounded")
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# PROFILE BUILDER
+# PROFILE BUILDER — unchanged from v1
 # ─────────────────────────────────────────────────────────────────────────────
 
 def _build_profile_section(user_profile) -> str:
@@ -487,61 +386,50 @@ def _build_profile_section(user_profile) -> str:
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# MODE → NODE-SAFE MODE MAPPING
-# message.models.js in Node only accepts enum ["grounded", "extended"].
-# We use richer internal modes for routing but must map them back before returning.
+# MAIN BUILD FUNCTION — ASYNC
+#
+# Priority: notes > quiz > summarise > key_concepts > study_plan > detail > extended > grounded
+#
+# resolved_meta: if already detected by retrieve_chunks, pass it in to avoid
+#   a third embedding API call. If None is passed and not yet resolved, it will
+#   be detected here. This keeps build_prompt usable standalone in tests too.
 # ─────────────────────────────────────────────────────────────────────────────
 
-# Internal mode → what gets saved in MongoDB Message document
-# "grounded" = answer from notes only
-# "extended" = goes beyond notes
-NODE_MODE_MAP = {
-    "grounded":    "grounded",
-    "extended":    "extended",
-    "detail":      "extended",   # detail = extended explanation
-    "notes":       "grounded",   # notes are strictly from uploaded content
-    "summarise":   "grounded",   # summary is from notes only
-    "key_concepts":"grounded",   # concept extraction from notes
-    "quiz":        "grounded",   # quiz is from notes only
-    "study_plan":  "grounded",   # study plan from notes
-}
-
-
-def get_node_mode(internal_mode: str) -> str:
-    """Returns the Node-safe mode string for saving in MongoDB."""
-    return NODE_MODE_MAP.get(internal_mode, "grounded")
-
-
-# ─────────────────────────────────────────────────────────────────────────────
-# MAIN BUILD FUNCTION
-# ─────────────────────────────────────────────────────────────────────────────
-
-def build_prompt(
+async def build_prompt(
     question: str,
     context: str,
     chat_history: List[dict],
     user_profile=None,
     mode_hint: Optional[str] = None,
+    resolved_meta: Optional[str] = None,  # pass from retrieve_chunks to avoid re-detection
 ) -> tuple:
     """
-    Returns (messages, internal_mode).
+    Async. Returns (messages, internal_mode).
 
-    internal_mode is used by:
-      - openai_client.py  → to scale max_tokens
-      - chat_service.py   → to call get_node_mode() before returning to Node
-
-    Priority: notes > quiz > summarise > key_concepts > study_plan > detail > extended > grounded
-
-    mode_hint: optional string from the Node frontend toggle ("grounded" | "general").
-      When the user explicitly flips the toggle to "general", we treat it as
-      "extended" mode — overriding keyword detection — unless a meta-command or
-      detail-level keyword takes higher priority.
+    resolved_meta: already-computed intent from retrieve_chunks.
+        If provided, skips detect_meta_command entirely (saves 1 embedding call).
+        If not provided (e.g. in tests), detects it here.
     """
     profile_section = _build_profile_section(user_profile)
-    meta = detect_meta_command(question)
+
+    # Use pre-resolved meta if provided, otherwise detect
+    if resolved_meta is not None:
+        meta = resolved_meta
+    else:
+        meta = await detect_meta_command(question)
+
+    # Detect detail mode (sync keyword — still accurate, no false positives)
     is_detail = detect_detail_mode(question)
-    # Honour the frontend toggle: "general" hint forces extended mode
-    is_extended = detect_extended_mode(question) or (mode_hint == "general")
+
+    # Detect extended mode only when meta and detail haven't fired
+    is_extended = False
+    if meta is None and not is_detail:
+        is_extended = await detect_extended_mode(question, mode_hint)
+
+    logger.info(
+        f"Prompt mode resolution | meta={meta} | detail={is_detail} | "
+        f"extended={is_extended} | mode_hint={mode_hint}"
+    )
 
     if meta == "notes":
         mode = "notes"

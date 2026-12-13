@@ -165,10 +165,11 @@ export const googleLogin = asyncHandler(async (req, res) => {
     let user = await User.findOne({ $or: [{ googleId: sub }, { email }] });
 
     if (!user) {
-        user = await User.create({ name, email, googleId: sub, avatar: picture, provider: "google" });
+        user = await User.create({ name, email, googleId: sub, profilePicture: picture, provider: "google" });
     } else if (!user.googleId) {
         user.googleId = sub;
         user.provider = "google";
+        user.profilePicture = picture;   // sync Google avatar on first Google login for existing email
         await user.save({ validateBeforeSave: false });
     }
 

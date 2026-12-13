@@ -22,12 +22,24 @@ export const sendMessage = asyncHandler(async (req, res) => {
     throw new ApiError(404, "Session not found");
   }
 
+  // Persist the mode the user was using so the next page load restores it
+  if (session.lastMode !== (mode || "grounded")) {
+    session.lastMode = mode || "grounded";
+    await session.save({ validateBeforeSave: false });
+  }
+
   // ✅ 1. Save USER message
   const userMessage = await Message.create({
     sessionId,
     role: "user",
     content
   });
+
+  // Auto-title the session from the first user message
+  if (session.title === "New Session") {
+    session.title = content.length > 50 ? content.slice(0, 50) + "…" : content;
+    await session.save({ validateBeforeSave: false });
+  }
 
   // ✅ 2. Call RAG service (Python client)
   const ragResponse = await ragService.query({

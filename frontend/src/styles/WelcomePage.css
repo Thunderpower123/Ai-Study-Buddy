@@ -1,0 +1,56 @@
+/* frontend/src/styles/WelcomePage.css */
+
+.wlc-root {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+.wlc-card {
+  text-align: center;
+  animation: wlcFade 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes wlcFade {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.wlc-greeting {
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--ac);
+  margin: 0 0 6px;
+}
+
+.wlc-name {
+  font-family: 'Lora', serif;
+  font-size: 2.4rem;
+  font-weight: 700;
+  color: var(--tx);
+  margin: 0 0 10px;
+}
+
+.wlc-sub {
+  font-size: 0.95rem;
+  color: var(--tx-3);
+  margin: 0 0 2rem;
+}
+
+.wlc-btn {
+  background: var(--ac);
+  color: #fff;
+  border: none;
+  padding: 0.85rem 2rem;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.wlc-btn:hover { opacity: 0.85; }

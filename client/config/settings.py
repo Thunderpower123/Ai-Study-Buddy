@@ -31,7 +31,7 @@ class Settings(BaseSettings):
     GROQ_REASONING_EFFORT: str = "low"
 
     # OpenAI models. A new embedding model means re-embedding every document.
-    OPENAI_CHAT_MODEL: str = "gpt-4o-mini"
+    OPENAI_CHAT_MODEL: str = "gpt-6-luna"
     OPENAI_EMBEDDING_MODEL: str = "text-embedding-3-small"
 
     PORT: int = 8001

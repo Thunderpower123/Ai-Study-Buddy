@@ -112,7 +112,8 @@ async def get_chat_response(messages: List[Dict], mode: str = "grounded") -> str
         response = await client.chat.completions.create(
             model=settings.OPENAI_CHAT_MODEL,
             messages=messages,
-            max_tokens=max_tokens,
+            max_completion_tokens=max_tokens,
+            reasoning_effort="none",
             temperature=0.3
         )
 

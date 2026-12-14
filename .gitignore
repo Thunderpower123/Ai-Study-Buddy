@@ -76,4 +76,7 @@ logs/
 .cache/
 coverage/
 
+# Eval corpus: course documents, kept local
+client/eval/corpus/
+
 .env

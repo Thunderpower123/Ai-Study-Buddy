@@ -78,5 +78,6 @@ coverage/
 
 # Eval corpus: course documents, kept local
 client/eval/corpus/
+client/eval/local/
 
 .env

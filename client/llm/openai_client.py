@@ -28,7 +28,7 @@ def _clean_text(text: str) -> str:
 async def get_embedding(text: str) -> List[float]:
     """
     Generates an embedding vector for the given text.
-    Model: text-embedding-3-small (~1536 dimensions)
+    Model: settings.OPENAI_EMBEDDING_MODEL
     """
     try:
         cleaned = _clean_text(text)
@@ -37,11 +37,11 @@ async def get_embedding(text: str) -> List[float]:
             return []
 
         response = await client.embeddings.create(
-            model="text-embedding-3-small",
+            model=settings.OPENAI_EMBEDDING_MODEL,
             input=cleaned
         )
         embedding = response.data[0].embedding
-        logger.info("Embedding generated successfully.")
+        logger.info(f"Embedding generated | model={settings.OPENAI_EMBEDDING_MODEL}")
         return embedding
 
     except Exception as e:
@@ -70,7 +70,7 @@ async def get_embeddings_batch(texts: List[str]) -> List[List[float]]:
         indices, valid_texts = zip(*indexed)
 
         response = await client.embeddings.create(
-            model="text-embedding-3-small",
+            model=settings.OPENAI_EMBEDDING_MODEL,
             input=list(valid_texts)
         )
 
@@ -78,7 +78,7 @@ async def get_embeddings_batch(texts: List[str]) -> List[List[float]]:
         for rank, original_idx in enumerate(indices):
             result[original_idx] = response.data[rank].embedding
 
-        logger.info(f"Batch embedding complete: {len(valid_texts)}/{len(texts)} texts embedded.")
+        logger.info(f"Batch embedding complete: {len(valid_texts)}/{len(texts)} texts embedded | model={settings.OPENAI_EMBEDDING_MODEL}")
         return result
 
     except Exception as e:
@@ -90,7 +90,7 @@ async def get_embeddings_batch(texts: List[str]) -> List[List[float]]:
 async def get_chat_response(messages: List[Dict], mode: str = "grounded") -> str:
     """
     Generates a chat completion from OpenAI.
-    Model: gpt-4o-mini
+    Model: settings.OPENAI_CHAT_MODEL
 
     max_tokens scales with mode:
     - Long output modes (quiz, summarise, notes, study plan): 4000 tokens
@@ -107,10 +107,10 @@ async def get_chat_response(messages: List[Dict], mode: str = "grounded") -> str
         # Scale token limit based on what GPT needs to produce
         max_tokens = 4000 if mode in LONG_OUTPUT_MODES else 1500
 
-        logger.info(f"Chat request | mode={mode} | max_tokens={max_tokens}")
+        logger.info(f"Chat request | model={settings.OPENAI_CHAT_MODEL} | mode={mode} | max_tokens={max_tokens}")
 
         response = await client.chat.completions.create(
-            model="gpt-4o-mini",
+            model=settings.OPENAI_CHAT_MODEL,
             messages=messages,
             max_tokens=max_tokens,
             temperature=0.3

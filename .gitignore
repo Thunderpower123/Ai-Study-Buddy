@@ -81,4 +81,7 @@ client/eval/corpus/
 client/eval/local/
 client/venv-eval/
 
+# Word documents (course notes and project docs stay local)
+*.docx
+
 .env

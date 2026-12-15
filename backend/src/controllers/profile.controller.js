@@ -29,14 +29,15 @@ export const upsertProfile = asyncHandler(async (req, res) => {
   // also present. A user updating only their interests would lose their data.
   // Now we build the update object independently and only write if there's
   // actually something to update.
+  //
+  // NOTE: interests belongs to UserProfile only (richer profile injection).
+  // StudentDetails.interests is the onboarding copy — we do NOT overwrite it
+  // here to avoid double-storing and dedup headaches in Profile.jsx.
   const studentUpdate = {
     ...(education     && { education }),
     ...(stream        && { stream }),
     ...(yearOfPassing && { yearOfPassing: Number(yearOfPassing) }),
     ...(courseBranch  && { courseBranch }),
-    // interests belongs to StudentDetails — update it whenever it's provided,
-    // regardless of whether other education fields are present
-    ...(interests !== undefined && { interests }),
   };
 
   if (Object.keys(studentUpdate).length > 0) {

@@ -137,25 +137,35 @@ def test_mmr_top_k_respected():
 
 
 # ── 4. Prompt Builder ────────────────────────────────────────────────────────
-def test_prompt_builder_grounded_mode():
-    from chatbot.prompt_builder import detect_mode
-    assert detect_mode("What is Newton second law?") == "grounded"
-    assert detect_mode("Define photosynthesis") == "grounded"
+# NOTE: detect_meta_command, detect_extended_mode, and build_prompt are all
+# async now (v2). Tests updated to use @pytest.mark.asyncio and await accordingly.
+
+@pytest.mark.asyncio
+async def test_prompt_builder_grounded_mode():
+    from chatbot.prompt_builder import detect_meta_command, detect_extended_mode
+    # Normal factual questions should NOT trigger meta or extended
+    assert await detect_meta_command("What is Newton second law?") is None
+    assert await detect_extended_mode("What is Newton second law?") is False
+    assert await detect_meta_command("Define photosynthesis") is None
+    assert await detect_extended_mode("Define photosynthesis") is False
+    print("\n[PROMPT] Grounded mode correctly detected for factual questions")
 
 
-def test_prompt_builder_extended_mode():
-    from chatbot.prompt_builder import detect_mode
-    assert detect_mode("Can you explain more about this?") == "extended"
-    assert detect_mode("Give me an example of this") == "extended"
-    assert detect_mode("Simplify this for me") == "extended"
-    assert detect_mode("I dont understand this") == "extended"
-    assert detect_mode("Break it down please") == "extended"
-    print("\n[PROMPT] All extended-mode keywords correctly detected")
+@pytest.mark.asyncio
+async def test_prompt_builder_extended_mode():
+    from chatbot.prompt_builder import detect_extended_mode
+    assert await detect_extended_mode("Can you explain more about this?") is True
+    assert await detect_extended_mode("Give me an example of this") is True
+    assert await detect_extended_mode("Simplify this for me") is True
+    assert await detect_extended_mode("I dont understand this") is True
+    assert await detect_extended_mode("Break it down please") is True
+    print("\n[PROMPT] All extended-mode phrases correctly detected")
 
 
-def test_prompt_builder_returns_correct_structure():
+@pytest.mark.asyncio
+async def test_prompt_builder_returns_correct_structure():
     from chatbot.prompt_builder import build_prompt
-    messages, mode = build_prompt(
+    messages, mode = await build_prompt(
         question="What is F=ma?",
         context="Newton second law: F=ma where F is force, m is mass, a is acceleration.",
         chat_history=[],
@@ -169,11 +179,12 @@ def test_prompt_builder_returns_correct_structure():
     print(f"\n[PROMPT] Message structure correct. Mode={mode}. Messages={len(messages)}")
 
 
-def test_prompt_builder_with_profile():
+@pytest.mark.asyncio
+async def test_prompt_builder_with_profile():
     from chatbot.prompt_builder import build_prompt
     from schemas.query import UserProfile
     profile = UserProfile(branch="Electrical Engineering", year=2, university="IIT Delhi")
-    messages, mode = build_prompt(
+    messages, mode = await build_prompt(
         question="What is Ohm law?",
         context="Ohm law: V = IR",
         chat_history=[],
@@ -186,59 +197,41 @@ def test_prompt_builder_with_profile():
     print(f"\n[PROMPT] Profile injected correctly into system prompt")
 
 
-def test_prompt_builder_no_triple_blank_lines():
+@pytest.mark.asyncio
+async def test_prompt_builder_no_triple_blank_lines():
     from chatbot.prompt_builder import build_prompt
-    messages, _ = build_prompt("What is X?", "Some context", [], user_profile=None)
+    messages, _ = await build_prompt("What is X?", "Some context", [], user_profile=None)
     system = messages[0]["content"]
     assert "\n\n\n" not in system, "Should not have triple blank lines when profile is empty"
     print(f"\n[PROMPT] No triple blank lines when profile is None")
 
 
-def test_prompt_builder_history_windowed():
+@pytest.mark.asyncio
+async def test_prompt_builder_history_windowed():
     from chatbot.prompt_builder import build_prompt
     history = [
         {"role": "user" if i % 2 == 0 else "assistant", "content": f"msg {i}"}
         for i in range(10)
     ]
-    messages, _ = build_prompt("New question", "context", history)
+    messages, _ = await build_prompt("New question", "context", history)
     # 1 system + 6 history + 1 user = 8
     assert len(messages) == 8, f"Expected 8 messages, got {len(messages)}"
     print(f"\n[PROMPT] History windowing correct: {len(messages)} messages total")
 
 
 # ── 5. Full retrieve_chunks() (LIVE — needs Pinecone data from test_ingest) ──
-@pytest.mark.asyncio
-async def test_retrieve_chunks_returns_context():
-    """
-    Run test_ingest.py FIRST so Pinecone has data in test-session-ingest-001.
-    """
-    from rag.retrieve import retrieve_chunks
-    context, sources, confidence = await retrieve_chunks(
-        question="What is Newton second law?",
-        session_id="test-session-ingest-001",
-        chat_history=[]
-    )
-    assert isinstance(context, str)
-    assert isinstance(sources, list)
-    assert confidence in ["high", "medium", "low"]
-    if context:
-        print(f"\n[RETRIEVE] Context length={len(context)}")
-        print(f"[RETRIEVE] Sources: {sources}")
-        print(f"[RETRIEVE] Confidence: {confidence}")
-    else:
-        print(f"\n[RETRIEVE] WARNING: No context. Run test_ingest.py first.")
-
-
-# ── 5. Full retrieve_chunks() (LIVE — needs data in Pinecone from test_ingest) ─
+# NOTE: retrieve_chunks now returns 4 values: (context, sources, confidence, meta)
 @pytest.mark.asyncio
 async def test_retrieve_chunks_returns_context():
     """
     IMPORTANT: Run test_ingest.py FIRST so data exists in Pinecone.
-    This test queries the same session seeded by test_pinecone_upsert_and_search.
+    This test queries the same session seeded by test_ingest.py.
+
+    retrieve_chunks now returns (context, sources, confidence, meta) — 4 values.
     """
     from rag.retrieve import retrieve_chunks
 
-    context, sources, confidence = await retrieve_chunks(
+    context, sources, confidence, meta = await retrieve_chunks(
         question="What is Newton second law?",
         session_id="test-session-ingest-001",
         chat_history=[]
@@ -248,11 +241,13 @@ async def test_retrieve_chunks_returns_context():
     assert isinstance(sources, list), "Sources should be a list"
     assert isinstance(confidence, str), "Confidence should be a string"
     assert confidence in ["high", "medium", "low"], f"Invalid confidence value: {confidence}"
+    assert meta is None or isinstance(meta, str), "meta should be None or a string intent"
 
     if context:
         assert len(context) > 10, "Context should have real content"
         print(f"\n[RETRIEVE] Context length={len(context)}")
         print(f"[RETRIEVE] Sources: {sources}")
         print(f"[RETRIEVE] Confidence: {confidence}")
+        print(f"[RETRIEVE] Meta: {meta}")
     else:
         print(f"\n[RETRIEVE] WARNING: No context returned. Run test_ingest.py first to seed Pinecone.")

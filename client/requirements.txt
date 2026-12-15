@@ -1,0 +1,16 @@
+# Production dependencies, pinned to the versions in the verified local venv (Python 3.13)
+fastapi==0.135.1
+uvicorn==0.42.0
+python-dotenv==1.2.2
+pydantic==2.12.5
+pydantic-settings==2.13.1
+pymupdf==1.27.2
+python-pptx==1.0.2
+python-docx==1.2.0
+reportlab==4.4.10
+openai==2.29.0
+groq==1.1.2
+pinecone==8.1.0
+upstash-redis==1.7.0
+httpx==0.28.1
+numpy==2.4.3

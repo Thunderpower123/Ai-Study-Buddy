@@ -50,24 +50,32 @@ const fIcon = (t = "") => {
   return "TXT";
 };
 
-const getSuggestions = (mode) => mode === "grounded"
-  ? ["Summarise these notes", "List key definitions", "What are the main topics?", "Explain this concept"]
-  : ["Explain quantum mechanics", "Give me study tips", "Create a quiz on this topic", "Simplify this for me"];
+const getGreeting = () => {
+  const h = new Date().getHours();
+  if (h < 12) return "Good morning";
+  if (h < 17) return "Good afternoon";
+  return "Good evening";
+};
+
+const getSuggestions = (mode) => mode === "extended"
+  ? ["Explain quantum mechanics", "Give me study tips", "Create a quiz on this topic", "Simplify this for me"]
+  : ["Summarise these notes", "List key definitions", "What are the main topics?", "Explain this concept"];
 
 export default function Dashboard() {
   const { user } = useAuth();
   const nav = useNavigate();
 
-  const [sessions,  setSessions]  = useState([]);
-  const [active,    setActive]    = useState(null);
-  const [msgs,      setMsgs]      = useState([]);
-  const [docs,      setDocs]      = useState([]);
-  const [input,     setInput]     = useState("");
-  const [mode,      setMode]      = useState("grounded");
-  const [sending,   setSending]   = useState(false);
-  const [uploading, setUploading] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
-  const [mobOpen,   setMobOpen]   = useState(false);
+  const [sessions,      setSessions]      = useState([]);
+  const [active,        setActive]        = useState(null);
+  const [msgs,          setMsgs]          = useState([]);
+  const [docs,          setDocs]          = useState([]);
+  const [input,         setInput]         = useState("");
+  const [mode,          setMode]          = useState("grounded");
+  const [sending,       setSending]       = useState(false);
+  const [uploading,     setUploading]     = useState(false);
+  const [collapsed,     setCollapsed]     = useState(false);
+  const [mobOpen,       setMobOpen]       = useState(false);
+  const [sessionLoading, setSessionLoading] = useState(true); // ← NEW
 
   const bottomRef = useRef(null);
   const fileRef   = useRef(null);
@@ -87,8 +95,8 @@ export default function Dashboard() {
       const { data } = await getAllSessions();
       const list = data.data ?? data;
       setSessions(Array.isArray(list) ? list : []);
-      if (list.length > 0) openSession(list[0]);
     } catch(e) { console.error(e); }
+    finally { setSessionLoading(false); } // ← NEW
   };
 
   const openSession = async (s) => {
@@ -219,16 +227,20 @@ export default function Dashboard() {
           mode={mode} onModeChange={setMode}
           sessionTitle={active?.title}
           onSidebarToggle={handleSidebarToggle}
+          sidebarOpen={!collapsed}
         />
 
         {/* Chat */}
         <div className="db-chat">
-          {!active ? (
-            /* ── Welcome / no session selected ── */
+          {sessionLoading ? (
+            /* ── Loading — don't flash welcome screen while fetching sessions ── */
+            null
+          ) : !active ? (
+            /* ── Greeting / no session selected ── */
             <div className="chat-welcome">
               <div className="welcome-icon-wrap"><IcoBook /></div>
-              <h2 className="anim-up">Welcome back, {user?.name?.split(" ")[0] || "Scholar"}</h2>
-              <p className="anim-up d1">Create a session, upload your study materials, and chat with AI about them.</p>
+              <h2 className="anim-up">{getGreeting()}, {user?.name?.split(" ")[0] || "Scholar"} 👋</h2>
+              <p className="anim-up d1">Upload your study materials and chat with AI about them.</p>
               <div className="welcome-btn-wrap">
                 <button className="btn-primary" onClick={newSession}><IcoPlus /> New Session</button>
               </div>
@@ -279,9 +291,6 @@ export default function Dashboard() {
                         ))}
                       </div>
                     )}
-
-                    <input ref={fileRef} type="file" multiple hidden
-                      accept=".pdf,.pptx,.ppt,.docx,.doc,.txt,.md" onChange={upload} />
                   </div>
                 )}
 
@@ -300,8 +309,6 @@ export default function Dashboard() {
                         <button className="doc-chip-del" onClick={() => delDoc(d._id)}><IcoX /></button>
                       </div>
                     ))}
-                    <input ref={fileRef} type="file" multiple hidden
-                      accept=".pdf,.pptx,.ppt,.docx,.doc,.txt,.md" onChange={upload} />
                   </div>
                 )}
 
@@ -338,12 +345,16 @@ export default function Dashboard() {
                 <div ref={bottomRef} />
               </div>
 
+              {/* Single hidden file input — shared by both upload triggers above */}
+              <input ref={fileRef} type="file" multiple hidden
+                accept=".pdf,.pptx,.ppt,.docx,.doc,.txt,.md" onChange={upload} />
+
               {/* Input */}
               <div className="chat-input-wrap">
                 <div className="chat-input-box">
                   <textarea ref={taRef} className="chat-ta"
                     value={input} onChange={e => setInput(e.target.value)} onKeyDown={onKey}
-                    placeholder={mode === "grounded" ? "Ask about your documents…" : "Ask anything…"}
+                    placeholder={mode === "grounded" ? "Ask about your documents…" : "Ask anything…"}  
                     rows={1} disabled={sending}
                   />
                   <div className="input-btns">
@@ -351,7 +362,7 @@ export default function Dashboard() {
                   </div>
                 </div>
                 <p className="input-hint">
-                  {mode === "grounded" ? "Grounded — answers only from your uploaded documents" : "General — extends your notes with broader knowledge"}
+                  {mode === "grounded" ? "Grounded — answers only from your uploaded documents" : "Extended — extends your notes with broader knowledge"}
                 </p>
               </div>
             </>

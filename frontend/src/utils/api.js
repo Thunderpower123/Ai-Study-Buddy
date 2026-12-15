@@ -1,10 +1,13 @@
 // frontend/src/utils/api.js
 import axios from "axios";
 
+// In development, VITE_API_URL is not set so the Vite proxy
+// forwards all /api/* requests to http://localhost:8000.
+// In production (Vercel), set VITE_API_URL to the deployed backend URL.
 const API = axios.create({
   baseURL: import.meta.env.VITE_API_URL
     ? `${import.meta.env.VITE_API_URL}/api`
-    : "http://localhost:8000/api",
+    : "/api",              // relative → handled by Vite proxy in dev
   withCredentials: true,   // sends JWT httpOnly cookie automatically
   timeout: 600_000,
   maxBodyLength: Infinity,

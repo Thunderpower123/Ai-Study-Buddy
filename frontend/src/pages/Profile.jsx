@@ -179,7 +179,7 @@ export default function Profile() {
         year:          p.year          || "",
         university:    p.university    || "",
         bio:           p.bio           || "",
-        interests:     [...(s.interests||[]),...(p.interests||[])].filter((v,i,a)=>a.indexOf(v)===i),
+        interests:     p.interests    || [],
         domains:       p.domains       || [],
         linkedinUrl:   p.linkedinUrl   || "",
         githubUrl:     p.githubUrl     || "",
@@ -250,12 +250,12 @@ export default function Profile() {
           </div>
 
           <nav className="pf-nav">
-            {TABS.map(({ id, label, Icon }) => (
-              <button key={id}
-                className={`pf-nav-btn ${tab === id ? "on" : ""}`}
-                onClick={() => setTab(id)}
+            {TABS.map((item) => (
+              <button key={item.id}
+                className={`pf-nav-btn ${tab === item.id ? "on" : ""}`}
+                onClick={() => setTab(item.id)}
               >
-                <Icon /> {label}
+                <item.Icon /> {item.label}
               </button>
             ))}
           </nav>

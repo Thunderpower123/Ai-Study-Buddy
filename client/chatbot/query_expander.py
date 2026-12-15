@@ -34,4 +34,4 @@ async def expand_query(question: str) -> list:
             if cleaned and len(cleaned) > 15 and cleaned not in queries:
                 queries.append(cleaned)
 
-    return queries[:3]
+    return queries[:5]

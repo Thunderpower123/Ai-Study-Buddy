@@ -35,4 +35,6 @@ export function AuthProvider({ children }) {
   );
 }
 
+// The hook ships with its provider on purpose; this rule only affects hot reload.
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => useContext(AuthContext);

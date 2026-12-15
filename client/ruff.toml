@@ -1,0 +1,5 @@
+# Errors only for now (syntax, undefined names, unused imports). Tighten later.
+# Live tests are excluded until they are cleaned up
+exclude = ["venv", "./test_*.py", "tests/test_*.py"]
+[lint]
+select = ["E9", "F"]

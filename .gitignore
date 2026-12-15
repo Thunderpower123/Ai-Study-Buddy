@@ -19,6 +19,8 @@ yarn-error.log*
 # Python / Client
 # ========================
 __pycache__/
+.pytest_cache/
+.ruff_cache/
 *.py[cod]
 *$py.class
 *.pyc
@@ -64,9 +66,22 @@ logs/
 *.log
 
 # ========================
+# Docs (kept local)
+# ========================
+*.md
+
+# ========================
 # Misc
 # ========================
 .cache/
 coverage/
+
+# Eval corpus: course documents, kept local
+client/eval/corpus/
+client/eval/local/
+client/venv-eval/
+
+# Word documents (course notes and project docs stay local)
+*.docx
 
 .env

@@ -1,0 +1,24 @@
+{
+  "commit": "9110e90",
+  "answer_model": "gpt-6-luna",
+  "judge_model": "gpt-6-luna",
+  "partial": true,
+  "errors": 0,
+  "runs": [
+    {
+      "means": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.7179,
+        "context_recall": 1.0
+      },
+      "items": [
+        {
+          "id": "q01",
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7179,
+          "context_recall": 1.0
+        }
+      ]
+    }
+  ]
+}

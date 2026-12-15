@@ -1,0 +1,49 @@
+{
+  "name": "Day 3 baseline scorecard",
+  "commit": "9110e90",
+  "tree_dirty_at_run": true,
+  "date": "2026-12-15",
+  "models": {"chat": "gpt-6-luna", "embedding": "text-embedding-3-small", "helper": "openai/gpt-oss-20b", "judge": "gpt-6-luna (Ragas)"},
+  "sources": ["baseline_9110e90_20261215_1526.json", "ragas_9110e90_20261215_1625.json", "refusals_9110e90_20261215_1625.json", "ingestion.json"],
+  "caveats": [
+    "Retrieval spread is 0: runs 2 and 3 replayed cached Groq rewrites/expansions, so spread covers OpenAI variation only (none in retrieval).",
+    "Gold and intent sets are LLM-drafted and not yet human-reviewed.",
+    "Ragas scores only answered questions (about 27 of 60 per run); refused questions are excluded.",
+    "Judge model is the same model that writes the answers; 10 verdicts not yet hand-checked.",
+    "Run was made with uncommitted harness changes (dirty tree)."
+  ],
+  "retrieval": {
+    "scored_questions": 51,
+    "recall_at_k": 0.382, "precision_at_k": 0.175, "mrr": 0.353,
+    "by_category_recall": {"single": 0.36, "multi": 0.58, "exact_term": 0.17, "follow_up": 0.60, "formula": 0.50, "meta": 1.00, "scoped": 0.67, "table": 0.00, "scanned": 0.00},
+    "targets": {"recall_at_k": 0.85, "mrr": 0.70}
+  },
+  "intent": {
+    "accuracy": 0.45, "target": 0.90,
+    "per_class": {"grounded": 0.90, "notes": 0.71, "study_plan": 0.57, "quiz": 0.43, "detail": 0.29, "key_concepts": 0.29, "summarise": 0.25, "extended": 0.00},
+    "wrong_predictions_that_were_grounded": "28 of 33",
+    "traps_correct": "4 of 5"
+  },
+  "abstention": {
+    "correct_refusal": 1.00, "false_refusal": 0.51, "targets": {"correct_refusal": 0.80, "false_refusal": 0.10},
+    "answerable_always_refused": "27 of 55",
+    "refused_with_evidence_retrieved": 0,
+    "empty_retrieval_questions": 27
+  },
+  "generation_ragas_answered_only": {
+    "faithfulness": {"mean": 0.915, "min": 0.905, "max": 0.923, "target": 0.90},
+    "answer_relevancy": {"mean": 0.710, "min": 0.702, "max": 0.715},
+    "context_recall": {"mean": 0.788, "min": 0.773, "max": 0.795, "target": 0.80},
+    "faithfulness_meta_modes": 0.66, "faithfulness_follow_up": 0.81
+  },
+  "score_distribution_for_F28": {
+    "relevant": {"n": 126, "p25": 0.458, "p50": 0.4925, "p75": 0.5914, "max": 0.7697},
+    "irrelevant": {"n": 1421, "p25": 0.2693, "p50": 0.356, "p75": 0.454, "p95": 0.5651, "max": 0.716},
+    "current_cutoff": 0.5, "confidence_labels": {"low": 59, "medium": 1}
+  },
+  "ingestion": {
+    "dbms": "32 chunks, evidence 20/20", "mach": "27 chunks, evidence 17/17", "ppt": "1 chunk, evidence 7/7",
+    "illum_docx": "10 chunks, evidence 10/15 (lost: q26, q42-q45)", "scan": "0 chunks (expected, no OCR until Day 9)"
+  },
+  "retrieval_seconds_p50_p95": [6.44, 13.55]
+}

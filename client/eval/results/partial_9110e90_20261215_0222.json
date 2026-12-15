@@ -1,0 +1,182 @@
+{
+  "commit": "9110e90",
+  "dirty": false,
+  "started": "2026-12-15T02:22:22",
+  "data_sha256": {
+    "gold_set.json": "d0efe9069f49",
+    "intent_set.json": "31210f5ed9fa"
+  },
+  "partial": true,
+  "temperature": 0,
+  "models": {
+    "chat": "gpt-6-luna",
+    "embedding": "text-embedding-3-small",
+    "helper": "openai/gpt-oss-20b"
+  },
+  "runs": [
+    {
+      "retrieval": {
+        "scored": 3,
+        "errors": 0,
+        "recall": 0.3333333333333333,
+        "precision": 0.1111111111111111,
+        "mrr": 0.3333333333333333,
+        "by_category": {
+          "single": {
+            "n": 3,
+            "recall": 0.3333333333333333,
+            "mrr": 0.3333333333333333
+          }
+        }
+      },
+      "intent": {
+        "scored": 3,
+        "errors": 0,
+        "accuracy": 1.0,
+        "per_class": {
+          "grounded": 1.0
+        },
+        "confusion": {
+          "grounded": {
+            "grounded": 3
+          }
+        }
+      },
+      "items": [
+        {
+          "id": "q01",
+          "category": "single",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 10.5,
+          "selected": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 2,
+              "score": 0.5633
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 25,
+              "score": 0.5029
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 1,
+              "score": 0.5192
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.3333333333333333,
+          "rr": 1.0
+        },
+        {
+          "id": "q02",
+          "category": "single",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 7.19,
+          "selected": [],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q03",
+          "category": "single",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 7.15,
+          "selected": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 1,
+              "score": 0.5144
+            }
+          ],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        }
+      ],
+      "intent_items": [
+        {
+          "id": "i01",
+          "expected": "grounded",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i02",
+          "expected": "grounded",
+          "trap": true,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i03",
+          "expected": "grounded",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        }
+      ]
+    }
+  ],
+  "overall": {
+    "recall": {
+      "mean": 0.3333333333333333,
+      "min": 0.3333333333333333,
+      "max": 0.3333333333333333
+    },
+    "precision": {
+      "mean": 0.1111111111111111,
+      "min": 0.1111111111111111,
+      "max": 0.1111111111111111
+    },
+    "mrr": {
+      "mean": 0.3333333333333333,
+      "min": 0.3333333333333333,
+      "max": 0.3333333333333333
+    },
+    "intent_accuracy": {
+      "mean": 1.0,
+      "min": 1.0,
+      "max": 1.0
+    },
+    "errors": 0
+  },
+  "score_distribution": {
+    "relevant": {
+      "n": 3,
+      "min": 0.3404,
+      "p25": 0.3404,
+      "p50": 0.4862,
+      "p75": 0.5633,
+      "p95": 0.5633,
+      "max": 0.5633
+    },
+    "irrelevant": {
+      "n": 29,
+      "min": 0.2548,
+      "p25": 0.3331,
+      "p50": 0.4209,
+      "p75": 0.4668,
+      "p95": 0.5144,
+      "max": 0.5192
+    }
+  },
+  "retrieval_seconds": {
+    "n": 3,
+    "min": 7.15,
+    "p25": 7.15,
+    "p50": 7.19,
+    "p75": 10.5,
+    "p95": 10.5,
+    "max": 10.5
+  }
+}

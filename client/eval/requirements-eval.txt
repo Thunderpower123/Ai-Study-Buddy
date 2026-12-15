@@ -1,0 +1,5 @@
+# Eval scoring only. Install in a separate venv (venv-eval), never in the app venv.
+ragas==0.4.4
+openai==3.69.0
+instructor==1.18.0
+python-dotenv

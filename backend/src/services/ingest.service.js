@@ -41,6 +41,12 @@ export const ingestDocument = async ({ fileBuffer, filename, mimetype, sessionId
     } catch (error) {
         if (error instanceof ApiError) throw error;
 
+        // F23: Python rejects an unreadable/empty file with 422 and a user-facing reason; keep it.
+        const detail = error.response?.data?.detail;
+        if (error.response?.status === 422 && typeof detail === "string") {
+            throw new ApiError(422, detail);
+        }
+
         if (error.code === "ECONNABORTED") {
             throw new ApiError(504, `Ingest timed out for file: ${filename}`);
         }

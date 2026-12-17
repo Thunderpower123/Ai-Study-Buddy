@@ -1,5 +1,7 @@
 from typing import List
 
+from fastapi import HTTPException
+
 from cache.redis_client import get_chat_history, save_chat_history
 from rag.retrieve import retrieve_chunks
 from chatbot.prompt_builder import build_prompt, get_node_mode
@@ -92,7 +94,7 @@ async def run_chat(body: QueryRequest) -> QueryResponse:
         answer = await get_chat_response(messages, mode=internal_mode)
 
         if not answer:
-            logger.warning("Empty response from LLM.")
+            raise ValueError("Empty response from LLM.")  # F18: never return an empty answer as success
 
         # Step 6: Save to Redis history
         # We save even for meta-commands so the student can follow up
@@ -128,11 +130,7 @@ async def run_chat(body: QueryRequest) -> QueryResponse:
         )
 
     except Exception as e:
+        # F18: a real error status, so Node can tell failure from an answer.
+        # The detail is generic on purpose; the cause is only in the log.
         logger.error(f"Chat pipeline failed: {e}")
-        return QueryResponse(
-            success=False,
-            answer="Something went wrong while processing your request.",
-            mode="grounded",
-            sources=[],
-            confidence="low"
-        )
+        raise HTTPException(status_code=502, detail="Answer generation failed")

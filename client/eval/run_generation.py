@@ -5,19 +5,18 @@ Run from client/ in the app venv:  python -m eval.run_generation            (3 r
 """
 import argparse
 import asyncio
-import re
 from datetime import datetime
 
 import chatbot.chat_service as chat
+import rag.retrieve
 from chatbot.intent_detector import warmup_intent_cache
 from config.settings import settings
 from eval.common import (EVAL_DIR, LOCAL_DIR, RESULTS_DIR, SESSION_ID, force_temperature_zero, git_state,
                          read_json, watch_errors, write_json)
 from eval.run_retrieval import previous_turn, with_retries
-from eval.score import mean, spread
+from eval.score import is_refusal, mean, spread
 from schemas.query import QueryRequest
 
-REFUSAL = re.compile(r"could\s*(not|n.t) find (this|that|it) in your notes", re.I)
 
 state = {"history": [], "context": ""}
 _retrieve = chat.retrieve_chunks
@@ -59,7 +58,7 @@ async def answer(item, errors):
     else:
         context = state["context"]
         record.update(answer=response.answer, contexts=context.split("\n\n---\n\n") if context.strip() else [],
-                      refused=bool(REFUSAL.search(response.answer[:250])))
+                      refused=is_refusal(response.answer))
     return record
 
 
@@ -82,7 +81,8 @@ async def main():
     chat.retrieve_chunks = retrieve_and_record
     await warmup_intent_cache()
 
-    meta = {**git_state(), "model": settings.OPENAI_CHAT_MODEL, "partial": bool(opts.limit)}
+    meta = {**git_state(), "model": settings.OPENAI_CHAT_MODEL, "partial": bool(opts.limit),
+            "threshold": rag.retrieve.NORMAL_SCORE_THRESHOLD}
     stamp = f"{meta['commit']}_{datetime.now():%Y%m%d_%H%M}"
     answers_file = LOCAL_DIR / f"answers_{stamp}.json"  # holds document text: stays local
     runs, rates = [], []

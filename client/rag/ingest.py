@@ -11,6 +11,7 @@ from rag.vector_store import upsert_vectors
 
 from schemas.ingest import IngestRequest
 from utils.logging import get_logger
+from utils.errors import EmptyDocumentError, EMPTY_DOCUMENT_REASON
 
 logger = get_logger(__name__)
 
@@ -69,7 +70,7 @@ async def run_ingest(body: IngestRequest) -> int:
 
         if not text or not text.strip():
             logger.warning("No text extracted from document.")
-            return 0
+            raise EmptyDocumentError(EMPTY_DOCUMENT_REASON)
 
         logger.info(f"Text extraction complete. Length: {len(text)} characters.")
 
@@ -86,7 +87,7 @@ async def run_ingest(body: IngestRequest) -> int:
 
         if not chunks:
             logger.warning("Chunking produced no chunks.")
-            return 0
+            raise EmptyDocumentError(EMPTY_DOCUMENT_REASON)
 
         logger.info(f"Chunking complete: {len(chunks)} chunks created.")
 
@@ -105,7 +106,7 @@ async def run_ingest(body: IngestRequest) -> int:
 
         if not aligned:
             logger.warning("All embeddings were empty after filtering.")
-            return 0
+            raise EmptyDocumentError(EMPTY_DOCUMENT_REASON)
 
         aligned_chunks = [c for c, _ in aligned]
         vectors = [v for _, v in aligned]

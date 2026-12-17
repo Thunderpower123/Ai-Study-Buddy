@@ -76,6 +76,11 @@ const query = async ({ question, sessionId, userId, mode = "grounded" }) => {
 
   const data = await response.json();
 
+  // F2: Python reports failure as success:false or an empty answer. Never pass it on as an answer.
+  if (data.success === false || !data.answer) {
+    throw new Error("Python client /query returned no usable answer");
+  }
+
   // Normalise response shape — Python client returns snake_case
   return {
     answer:     data.answer,

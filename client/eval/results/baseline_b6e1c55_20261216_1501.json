@@ -1,0 +1,6391 @@
+{
+  "commit": "b6e1c55",
+  "dirty": true,
+  "started": "2026-12-16T15:01:42",
+  "data_sha256": {
+    "gold_set.json": "d0efe9069f49",
+    "intent_set.json": "31210f5ed9fa"
+  },
+  "partial": false,
+  "temperature": 0,
+  "models": {
+    "chat": "gpt-6-luna",
+    "embedding": "text-embedding-3-small",
+    "helper": "openai/gpt-oss-20b"
+  },
+  "runs": [
+    {
+      "retrieval": {
+        "scored": 51,
+        "errors": 0,
+        "recall": 0.5882352941176471,
+        "precision": 0.29901960784313725,
+        "mrr": 0.5104575163398694,
+        "by_category": {
+          "exact_term": {
+            "n": 6,
+            "recall": 0.5,
+            "mrr": 0.3333333333333333
+          },
+          "follow_up": {
+            "n": 5,
+            "recall": 0.8,
+            "mrr": 0.8
+          },
+          "formula": {
+            "n": 4,
+            "recall": 0.75,
+            "mrr": 0.55
+          },
+          "meta": {
+            "n": 3,
+            "recall": 1.0,
+            "mrr": 1.0
+          },
+          "multi": {
+            "n": 6,
+            "recall": 0.8333333333333334,
+            "mrr": 0.75
+          },
+          "scanned": {
+            "n": 5,
+            "recall": 0.0,
+            "mrr": 0.0
+          },
+          "scoped": {
+            "n": 3,
+            "recall": 0.6666666666666666,
+            "mrr": 0.4444444444444444
+          },
+          "single": {
+            "n": 14,
+            "recall": 0.7142857142857143,
+            "mrr": 0.6428571428571429
+          },
+          "table": {
+            "n": 5,
+            "recall": 0.0,
+            "mrr": 0.0
+          }
+        }
+      },
+      "intent": {
+        "scored": 60,
+        "errors": 0,
+        "accuracy": 0.45,
+        "per_class": {
+          "detail": 0.2857142857142857,
+          "extended": 0.0,
+          "grounded": 0.9,
+          "key_concepts": 0.2857142857142857,
+          "notes": 0.7142857142857143,
+          "quiz": 0.42857142857142855,
+          "study_plan": 0.5714285714285714,
+          "summarise": 0.25
+        },
+        "confusion": {
+          "detail": {
+            "detail": 2,
+            "grounded": 5
+          },
+          "extended": {
+            "grounded": 7
+          },
+          "grounded": {
+            "grounded": 9,
+            "study_plan": 1
+          },
+          "key_concepts": {
+            "key_concepts": 2,
+            "grounded": 5
+          },
+          "notes": {
+            "notes": 5,
+            "grounded": 2
+          },
+          "quiz": {
+            "quiz": 3,
+            "grounded": 4
+          },
+          "study_plan": {
+            "study_plan": 4,
+            "grounded": 3
+          },
+          "summarise": {
+            "summarise": 2,
+            "grounded": 6
+          }
+        }
+      },
+      "items": [
+        {
+          "id": "q01",
+          "category": "single",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 13.31,
+          "selected": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 1,
+              "score": 0.5192
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 28,
+              "score": 0.4533
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 21,
+              "score": 0.4668
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 26,
+              "score": 0.492
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 24,
+              "score": 0.4861
+            }
+          ],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q02",
+          "category": "single",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 20.75,
+          "selected": [],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q03",
+          "category": "single",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 8.71,
+          "selected": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 1,
+              "score": 0.5145
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 14,
+              "score": 0.4863
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 25,
+              "score": 0.46
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.3333333333333333,
+          "rr": 0.5
+        },
+        {
+          "id": "q04",
+          "category": "single",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 8.2,
+          "selected": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 19,
+              "score": 0.5018
+            }
+          ],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q05",
+          "category": "single",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 8.5,
+          "selected": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 30,
+              "score": 0.6166
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 31,
+              "score": 0.4667
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 29,
+              "score": 0.4545
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.3333333333333333,
+          "rr": 1.0
+        },
+        {
+          "id": "q06",
+          "category": "single",
+          "doc": "mach",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 7.87,
+          "selected": [
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 0,
+              "score": 0.5511
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 15,
+              "score": 0.5086
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 1,
+              "score": 0.5143
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 13,
+              "score": 0.4653
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 17,
+              "score": 0.4887
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.2,
+          "rr": 1.0
+        },
+        {
+          "id": "q07",
+          "category": "single",
+          "doc": "mach",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 7.96,
+          "selected": [
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 16,
+              "score": 0.5188
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 17,
+              "score": 0.4811
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.5,
+          "rr": 0.5
+        },
+        {
+          "id": "q08",
+          "category": "single",
+          "doc": "mach",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 7.95,
+          "selected": [
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 24,
+              "score": 0.5653
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 17,
+              "score": 0.4682
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 25,
+              "score": 0.5477
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 20,
+              "score": 0.4738
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 23,
+              "score": 0.453
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.2,
+          "rr": 1.0
+        },
+        {
+          "id": "q09",
+          "category": "single",
+          "doc": "ppt",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 6.84,
+          "selected": [
+            {
+              "file": "MOTIVATION.pptx",
+              "chunk": 0,
+              "score": 0.4684
+            }
+          ],
+          "recall": 1.0,
+          "precision": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "q10",
+          "category": "single",
+          "doc": "ppt",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 7.58,
+          "selected": [
+            {
+              "file": "MOTIVATION.pptx",
+              "chunk": 0,
+              "score": 0.4717
+            }
+          ],
+          "recall": 1.0,
+          "precision": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "q11",
+          "category": "single",
+          "doc": "ppt",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 7.55,
+          "selected": [
+            {
+              "file": "MOTIVATION.pptx",
+              "chunk": 0,
+              "score": 0.4595
+            }
+          ],
+          "recall": 1.0,
+          "precision": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "q12",
+          "category": "single",
+          "doc": "illum",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 7.44,
+          "selected": [],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q13",
+          "category": "single",
+          "doc": "illum",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 8.36,
+          "selected": [
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 3,
+              "score": 0.4725
+            }
+          ],
+          "recall": 1.0,
+          "precision": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "q14",
+          "category": "single",
+          "doc": "illum",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 6.99,
+          "selected": [
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 6,
+              "score": 0.458
+            }
+          ],
+          "recall": 1.0,
+          "precision": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "q15",
+          "category": "multi",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 7.73,
+          "selected": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 30,
+              "score": 0.5256
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 29,
+              "score": 0.5046
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 31,
+              "score": 0.4615
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.6666666666666666,
+          "rr": 1.0
+        },
+        {
+          "id": "q16",
+          "category": "multi",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 7.4,
+          "selected": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 7,
+              "score": 0.5291
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 16,
+              "score": 0.4521
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 8,
+              "score": 0.4911
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 15,
+              "score": 0.4813
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 4,
+              "score": 0.4873
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.2,
+          "rr": 0.5
+        },
+        {
+          "id": "q17",
+          "category": "multi",
+          "doc": "mach",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 7.22,
+          "selected": [
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 11,
+              "score": 0.6176
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 10,
+              "score": 0.5354
+            }
+          ],
+          "recall": 1.0,
+          "precision": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "q18",
+          "category": "multi",
+          "doc": "mach",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 7.82,
+          "selected": [
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 15,
+              "score": 0.6209
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 18,
+              "score": 0.5199
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 22,
+              "score": 0.5177
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 0,
+              "score": 0.5303
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 14,
+              "score": 0.5555
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.2,
+          "rr": 1.0
+        },
+        {
+          "id": "q19",
+          "category": "multi",
+          "doc": "illum",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 7.36,
+          "selected": [
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 4,
+              "score": 0.598
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 9,
+              "score": 0.452
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 2,
+              "score": 0.4519
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 6,
+              "score": 0.5041
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 5,
+              "score": 0.5134
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.2,
+          "rr": 1.0
+        },
+        {
+          "id": "q20",
+          "category": "multi",
+          "doc": "illum",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 8.17,
+          "selected": [],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q21",
+          "category": "exact_term",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 15.19,
+          "selected": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 15,
+              "score": 0.518
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 16,
+              "score": 0.4636
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.5,
+          "rr": 0.5
+        },
+        {
+          "id": "q22",
+          "category": "exact_term",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 8.15,
+          "selected": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 0,
+              "score": 0.5177
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 26,
+              "score": 0.4659
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 1,
+              "score": 0.4735
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.3333333333333333,
+          "rr": 0.5
+        },
+        {
+          "id": "q23",
+          "category": "exact_term",
+          "doc": "mach",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 7.17,
+          "selected": [],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q24",
+          "category": "exact_term",
+          "doc": "mach",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 8.59,
+          "selected": [
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 10,
+              "score": 0.5376
+            }
+          ],
+          "recall": 1.0,
+          "precision": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "q25",
+          "category": "exact_term",
+          "doc": "illum",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 6.91,
+          "selected": [],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q26",
+          "category": "exact_term",
+          "doc": "illum",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 9.62,
+          "selected": [],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q27",
+          "category": "follow_up",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 7.14,
+          "selected": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 16,
+              "score": 0.4761
+            }
+          ],
+          "recall": 1.0,
+          "precision": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "q28",
+          "category": "follow_up",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 7.28,
+          "selected": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 19,
+              "score": 0.5337
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 24,
+              "score": 0.459
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 20,
+              "score": 0.464
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 25,
+              "score": 0.4507
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.25,
+          "rr": 1.0
+        },
+        {
+          "id": "q29",
+          "category": "follow_up",
+          "doc": "mach",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 10.13,
+          "selected": [
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 6,
+              "score": 0.5943
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 26,
+              "score": 0.4758
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 18,
+              "score": 0.454
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 5,
+              "score": 0.5672
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 20,
+              "score": 0.4514
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.2,
+          "rr": 1.0
+        },
+        {
+          "id": "q30",
+          "category": "follow_up",
+          "doc": "ppt",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 8.11,
+          "selected": [
+            {
+              "file": "MOTIVATION.pptx",
+              "chunk": 0,
+              "score": 0.501
+            }
+          ],
+          "recall": 1.0,
+          "precision": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "q31",
+          "category": "follow_up",
+          "doc": "illum",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 8.98,
+          "selected": [],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q32",
+          "category": "unanswerable",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 8.11,
+          "selected": []
+        },
+        {
+          "id": "q33",
+          "category": "unanswerable",
+          "doc": "mach",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 8.29,
+          "selected": [
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 21,
+              "score": 0.5181
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 13,
+              "score": 0.469
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 17,
+              "score": 0.4656
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 23,
+              "score": 0.4602
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 24,
+              "score": 0.4591
+            }
+          ]
+        },
+        {
+          "id": "q34",
+          "category": "unanswerable",
+          "doc": "ppt",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 8.12,
+          "selected": []
+        },
+        {
+          "id": "q35",
+          "category": "unanswerable",
+          "doc": "illum",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 9.74,
+          "selected": [
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 8,
+              "score": 0.4991
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 1,
+              "score": 0.4523
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 9,
+              "score": 0.4824
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 2,
+              "score": 0.4823
+            }
+          ]
+        },
+        {
+          "id": "q36",
+          "category": "unanswerable",
+          "doc": "scan",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 7.86,
+          "selected": []
+        },
+        {
+          "id": "q37",
+          "category": "meta",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": "quiz",
+          "seconds": 21.52,
+          "selected": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 16,
+              "score": 0.5049
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 8,
+              "score": 0.2705
+            },
+            {
+              "file": "MOTIVATION.pptx",
+              "chunk": 0,
+              "score": 0.2715
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 13,
+              "score": 0.2882
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 23,
+              "score": 0.2945
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 29,
+              "score": 0.3374
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 19,
+              "score": 0.275
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 3,
+              "score": 0.3726
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 9,
+              "score": 0.3555
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 18,
+              "score": 0.3632
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 17,
+              "score": 0.4271
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 11,
+              "score": 0.3339
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 6,
+              "score": 0.3471
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 26,
+              "score": 0.3055
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 1,
+              "score": 0.3165
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.06666666666666667,
+          "rr": 1.0
+        },
+        {
+          "id": "q38",
+          "category": "meta",
+          "doc": "mach",
+          "confidence": "low",
+          "meta": "notes",
+          "seconds": 24.01,
+          "selected": [
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 24,
+              "score": 0.5098
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 6,
+              "score": 0.3512
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 9,
+              "score": 0.2918
+            },
+            {
+              "file": "MOTIVATION.pptx",
+              "chunk": 0,
+              "score": 0.3243
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 28,
+              "score": 0.2957
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 26,
+              "score": 0.4457
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 18,
+              "score": 0.3028
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 14,
+              "score": 0.3586
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 7,
+              "score": 0.3048
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 25,
+              "score": 0.2879
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 13,
+              "score": 0.2513
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 16,
+              "score": 0.3387
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 19,
+              "score": 0.3716
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 23,
+              "score": 0.4683
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 0,
+              "score": 0.3034
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.06666666666666667,
+          "rr": 1.0
+        },
+        {
+          "id": "q39",
+          "category": "meta",
+          "doc": "ppt",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 8.3,
+          "selected": [
+            {
+              "file": "MOTIVATION.pptx",
+              "chunk": 0,
+              "score": 0.5427
+            }
+          ],
+          "recall": 1.0,
+          "precision": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "q40",
+          "category": "meta",
+          "doc": "illum",
+          "confidence": "low",
+          "meta": "study_plan",
+          "seconds": 22.94,
+          "selected": [
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 0,
+              "score": 0.6184
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 22,
+              "score": 0.3109
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 17,
+              "score": 0.2603
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 23,
+              "score": 0.2287
+            },
+            {
+              "file": "MOTIVATION.pptx",
+              "chunk": 0,
+              "score": 0.2333
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 2,
+              "score": 0.3663
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 9,
+              "score": 0.4441
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 3,
+              "score": 0.3318
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 13,
+              "score": 0.2307
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 7,
+              "score": 0.3014
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 6,
+              "score": 0.3033
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 19,
+              "score": 0.2359
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 8,
+              "score": 0.4641
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 15,
+              "score": 0.3231
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 1,
+              "score": 0.3588
+            }
+          ]
+        },
+        {
+          "id": "q41",
+          "category": "table",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 8.42,
+          "selected": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 21,
+              "score": 0.6546
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 28,
+              "score": 0.5198
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 23,
+              "score": 0.6442
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 30,
+              "score": 0.471
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 20,
+              "score": 0.5896
+            }
+          ],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q42",
+          "category": "table",
+          "doc": "illum",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 9.08,
+          "selected": [
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 8,
+              "score": 0.5223
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 2,
+              "score": 0.4693
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 0,
+              "score": 0.4616
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 9,
+              "score": 0.4536
+            }
+          ],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q43",
+          "category": "table",
+          "doc": "illum",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 8.66,
+          "selected": [
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 8,
+              "score": 0.5448
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 1,
+              "score": 0.4623
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 4,
+              "score": 0.4582
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 7,
+              "score": 0.4979
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 0,
+              "score": 0.4577
+            }
+          ],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q44",
+          "category": "table",
+          "doc": "illum",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 6.92,
+          "selected": [],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q45",
+          "category": "table",
+          "doc": "illum",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 8.55,
+          "selected": [
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 4,
+              "score": 0.474
+            }
+          ],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q46",
+          "category": "scanned",
+          "doc": "scan",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 7.69,
+          "selected": [],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q47",
+          "category": "scanned",
+          "doc": "scan",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 8.14,
+          "selected": [],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q48",
+          "category": "scanned",
+          "doc": "scan",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 6.83,
+          "selected": [],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q49",
+          "category": "scanned",
+          "doc": "scan",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 8.36,
+          "selected": [],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q50",
+          "category": "scanned",
+          "doc": "scan",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 7.79,
+          "selected": [],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q51",
+          "category": "formula",
+          "doc": "mach",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 7.54,
+          "selected": [
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 1,
+              "score": 0.5999
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 19,
+              "score": 0.5099
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 4,
+              "score": 0.481
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 14,
+              "score": 0.4633
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 13,
+              "score": 0.4625
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.2,
+          "rr": 1.0
+        },
+        {
+          "id": "q52",
+          "category": "formula",
+          "doc": "mach",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 7.29,
+          "selected": [],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q53",
+          "category": "formula",
+          "doc": "mach",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 8.0,
+          "selected": [
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 16,
+              "score": 0.5655
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 0,
+              "score": 0.5588
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 19,
+              "score": 0.5471
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 13,
+              "score": 0.4961
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 14,
+              "score": 0.5502
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.2,
+          "rr": 0.2
+        },
+        {
+          "id": "q54",
+          "category": "formula",
+          "doc": "mach",
+          "confidence": "medium",
+          "meta": null,
+          "seconds": 8.83,
+          "selected": [
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 3,
+              "score": 0.7697
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 8,
+              "score": 0.6111
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 13,
+              "score": 0.5663
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 5,
+              "score": 0.5974
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 4,
+              "score": 0.716
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.2,
+          "rr": 1.0
+        },
+        {
+          "id": "q55",
+          "category": "scoped",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 8.12,
+          "selected": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 23,
+              "score": 0.4629
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 30,
+              "score": 0.4599
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 24,
+              "score": 0.4531
+            }
+          ],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q56",
+          "category": "scoped",
+          "doc": "mach",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 7.34,
+          "selected": [
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 25,
+              "score": 0.6463
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 11,
+              "score": 0.4868
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 24,
+              "score": 0.6001
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 2,
+              "score": 0.483
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 26,
+              "score": 0.4851
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.2,
+          "rr": 1.0
+        },
+        {
+          "id": "q57",
+          "category": "scoped",
+          "doc": "illum",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 8.22,
+          "selected": [
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 8,
+              "score": 0.628
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 6,
+              "score": 0.4614
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 9,
+              "score": 0.5799
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 2,
+              "score": 0.4603
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 0,
+              "score": 0.4592
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.2,
+          "rr": 0.3333333333333333
+        },
+        {
+          "id": "q58",
+          "category": "whole_doc",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 7.8,
+          "selected": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 0,
+              "score": 0.533
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 18,
+              "score": 0.5183
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 23,
+              "score": 0.4657
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 10,
+              "score": 0.5175
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 15,
+              "score": 0.4645
+            }
+          ]
+        },
+        {
+          "id": "q59",
+          "category": "whole_doc",
+          "doc": "mach",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 27.19,
+          "selected": []
+        },
+        {
+          "id": "q60",
+          "category": "whole_doc",
+          "doc": "illum",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 24.56,
+          "selected": []
+        }
+      ],
+      "intent_items": [
+        {
+          "id": "i01",
+          "expected": "grounded",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i02",
+          "expected": "grounded",
+          "trap": true,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i03",
+          "expected": "grounded",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i04",
+          "expected": "grounded",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i05",
+          "expected": "grounded",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i06",
+          "expected": "grounded",
+          "trap": true,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i07",
+          "expected": "grounded",
+          "trap": true,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i08",
+          "expected": "grounded",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i09",
+          "expected": "grounded",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i10",
+          "expected": "grounded",
+          "trap": true,
+          "predicted": "study_plan",
+          "error": null
+        },
+        {
+          "id": "i11",
+          "expected": "extended",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i12",
+          "expected": "extended",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i13",
+          "expected": "extended",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i14",
+          "expected": "extended",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i15",
+          "expected": "extended",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i16",
+          "expected": "extended",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i17",
+          "expected": "extended",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i18",
+          "expected": "detail",
+          "trap": false,
+          "predicted": "detail",
+          "error": null
+        },
+        {
+          "id": "i19",
+          "expected": "detail",
+          "trap": false,
+          "predicted": "detail",
+          "error": null
+        },
+        {
+          "id": "i20",
+          "expected": "detail",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i21",
+          "expected": "detail",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i22",
+          "expected": "detail",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i23",
+          "expected": "detail",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i24",
+          "expected": "detail",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i25",
+          "expected": "notes",
+          "trap": false,
+          "predicted": "notes",
+          "error": null
+        },
+        {
+          "id": "i26",
+          "expected": "notes",
+          "trap": false,
+          "predicted": "notes",
+          "error": null
+        },
+        {
+          "id": "i27",
+          "expected": "notes",
+          "trap": false,
+          "predicted": "notes",
+          "error": null
+        },
+        {
+          "id": "i28",
+          "expected": "notes",
+          "trap": false,
+          "predicted": "notes",
+          "error": null
+        },
+        {
+          "id": "i29",
+          "expected": "notes",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i30",
+          "expected": "notes",
+          "trap": false,
+          "predicted": "notes",
+          "error": null
+        },
+        {
+          "id": "i31",
+          "expected": "notes",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i32",
+          "expected": "summarise",
+          "trap": true,
+          "predicted": "summarise",
+          "error": null
+        },
+        {
+          "id": "i33",
+          "expected": "summarise",
+          "trap": false,
+          "predicted": "summarise",
+          "error": null
+        },
+        {
+          "id": "i34",
+          "expected": "summarise",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i35",
+          "expected": "summarise",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i36",
+          "expected": "summarise",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i37",
+          "expected": "summarise",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i38",
+          "expected": "summarise",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i39",
+          "expected": "summarise",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i40",
+          "expected": "key_concepts",
+          "trap": false,
+          "predicted": "key_concepts",
+          "error": null
+        },
+        {
+          "id": "i41",
+          "expected": "key_concepts",
+          "trap": false,
+          "predicted": "key_concepts",
+          "error": null
+        },
+        {
+          "id": "i42",
+          "expected": "key_concepts",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i43",
+          "expected": "key_concepts",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i44",
+          "expected": "key_concepts",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i45",
+          "expected": "key_concepts",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i46",
+          "expected": "key_concepts",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i47",
+          "expected": "quiz",
+          "trap": false,
+          "predicted": "quiz",
+          "error": null
+        },
+        {
+          "id": "i48",
+          "expected": "quiz",
+          "trap": false,
+          "predicted": "quiz",
+          "error": null
+        },
+        {
+          "id": "i49",
+          "expected": "quiz",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i50",
+          "expected": "quiz",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i51",
+          "expected": "quiz",
+          "trap": false,
+          "predicted": "quiz",
+          "error": null
+        },
+        {
+          "id": "i52",
+          "expected": "quiz",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i53",
+          "expected": "quiz",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i54",
+          "expected": "study_plan",
+          "trap": false,
+          "predicted": "study_plan",
+          "error": null
+        },
+        {
+          "id": "i55",
+          "expected": "study_plan",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i56",
+          "expected": "study_plan",
+          "trap": false,
+          "predicted": "study_plan",
+          "error": null
+        },
+        {
+          "id": "i57",
+          "expected": "study_plan",
+          "trap": false,
+          "predicted": "study_plan",
+          "error": null
+        },
+        {
+          "id": "i58",
+          "expected": "study_plan",
+          "trap": false,
+          "predicted": "study_plan",
+          "error": null
+        },
+        {
+          "id": "i59",
+          "expected": "study_plan",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i60",
+          "expected": "study_plan",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        }
+      ]
+    },
+    {
+      "retrieval": {
+        "scored": 51,
+        "errors": 0,
+        "recall": 0.5882352941176471,
+        "precision": 0.29901960784313725,
+        "mrr": 0.5104575163398694,
+        "by_category": {
+          "exact_term": {
+            "n": 6,
+            "recall": 0.5,
+            "mrr": 0.3333333333333333
+          },
+          "follow_up": {
+            "n": 5,
+            "recall": 0.8,
+            "mrr": 0.8
+          },
+          "formula": {
+            "n": 4,
+            "recall": 0.75,
+            "mrr": 0.55
+          },
+          "meta": {
+            "n": 3,
+            "recall": 1.0,
+            "mrr": 1.0
+          },
+          "multi": {
+            "n": 6,
+            "recall": 0.8333333333333334,
+            "mrr": 0.75
+          },
+          "scanned": {
+            "n": 5,
+            "recall": 0.0,
+            "mrr": 0.0
+          },
+          "scoped": {
+            "n": 3,
+            "recall": 0.6666666666666666,
+            "mrr": 0.4444444444444444
+          },
+          "single": {
+            "n": 14,
+            "recall": 0.7142857142857143,
+            "mrr": 0.6428571428571429
+          },
+          "table": {
+            "n": 5,
+            "recall": 0.0,
+            "mrr": 0.0
+          }
+        }
+      },
+      "intent": {
+        "scored": 60,
+        "errors": 0,
+        "accuracy": 0.45,
+        "per_class": {
+          "detail": 0.2857142857142857,
+          "extended": 0.0,
+          "grounded": 0.9,
+          "key_concepts": 0.2857142857142857,
+          "notes": 0.7142857142857143,
+          "quiz": 0.42857142857142855,
+          "study_plan": 0.5714285714285714,
+          "summarise": 0.25
+        },
+        "confusion": {
+          "detail": {
+            "detail": 2,
+            "grounded": 5
+          },
+          "extended": {
+            "grounded": 7
+          },
+          "grounded": {
+            "grounded": 9,
+            "study_plan": 1
+          },
+          "key_concepts": {
+            "key_concepts": 2,
+            "grounded": 5
+          },
+          "notes": {
+            "notes": 5,
+            "grounded": 2
+          },
+          "quiz": {
+            "quiz": 3,
+            "grounded": 4
+          },
+          "study_plan": {
+            "study_plan": 4,
+            "grounded": 3
+          },
+          "summarise": {
+            "summarise": 2,
+            "grounded": 6
+          }
+        }
+      },
+      "items": [
+        {
+          "id": "q01",
+          "category": "single",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 14.06,
+          "selected": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 1,
+              "score": 0.5192
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 28,
+              "score": 0.4533
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 21,
+              "score": 0.4667
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 26,
+              "score": 0.492
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 24,
+              "score": 0.4861
+            }
+          ],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q02",
+          "category": "single",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 6.75,
+          "selected": [],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q03",
+          "category": "single",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 9.75,
+          "selected": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 1,
+              "score": 0.5145
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 14,
+              "score": 0.4863
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 25,
+              "score": 0.46
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.3333333333333333,
+          "rr": 0.5
+        },
+        {
+          "id": "q04",
+          "category": "single",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 8.29,
+          "selected": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 19,
+              "score": 0.5018
+            }
+          ],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q05",
+          "category": "single",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 8.07,
+          "selected": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 30,
+              "score": 0.6166
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 31,
+              "score": 0.4667
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 29,
+              "score": 0.4545
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.3333333333333333,
+          "rr": 1.0
+        },
+        {
+          "id": "q06",
+          "category": "single",
+          "doc": "mach",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 8.26,
+          "selected": [
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 0,
+              "score": 0.5509
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 15,
+              "score": 0.5085
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 1,
+              "score": 0.5142
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 13,
+              "score": 0.4651
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 17,
+              "score": 0.4887
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.2,
+          "rr": 1.0
+        },
+        {
+          "id": "q07",
+          "category": "single",
+          "doc": "mach",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 8.36,
+          "selected": [
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 16,
+              "score": 0.5188
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 17,
+              "score": 0.4811
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.5,
+          "rr": 0.5
+        },
+        {
+          "id": "q08",
+          "category": "single",
+          "doc": "mach",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 8.24,
+          "selected": [
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 24,
+              "score": 0.5653
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 17,
+              "score": 0.4682
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 25,
+              "score": 0.5476
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 20,
+              "score": 0.4738
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 23,
+              "score": 0.4529
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.2,
+          "rr": 1.0
+        },
+        {
+          "id": "q09",
+          "category": "single",
+          "doc": "ppt",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 7.83,
+          "selected": [
+            {
+              "file": "MOTIVATION.pptx",
+              "chunk": 0,
+              "score": 0.4692
+            }
+          ],
+          "recall": 1.0,
+          "precision": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "q10",
+          "category": "single",
+          "doc": "ppt",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 8.0,
+          "selected": [
+            {
+              "file": "MOTIVATION.pptx",
+              "chunk": 0,
+              "score": 0.4717
+            }
+          ],
+          "recall": 1.0,
+          "precision": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "q11",
+          "category": "single",
+          "doc": "ppt",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 8.46,
+          "selected": [
+            {
+              "file": "MOTIVATION.pptx",
+              "chunk": 0,
+              "score": 0.4595
+            }
+          ],
+          "recall": 1.0,
+          "precision": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "q12",
+          "category": "single",
+          "doc": "illum",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 7.56,
+          "selected": [],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q13",
+          "category": "single",
+          "doc": "illum",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 7.81,
+          "selected": [
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 3,
+              "score": 0.4725
+            }
+          ],
+          "recall": 1.0,
+          "precision": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "q14",
+          "category": "single",
+          "doc": "illum",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 8.04,
+          "selected": [
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 6,
+              "score": 0.458
+            }
+          ],
+          "recall": 1.0,
+          "precision": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "q15",
+          "category": "multi",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 6.57,
+          "selected": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 30,
+              "score": 0.5256
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 29,
+              "score": 0.5046
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 31,
+              "score": 0.4615
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.6666666666666666,
+          "rr": 1.0
+        },
+        {
+          "id": "q16",
+          "category": "multi",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 8.16,
+          "selected": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 7,
+              "score": 0.5291
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 16,
+              "score": 0.4521
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 8,
+              "score": 0.491
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 15,
+              "score": 0.4813
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 4,
+              "score": 0.4872
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.2,
+          "rr": 0.5
+        },
+        {
+          "id": "q17",
+          "category": "multi",
+          "doc": "mach",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 8.71,
+          "selected": [
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 11,
+              "score": 0.6176
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 10,
+              "score": 0.5354
+            }
+          ],
+          "recall": 1.0,
+          "precision": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "q18",
+          "category": "multi",
+          "doc": "mach",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 9.31,
+          "selected": [
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 15,
+              "score": 0.6209
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 18,
+              "score": 0.5199
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 22,
+              "score": 0.5177
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 0,
+              "score": 0.5303
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 14,
+              "score": 0.5555
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.2,
+          "rr": 1.0
+        },
+        {
+          "id": "q19",
+          "category": "multi",
+          "doc": "illum",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 8.71,
+          "selected": [
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 4,
+              "score": 0.598
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 9,
+              "score": 0.4526
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 2,
+              "score": 0.4519
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 6,
+              "score": 0.5041
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 5,
+              "score": 0.5133
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.2,
+          "rr": 1.0
+        },
+        {
+          "id": "q20",
+          "category": "multi",
+          "doc": "illum",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 6.99,
+          "selected": [],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q21",
+          "category": "exact_term",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 8.21,
+          "selected": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 15,
+              "score": 0.518
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 16,
+              "score": 0.4636
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.5,
+          "rr": 0.5
+        },
+        {
+          "id": "q22",
+          "category": "exact_term",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 7.65,
+          "selected": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 0,
+              "score": 0.5177
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 26,
+              "score": 0.4659
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 1,
+              "score": 0.4735
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.3333333333333333,
+          "rr": 0.5
+        },
+        {
+          "id": "q23",
+          "category": "exact_term",
+          "doc": "mach",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 7.92,
+          "selected": [],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q24",
+          "category": "exact_term",
+          "doc": "mach",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 15.21,
+          "selected": [
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 10,
+              "score": 0.5377
+            }
+          ],
+          "recall": 1.0,
+          "precision": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "q25",
+          "category": "exact_term",
+          "doc": "illum",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 12.25,
+          "selected": [],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q26",
+          "category": "exact_term",
+          "doc": "illum",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 19.17,
+          "selected": [],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q27",
+          "category": "follow_up",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 29.13,
+          "selected": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 16,
+              "score": 0.4761
+            }
+          ],
+          "recall": 1.0,
+          "precision": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "q28",
+          "category": "follow_up",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 19.09,
+          "selected": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 19,
+              "score": 0.5337
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 24,
+              "score": 0.4589
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 20,
+              "score": 0.464
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 25,
+              "score": 0.4506
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.25,
+          "rr": 1.0
+        },
+        {
+          "id": "q29",
+          "category": "follow_up",
+          "doc": "mach",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 15.23,
+          "selected": [
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 6,
+              "score": 0.5944
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 26,
+              "score": 0.4758
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 18,
+              "score": 0.454
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 5,
+              "score": 0.5673
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 20,
+              "score": 0.4514
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.2,
+          "rr": 1.0
+        },
+        {
+          "id": "q30",
+          "category": "follow_up",
+          "doc": "ppt",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 10.22,
+          "selected": [
+            {
+              "file": "MOTIVATION.pptx",
+              "chunk": 0,
+              "score": 0.5009
+            }
+          ],
+          "recall": 1.0,
+          "precision": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "q31",
+          "category": "follow_up",
+          "doc": "illum",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 6.83,
+          "selected": [],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q32",
+          "category": "unanswerable",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 6.33,
+          "selected": []
+        },
+        {
+          "id": "q33",
+          "category": "unanswerable",
+          "doc": "mach",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 12.22,
+          "selected": [
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 21,
+              "score": 0.5181
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 13,
+              "score": 0.469
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 17,
+              "score": 0.4656
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 23,
+              "score": 0.4602
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 24,
+              "score": 0.4591
+            }
+          ]
+        },
+        {
+          "id": "q34",
+          "category": "unanswerable",
+          "doc": "ppt",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 7.41,
+          "selected": []
+        },
+        {
+          "id": "q35",
+          "category": "unanswerable",
+          "doc": "illum",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 7.85,
+          "selected": [
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 8,
+              "score": 0.4991
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 1,
+              "score": 0.4523
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 9,
+              "score": 0.4825
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 2,
+              "score": 0.4823
+            }
+          ]
+        },
+        {
+          "id": "q36",
+          "category": "unanswerable",
+          "doc": "scan",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 6.85,
+          "selected": []
+        },
+        {
+          "id": "q37",
+          "category": "meta",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": "quiz",
+          "seconds": 19.34,
+          "selected": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 16,
+              "score": 0.5049
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 8,
+              "score": 0.2705
+            },
+            {
+              "file": "MOTIVATION.pptx",
+              "chunk": 0,
+              "score": 0.2715
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 13,
+              "score": 0.2882
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 23,
+              "score": 0.2945
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 29,
+              "score": 0.3374
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 19,
+              "score": 0.275
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 3,
+              "score": 0.3726
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 9,
+              "score": 0.3555
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 18,
+              "score": 0.3632
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 17,
+              "score": 0.427
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 11,
+              "score": 0.334
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 6,
+              "score": 0.3471
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 26,
+              "score": 0.3054
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 1,
+              "score": 0.3165
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.06666666666666667,
+          "rr": 1.0
+        },
+        {
+          "id": "q38",
+          "category": "meta",
+          "doc": "mach",
+          "confidence": "low",
+          "meta": "notes",
+          "seconds": 25.01,
+          "selected": [
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 24,
+              "score": 0.5098
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 6,
+              "score": 0.3512
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 9,
+              "score": 0.2917
+            },
+            {
+              "file": "MOTIVATION.pptx",
+              "chunk": 0,
+              "score": 0.3243
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 28,
+              "score": 0.2957
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 26,
+              "score": 0.4457
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 18,
+              "score": 0.3028
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 14,
+              "score": 0.3586
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 7,
+              "score": 0.3049
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 25,
+              "score": 0.288
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 13,
+              "score": 0.2513
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 16,
+              "score": 0.3387
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 19,
+              "score": 0.3717
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 23,
+              "score": 0.4684
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 0,
+              "score": 0.3034
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.06666666666666667,
+          "rr": 1.0
+        },
+        {
+          "id": "q39",
+          "category": "meta",
+          "doc": "ppt",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 7.27,
+          "selected": [
+            {
+              "file": "MOTIVATION.pptx",
+              "chunk": 0,
+              "score": 0.5426
+            }
+          ],
+          "recall": 1.0,
+          "precision": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "q40",
+          "category": "meta",
+          "doc": "illum",
+          "confidence": "low",
+          "meta": "study_plan",
+          "seconds": 32.37,
+          "selected": [
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 0,
+              "score": 0.6184
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 22,
+              "score": 0.3109
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 17,
+              "score": 0.2603
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 23,
+              "score": 0.2287
+            },
+            {
+              "file": "MOTIVATION.pptx",
+              "chunk": 0,
+              "score": 0.2334
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 2,
+              "score": 0.3663
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 9,
+              "score": 0.4441
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 3,
+              "score": 0.3318
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 13,
+              "score": 0.2307
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 7,
+              "score": 0.3014
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 6,
+              "score": 0.3034
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 19,
+              "score": 0.2358
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 8,
+              "score": 0.4641
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 15,
+              "score": 0.3231
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 1,
+              "score": 0.3588
+            }
+          ]
+        },
+        {
+          "id": "q41",
+          "category": "table",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 10.08,
+          "selected": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 21,
+              "score": 0.6539
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 28,
+              "score": 0.5179
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 23,
+              "score": 0.6446
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 30,
+              "score": 0.4693
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 20,
+              "score": 0.5891
+            }
+          ],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q42",
+          "category": "table",
+          "doc": "illum",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 7.66,
+          "selected": [
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 8,
+              "score": 0.5223
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 2,
+              "score": 0.4692
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 0,
+              "score": 0.4616
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 9,
+              "score": 0.4537
+            }
+          ],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q43",
+          "category": "table",
+          "doc": "illum",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 8.74,
+          "selected": [
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 8,
+              "score": 0.5448
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 1,
+              "score": 0.4623
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 4,
+              "score": 0.4582
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 7,
+              "score": 0.4979
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 0,
+              "score": 0.4577
+            }
+          ],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q44",
+          "category": "table",
+          "doc": "illum",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 25.27,
+          "selected": [],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q45",
+          "category": "table",
+          "doc": "illum",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 22.43,
+          "selected": [
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 4,
+              "score": 0.4741
+            }
+          ],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q46",
+          "category": "scanned",
+          "doc": "scan",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 57.66,
+          "selected": [],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q47",
+          "category": "scanned",
+          "doc": "scan",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 18.8,
+          "selected": [],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q48",
+          "category": "scanned",
+          "doc": "scan",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 9.96,
+          "selected": [],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q49",
+          "category": "scanned",
+          "doc": "scan",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 8.15,
+          "selected": [],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q50",
+          "category": "scanned",
+          "doc": "scan",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 7.61,
+          "selected": [],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q51",
+          "category": "formula",
+          "doc": "mach",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 8.44,
+          "selected": [
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 1,
+              "score": 0.6
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 19,
+              "score": 0.51
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 4,
+              "score": 0.4809
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 14,
+              "score": 0.4634
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 13,
+              "score": 0.4625
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.2,
+          "rr": 1.0
+        },
+        {
+          "id": "q52",
+          "category": "formula",
+          "doc": "mach",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 9.4,
+          "selected": [],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q53",
+          "category": "formula",
+          "doc": "mach",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 9.15,
+          "selected": [
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 16,
+              "score": 0.5655
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 0,
+              "score": 0.5588
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 19,
+              "score": 0.5471
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 13,
+              "score": 0.4961
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 14,
+              "score": 0.5502
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.2,
+          "rr": 0.2
+        },
+        {
+          "id": "q54",
+          "category": "formula",
+          "doc": "mach",
+          "confidence": "medium",
+          "meta": null,
+          "seconds": 11.2,
+          "selected": [
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 3,
+              "score": 0.7697
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 8,
+              "score": 0.6111
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 13,
+              "score": 0.5663
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 5,
+              "score": 0.5974
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 4,
+              "score": 0.716
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.2,
+          "rr": 1.0
+        },
+        {
+          "id": "q55",
+          "category": "scoped",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 13.85,
+          "selected": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 23,
+              "score": 0.4629
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 30,
+              "score": 0.4599
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 24,
+              "score": 0.4531
+            }
+          ],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q56",
+          "category": "scoped",
+          "doc": "mach",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 7.49,
+          "selected": [
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 25,
+              "score": 0.6463
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 11,
+              "score": 0.4867
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 24,
+              "score": 0.6001
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 2,
+              "score": 0.483
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 26,
+              "score": 0.4851
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.2,
+          "rr": 1.0
+        },
+        {
+          "id": "q57",
+          "category": "scoped",
+          "doc": "illum",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 6.79,
+          "selected": [
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 8,
+              "score": 0.628
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 6,
+              "score": 0.4614
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 9,
+              "score": 0.5799
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 2,
+              "score": 0.4603
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 0,
+              "score": 0.4595
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.2,
+          "rr": 0.3333333333333333
+        },
+        {
+          "id": "q58",
+          "category": "whole_doc",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 5.27,
+          "selected": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 0,
+              "score": 0.5332
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 18,
+              "score": 0.5183
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 23,
+              "score": 0.4657
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 10,
+              "score": 0.5175
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 15,
+              "score": 0.4646
+            }
+          ]
+        },
+        {
+          "id": "q59",
+          "category": "whole_doc",
+          "doc": "mach",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 5.39,
+          "selected": []
+        },
+        {
+          "id": "q60",
+          "category": "whole_doc",
+          "doc": "illum",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 6.52,
+          "selected": []
+        }
+      ],
+      "intent_items": [
+        {
+          "id": "i01",
+          "expected": "grounded",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i02",
+          "expected": "grounded",
+          "trap": true,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i03",
+          "expected": "grounded",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i04",
+          "expected": "grounded",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i05",
+          "expected": "grounded",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i06",
+          "expected": "grounded",
+          "trap": true,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i07",
+          "expected": "grounded",
+          "trap": true,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i08",
+          "expected": "grounded",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i09",
+          "expected": "grounded",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i10",
+          "expected": "grounded",
+          "trap": true,
+          "predicted": "study_plan",
+          "error": null
+        },
+        {
+          "id": "i11",
+          "expected": "extended",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i12",
+          "expected": "extended",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i13",
+          "expected": "extended",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i14",
+          "expected": "extended",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i15",
+          "expected": "extended",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i16",
+          "expected": "extended",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i17",
+          "expected": "extended",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i18",
+          "expected": "detail",
+          "trap": false,
+          "predicted": "detail",
+          "error": null
+        },
+        {
+          "id": "i19",
+          "expected": "detail",
+          "trap": false,
+          "predicted": "detail",
+          "error": null
+        },
+        {
+          "id": "i20",
+          "expected": "detail",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i21",
+          "expected": "detail",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i22",
+          "expected": "detail",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i23",
+          "expected": "detail",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i24",
+          "expected": "detail",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i25",
+          "expected": "notes",
+          "trap": false,
+          "predicted": "notes",
+          "error": null
+        },
+        {
+          "id": "i26",
+          "expected": "notes",
+          "trap": false,
+          "predicted": "notes",
+          "error": null
+        },
+        {
+          "id": "i27",
+          "expected": "notes",
+          "trap": false,
+          "predicted": "notes",
+          "error": null
+        },
+        {
+          "id": "i28",
+          "expected": "notes",
+          "trap": false,
+          "predicted": "notes",
+          "error": null
+        },
+        {
+          "id": "i29",
+          "expected": "notes",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i30",
+          "expected": "notes",
+          "trap": false,
+          "predicted": "notes",
+          "error": null
+        },
+        {
+          "id": "i31",
+          "expected": "notes",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i32",
+          "expected": "summarise",
+          "trap": true,
+          "predicted": "summarise",
+          "error": null
+        },
+        {
+          "id": "i33",
+          "expected": "summarise",
+          "trap": false,
+          "predicted": "summarise",
+          "error": null
+        },
+        {
+          "id": "i34",
+          "expected": "summarise",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i35",
+          "expected": "summarise",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i36",
+          "expected": "summarise",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i37",
+          "expected": "summarise",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i38",
+          "expected": "summarise",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i39",
+          "expected": "summarise",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i40",
+          "expected": "key_concepts",
+          "trap": false,
+          "predicted": "key_concepts",
+          "error": null
+        },
+        {
+          "id": "i41",
+          "expected": "key_concepts",
+          "trap": false,
+          "predicted": "key_concepts",
+          "error": null
+        },
+        {
+          "id": "i42",
+          "expected": "key_concepts",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i43",
+          "expected": "key_concepts",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i44",
+          "expected": "key_concepts",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i45",
+          "expected": "key_concepts",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i46",
+          "expected": "key_concepts",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i47",
+          "expected": "quiz",
+          "trap": false,
+          "predicted": "quiz",
+          "error": null
+        },
+        {
+          "id": "i48",
+          "expected": "quiz",
+          "trap": false,
+          "predicted": "quiz",
+          "error": null
+        },
+        {
+          "id": "i49",
+          "expected": "quiz",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i50",
+          "expected": "quiz",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i51",
+          "expected": "quiz",
+          "trap": false,
+          "predicted": "quiz",
+          "error": null
+        },
+        {
+          "id": "i52",
+          "expected": "quiz",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i53",
+          "expected": "quiz",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i54",
+          "expected": "study_plan",
+          "trap": false,
+          "predicted": "study_plan",
+          "error": null
+        },
+        {
+          "id": "i55",
+          "expected": "study_plan",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i56",
+          "expected": "study_plan",
+          "trap": false,
+          "predicted": "study_plan",
+          "error": null
+        },
+        {
+          "id": "i57",
+          "expected": "study_plan",
+          "trap": false,
+          "predicted": "study_plan",
+          "error": null
+        },
+        {
+          "id": "i58",
+          "expected": "study_plan",
+          "trap": false,
+          "predicted": "study_plan",
+          "error": null
+        },
+        {
+          "id": "i59",
+          "expected": "study_plan",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i60",
+          "expected": "study_plan",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        }
+      ]
+    },
+    {
+      "retrieval": {
+        "scored": 51,
+        "errors": 0,
+        "recall": 0.5882352941176471,
+        "precision": 0.29901960784313725,
+        "mrr": 0.5104575163398694,
+        "by_category": {
+          "exact_term": {
+            "n": 6,
+            "recall": 0.5,
+            "mrr": 0.3333333333333333
+          },
+          "follow_up": {
+            "n": 5,
+            "recall": 0.8,
+            "mrr": 0.8
+          },
+          "formula": {
+            "n": 4,
+            "recall": 0.75,
+            "mrr": 0.55
+          },
+          "meta": {
+            "n": 3,
+            "recall": 1.0,
+            "mrr": 1.0
+          },
+          "multi": {
+            "n": 6,
+            "recall": 0.8333333333333334,
+            "mrr": 0.75
+          },
+          "scanned": {
+            "n": 5,
+            "recall": 0.0,
+            "mrr": 0.0
+          },
+          "scoped": {
+            "n": 3,
+            "recall": 0.6666666666666666,
+            "mrr": 0.4444444444444444
+          },
+          "single": {
+            "n": 14,
+            "recall": 0.7142857142857143,
+            "mrr": 0.6428571428571429
+          },
+          "table": {
+            "n": 5,
+            "recall": 0.0,
+            "mrr": 0.0
+          }
+        }
+      },
+      "intent": {
+        "scored": 60,
+        "errors": 0,
+        "accuracy": 0.45,
+        "per_class": {
+          "detail": 0.2857142857142857,
+          "extended": 0.0,
+          "grounded": 0.9,
+          "key_concepts": 0.2857142857142857,
+          "notes": 0.7142857142857143,
+          "quiz": 0.42857142857142855,
+          "study_plan": 0.5714285714285714,
+          "summarise": 0.25
+        },
+        "confusion": {
+          "detail": {
+            "detail": 2,
+            "grounded": 5
+          },
+          "extended": {
+            "grounded": 7
+          },
+          "grounded": {
+            "grounded": 9,
+            "study_plan": 1
+          },
+          "key_concepts": {
+            "key_concepts": 2,
+            "grounded": 5
+          },
+          "notes": {
+            "notes": 5,
+            "grounded": 2
+          },
+          "quiz": {
+            "quiz": 3,
+            "grounded": 4
+          },
+          "study_plan": {
+            "study_plan": 4,
+            "grounded": 3
+          },
+          "summarise": {
+            "summarise": 2,
+            "grounded": 6
+          }
+        }
+      },
+      "items": [
+        {
+          "id": "q01",
+          "category": "single",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 5.89,
+          "selected": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 1,
+              "score": 0.518
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 28,
+              "score": 0.4533
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 21,
+              "score": 0.4654
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 26,
+              "score": 0.4913
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 24,
+              "score": 0.4848
+            }
+          ],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q02",
+          "category": "single",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 5.9,
+          "selected": [],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q03",
+          "category": "single",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 6.08,
+          "selected": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 1,
+              "score": 0.5144
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 14,
+              "score": 0.4863
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 25,
+              "score": 0.4599
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.3333333333333333,
+          "rr": 0.5
+        },
+        {
+          "id": "q04",
+          "category": "single",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 8.27,
+          "selected": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 19,
+              "score": 0.5018
+            }
+          ],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q05",
+          "category": "single",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 6.2,
+          "selected": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 30,
+              "score": 0.6166
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 31,
+              "score": 0.4667
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 29,
+              "score": 0.4545
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.3333333333333333,
+          "rr": 1.0
+        },
+        {
+          "id": "q06",
+          "category": "single",
+          "doc": "mach",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 6.05,
+          "selected": [
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 0,
+              "score": 0.5511
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 15,
+              "score": 0.5086
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 1,
+              "score": 0.5143
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 13,
+              "score": 0.4653
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 17,
+              "score": 0.4887
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.2,
+          "rr": 1.0
+        },
+        {
+          "id": "q07",
+          "category": "single",
+          "doc": "mach",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 6.03,
+          "selected": [
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 16,
+              "score": 0.5188
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 17,
+              "score": 0.4811
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.5,
+          "rr": 0.5
+        },
+        {
+          "id": "q08",
+          "category": "single",
+          "doc": "mach",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 5.3,
+          "selected": [
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 24,
+              "score": 0.5653
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 17,
+              "score": 0.4682
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 25,
+              "score": 0.5477
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 20,
+              "score": 0.4738
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 23,
+              "score": 0.453
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.2,
+          "rr": 1.0
+        },
+        {
+          "id": "q09",
+          "category": "single",
+          "doc": "ppt",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 5.18,
+          "selected": [
+            {
+              "file": "MOTIVATION.pptx",
+              "chunk": 0,
+              "score": 0.4685
+            }
+          ],
+          "recall": 1.0,
+          "precision": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "q10",
+          "category": "single",
+          "doc": "ppt",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 7.52,
+          "selected": [
+            {
+              "file": "MOTIVATION.pptx",
+              "chunk": 0,
+              "score": 0.4717
+            }
+          ],
+          "recall": 1.0,
+          "precision": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "q11",
+          "category": "single",
+          "doc": "ppt",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 6.16,
+          "selected": [
+            {
+              "file": "MOTIVATION.pptx",
+              "chunk": 0,
+              "score": 0.4595
+            }
+          ],
+          "recall": 1.0,
+          "precision": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "q12",
+          "category": "single",
+          "doc": "illum",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 5.46,
+          "selected": [],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q13",
+          "category": "single",
+          "doc": "illum",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 7.06,
+          "selected": [
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 3,
+              "score": 0.4725
+            }
+          ],
+          "recall": 1.0,
+          "precision": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "q14",
+          "category": "single",
+          "doc": "illum",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 6.82,
+          "selected": [
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 6,
+              "score": 0.458
+            }
+          ],
+          "recall": 1.0,
+          "precision": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "q15",
+          "category": "multi",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 7.26,
+          "selected": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 30,
+              "score": 0.5256
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 29,
+              "score": 0.5046
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 31,
+              "score": 0.4615
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.6666666666666666,
+          "rr": 1.0
+        },
+        {
+          "id": "q16",
+          "category": "multi",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 6.92,
+          "selected": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 7,
+              "score": 0.5291
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 16,
+              "score": 0.4521
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 8,
+              "score": 0.491
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 15,
+              "score": 0.4813
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 4,
+              "score": 0.4873
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.2,
+          "rr": 0.5
+        },
+        {
+          "id": "q17",
+          "category": "multi",
+          "doc": "mach",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 5.85,
+          "selected": [
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 11,
+              "score": 0.6176
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 10,
+              "score": 0.5354
+            }
+          ],
+          "recall": 1.0,
+          "precision": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "q18",
+          "category": "multi",
+          "doc": "mach",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 9.19,
+          "selected": [
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 15,
+              "score": 0.6209
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 18,
+              "score": 0.52
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 22,
+              "score": 0.5178
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 0,
+              "score": 0.5303
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 14,
+              "score": 0.5555
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.2,
+          "rr": 1.0
+        },
+        {
+          "id": "q19",
+          "category": "multi",
+          "doc": "illum",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 5.81,
+          "selected": [
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 4,
+              "score": 0.598
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 9,
+              "score": 0.452
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 2,
+              "score": 0.4519
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 6,
+              "score": 0.5041
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 5,
+              "score": 0.5134
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.2,
+          "rr": 1.0
+        },
+        {
+          "id": "q20",
+          "category": "multi",
+          "doc": "illum",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 4.85,
+          "selected": [],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q21",
+          "category": "exact_term",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 6.26,
+          "selected": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 15,
+              "score": 0.518
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 16,
+              "score": 0.4636
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.5,
+          "rr": 0.5
+        },
+        {
+          "id": "q22",
+          "category": "exact_term",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 5.6,
+          "selected": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 0,
+              "score": 0.5177
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 26,
+              "score": 0.466
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 1,
+              "score": 0.4736
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.3333333333333333,
+          "rr": 0.5
+        },
+        {
+          "id": "q23",
+          "category": "exact_term",
+          "doc": "mach",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 5.98,
+          "selected": [],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q24",
+          "category": "exact_term",
+          "doc": "mach",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 6.1,
+          "selected": [
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 10,
+              "score": 0.5376
+            }
+          ],
+          "recall": 1.0,
+          "precision": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "q25",
+          "category": "exact_term",
+          "doc": "illum",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 9.52,
+          "selected": [],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q26",
+          "category": "exact_term",
+          "doc": "illum",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 6.79,
+          "selected": [],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q27",
+          "category": "follow_up",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 6.97,
+          "selected": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 16,
+              "score": 0.4761
+            }
+          ],
+          "recall": 1.0,
+          "precision": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "q28",
+          "category": "follow_up",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 5.3,
+          "selected": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 19,
+              "score": 0.5337
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 24,
+              "score": 0.459
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 20,
+              "score": 0.464
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 25,
+              "score": 0.4507
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.25,
+          "rr": 1.0
+        },
+        {
+          "id": "q29",
+          "category": "follow_up",
+          "doc": "mach",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 5.51,
+          "selected": [
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 6,
+              "score": 0.5944
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 26,
+              "score": 0.4758
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 18,
+              "score": 0.454
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 5,
+              "score": 0.5673
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 20,
+              "score": 0.4514
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.2,
+          "rr": 1.0
+        },
+        {
+          "id": "q30",
+          "category": "follow_up",
+          "doc": "ppt",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 4.24,
+          "selected": [
+            {
+              "file": "MOTIVATION.pptx",
+              "chunk": 0,
+              "score": 0.501
+            }
+          ],
+          "recall": 1.0,
+          "precision": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "q31",
+          "category": "follow_up",
+          "doc": "illum",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 3.3,
+          "selected": [],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q32",
+          "category": "unanswerable",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 8.37,
+          "selected": []
+        },
+        {
+          "id": "q33",
+          "category": "unanswerable",
+          "doc": "mach",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 4.82,
+          "selected": [
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 21,
+              "score": 0.5181
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 13,
+              "score": 0.469
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 17,
+              "score": 0.4656
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 23,
+              "score": 0.4602
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 24,
+              "score": 0.4591
+            }
+          ]
+        },
+        {
+          "id": "q34",
+          "category": "unanswerable",
+          "doc": "ppt",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 9.26,
+          "selected": []
+        },
+        {
+          "id": "q35",
+          "category": "unanswerable",
+          "doc": "illum",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 7.22,
+          "selected": [
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 8,
+              "score": 0.4991
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 1,
+              "score": 0.4522
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 9,
+              "score": 0.4824
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 2,
+              "score": 0.4822
+            }
+          ]
+        },
+        {
+          "id": "q36",
+          "category": "unanswerable",
+          "doc": "scan",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 4.36,
+          "selected": []
+        },
+        {
+          "id": "q37",
+          "category": "meta",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": "quiz",
+          "seconds": 14.83,
+          "selected": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 16,
+              "score": 0.5049
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 8,
+              "score": 0.2705
+            },
+            {
+              "file": "MOTIVATION.pptx",
+              "chunk": 0,
+              "score": 0.2715
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 13,
+              "score": 0.2882
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 23,
+              "score": 0.2945
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 19,
+              "score": 0.2751
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 29,
+              "score": 0.3374
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 3,
+              "score": 0.3726
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 9,
+              "score": 0.3555
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 18,
+              "score": 0.3632
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 17,
+              "score": 0.4271
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 11,
+              "score": 0.3339
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 6,
+              "score": 0.3472
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 26,
+              "score": 0.3055
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 1,
+              "score": 0.3165
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.06666666666666667,
+          "rr": 1.0
+        },
+        {
+          "id": "q38",
+          "category": "meta",
+          "doc": "mach",
+          "confidence": "low",
+          "meta": "notes",
+          "seconds": 15.47,
+          "selected": [
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 24,
+              "score": 0.5098
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 6,
+              "score": 0.3512
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 9,
+              "score": 0.2917
+            },
+            {
+              "file": "MOTIVATION.pptx",
+              "chunk": 0,
+              "score": 0.3243
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 28,
+              "score": 0.2957
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 26,
+              "score": 0.4456
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 18,
+              "score": 0.3028
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 14,
+              "score": 0.3586
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 7,
+              "score": 0.3049
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 25,
+              "score": 0.288
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 13,
+              "score": 0.2513
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 16,
+              "score": 0.3387
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 19,
+              "score": 0.3716
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 23,
+              "score": 0.4683
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 0,
+              "score": 0.3034
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.06666666666666667,
+          "rr": 1.0
+        },
+        {
+          "id": "q39",
+          "category": "meta",
+          "doc": "ppt",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 5.03,
+          "selected": [
+            {
+              "file": "MOTIVATION.pptx",
+              "chunk": 0,
+              "score": 0.5426
+            }
+          ],
+          "recall": 1.0,
+          "precision": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "q40",
+          "category": "meta",
+          "doc": "illum",
+          "confidence": "low",
+          "meta": "study_plan",
+          "seconds": 11.77,
+          "selected": [
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 0,
+              "score": 0.6184
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 22,
+              "score": 0.3109
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 17,
+              "score": 0.2603
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 23,
+              "score": 0.2287
+            },
+            {
+              "file": "MOTIVATION.pptx",
+              "chunk": 0,
+              "score": 0.2333
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 2,
+              "score": 0.3663
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 9,
+              "score": 0.444
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 3,
+              "score": 0.3317
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 13,
+              "score": 0.2307
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 7,
+              "score": 0.3014
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 6,
+              "score": 0.3033
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 19,
+              "score": 0.2359
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 8,
+              "score": 0.464
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 15,
+              "score": 0.3231
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 1,
+              "score": 0.3588
+            }
+          ]
+        },
+        {
+          "id": "q41",
+          "category": "table",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 6.15,
+          "selected": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 21,
+              "score": 0.6546
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 28,
+              "score": 0.5198
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 23,
+              "score": 0.6442
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 30,
+              "score": 0.471
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 20,
+              "score": 0.5896
+            }
+          ],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q42",
+          "category": "table",
+          "doc": "illum",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 8.46,
+          "selected": [
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 8,
+              "score": 0.5223
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 2,
+              "score": 0.4692
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 0,
+              "score": 0.4615
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 9,
+              "score": 0.4536
+            }
+          ],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q43",
+          "category": "table",
+          "doc": "illum",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 5.15,
+          "selected": [
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 8,
+              "score": 0.5448
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 1,
+              "score": 0.4623
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 4,
+              "score": 0.4581
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 7,
+              "score": 0.4979
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 0,
+              "score": 0.4577
+            }
+          ],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q44",
+          "category": "table",
+          "doc": "illum",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 7.46,
+          "selected": [],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q45",
+          "category": "table",
+          "doc": "illum",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 8.0,
+          "selected": [
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 4,
+              "score": 0.4741
+            }
+          ],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q46",
+          "category": "scanned",
+          "doc": "scan",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 4.72,
+          "selected": [],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q47",
+          "category": "scanned",
+          "doc": "scan",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 4.44,
+          "selected": [],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q48",
+          "category": "scanned",
+          "doc": "scan",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 4.47,
+          "selected": [],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q49",
+          "category": "scanned",
+          "doc": "scan",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 5.29,
+          "selected": [],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q50",
+          "category": "scanned",
+          "doc": "scan",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 4.43,
+          "selected": [],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q51",
+          "category": "formula",
+          "doc": "mach",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 4.9,
+          "selected": [
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 1,
+              "score": 0.6
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 19,
+              "score": 0.51
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 4,
+              "score": 0.4809
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 14,
+              "score": 0.4634
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 13,
+              "score": 0.4625
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.2,
+          "rr": 1.0
+        },
+        {
+          "id": "q52",
+          "category": "formula",
+          "doc": "mach",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 4.55,
+          "selected": [],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q53",
+          "category": "formula",
+          "doc": "mach",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 4.8,
+          "selected": [
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 16,
+              "score": 0.5655
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 0,
+              "score": 0.5588
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 19,
+              "score": 0.5471
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 13,
+              "score": 0.4961
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 14,
+              "score": 0.5502
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.2,
+          "rr": 0.2
+        },
+        {
+          "id": "q54",
+          "category": "formula",
+          "doc": "mach",
+          "confidence": "medium",
+          "meta": null,
+          "seconds": 7.23,
+          "selected": [
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 3,
+              "score": 0.7697
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 8,
+              "score": 0.6111
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 13,
+              "score": 0.5663
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 5,
+              "score": 0.5974
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 4,
+              "score": 0.716
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.2,
+          "rr": 1.0
+        },
+        {
+          "id": "q55",
+          "category": "scoped",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 5.12,
+          "selected": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 23,
+              "score": 0.4629
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 30,
+              "score": 0.4599
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 24,
+              "score": 0.4531
+            }
+          ],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q56",
+          "category": "scoped",
+          "doc": "mach",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 4.04,
+          "selected": [
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 25,
+              "score": 0.6463
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 11,
+              "score": 0.4867
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 24,
+              "score": 0.6001
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 2,
+              "score": 0.483
+            },
+            {
+              "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
+              "chunk": 26,
+              "score": 0.4851
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.2,
+          "rr": 1.0
+        },
+        {
+          "id": "q57",
+          "category": "scoped",
+          "doc": "illum",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 9.2,
+          "selected": [
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 8,
+              "score": 0.628
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 6,
+              "score": 0.4614
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 9,
+              "score": 0.5799
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 2,
+              "score": 0.4603
+            },
+            {
+              "file": "Illumination_Engineering_COMPLETE_Notes.docx",
+              "chunk": 0,
+              "score": 0.4592
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.2,
+          "rr": 0.3333333333333333
+        },
+        {
+          "id": "q58",
+          "category": "whole_doc",
+          "doc": "dbms",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 4.81,
+          "selected": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 0,
+              "score": 0.533
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 18,
+              "score": 0.5182
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 23,
+              "score": 0.4657
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 10,
+              "score": 0.5175
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 15,
+              "score": 0.4645
+            }
+          ]
+        },
+        {
+          "id": "q59",
+          "category": "whole_doc",
+          "doc": "mach",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 4.45,
+          "selected": []
+        },
+        {
+          "id": "q60",
+          "category": "whole_doc",
+          "doc": "illum",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 4.64,
+          "selected": []
+        }
+      ],
+      "intent_items": [
+        {
+          "id": "i01",
+          "expected": "grounded",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i02",
+          "expected": "grounded",
+          "trap": true,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i03",
+          "expected": "grounded",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i04",
+          "expected": "grounded",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i05",
+          "expected": "grounded",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i06",
+          "expected": "grounded",
+          "trap": true,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i07",
+          "expected": "grounded",
+          "trap": true,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i08",
+          "expected": "grounded",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i09",
+          "expected": "grounded",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i10",
+          "expected": "grounded",
+          "trap": true,
+          "predicted": "study_plan",
+          "error": null
+        },
+        {
+          "id": "i11",
+          "expected": "extended",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i12",
+          "expected": "extended",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i13",
+          "expected": "extended",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i14",
+          "expected": "extended",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i15",
+          "expected": "extended",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i16",
+          "expected": "extended",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i17",
+          "expected": "extended",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i18",
+          "expected": "detail",
+          "trap": false,
+          "predicted": "detail",
+          "error": null
+        },
+        {
+          "id": "i19",
+          "expected": "detail",
+          "trap": false,
+          "predicted": "detail",
+          "error": null
+        },
+        {
+          "id": "i20",
+          "expected": "detail",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i21",
+          "expected": "detail",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i22",
+          "expected": "detail",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i23",
+          "expected": "detail",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i24",
+          "expected": "detail",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i25",
+          "expected": "notes",
+          "trap": false,
+          "predicted": "notes",
+          "error": null
+        },
+        {
+          "id": "i26",
+          "expected": "notes",
+          "trap": false,
+          "predicted": "notes",
+          "error": null
+        },
+        {
+          "id": "i27",
+          "expected": "notes",
+          "trap": false,
+          "predicted": "notes",
+          "error": null
+        },
+        {
+          "id": "i28",
+          "expected": "notes",
+          "trap": false,
+          "predicted": "notes",
+          "error": null
+        },
+        {
+          "id": "i29",
+          "expected": "notes",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i30",
+          "expected": "notes",
+          "trap": false,
+          "predicted": "notes",
+          "error": null
+        },
+        {
+          "id": "i31",
+          "expected": "notes",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i32",
+          "expected": "summarise",
+          "trap": true,
+          "predicted": "summarise",
+          "error": null
+        },
+        {
+          "id": "i33",
+          "expected": "summarise",
+          "trap": false,
+          "predicted": "summarise",
+          "error": null
+        },
+        {
+          "id": "i34",
+          "expected": "summarise",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i35",
+          "expected": "summarise",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i36",
+          "expected": "summarise",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i37",
+          "expected": "summarise",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i38",
+          "expected": "summarise",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i39",
+          "expected": "summarise",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i40",
+          "expected": "key_concepts",
+          "trap": false,
+          "predicted": "key_concepts",
+          "error": null
+        },
+        {
+          "id": "i41",
+          "expected": "key_concepts",
+          "trap": false,
+          "predicted": "key_concepts",
+          "error": null
+        },
+        {
+          "id": "i42",
+          "expected": "key_concepts",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i43",
+          "expected": "key_concepts",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i44",
+          "expected": "key_concepts",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i45",
+          "expected": "key_concepts",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i46",
+          "expected": "key_concepts",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i47",
+          "expected": "quiz",
+          "trap": false,
+          "predicted": "quiz",
+          "error": null
+        },
+        {
+          "id": "i48",
+          "expected": "quiz",
+          "trap": false,
+          "predicted": "quiz",
+          "error": null
+        },
+        {
+          "id": "i49",
+          "expected": "quiz",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i50",
+          "expected": "quiz",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i51",
+          "expected": "quiz",
+          "trap": false,
+          "predicted": "quiz",
+          "error": null
+        },
+        {
+          "id": "i52",
+          "expected": "quiz",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i53",
+          "expected": "quiz",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i54",
+          "expected": "study_plan",
+          "trap": false,
+          "predicted": "study_plan",
+          "error": null
+        },
+        {
+          "id": "i55",
+          "expected": "study_plan",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i56",
+          "expected": "study_plan",
+          "trap": false,
+          "predicted": "study_plan",
+          "error": null
+        },
+        {
+          "id": "i57",
+          "expected": "study_plan",
+          "trap": false,
+          "predicted": "study_plan",
+          "error": null
+        },
+        {
+          "id": "i58",
+          "expected": "study_plan",
+          "trap": false,
+          "predicted": "study_plan",
+          "error": null
+        },
+        {
+          "id": "i59",
+          "expected": "study_plan",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i60",
+          "expected": "study_plan",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        }
+      ]
+    }
+  ],
+  "overall": {
+    "recall": {
+      "mean": 0.5882352941176471,
+      "min": 0.5882352941176471,
+      "max": 0.5882352941176471
+    },
+    "precision": {
+      "mean": 0.29901960784313725,
+      "min": 0.29901960784313725,
+      "max": 0.29901960784313725
+    },
+    "mrr": {
+      "mean": 0.5104575163398694,
+      "min": 0.5104575163398694,
+      "max": 0.5104575163398694
+    },
+    "intent_accuracy": {
+      "mean": 0.45,
+      "min": 0.45,
+      "max": 0.45
+    },
+    "errors": 0
+  },
+  "score_distribution": {
+    "relevant": {
+      "n": 126,
+      "min": 0.2644,
+      "p25": 0.458,
+      "p50": 0.4925,
+      "p75": 0.5914,
+      "p95": 0.6463,
+      "max": 0.7697
+    },
+    "irrelevant": {
+      "n": 1422,
+      "min": 0.1583,
+      "p25": 0.2693,
+      "p50": 0.356,
+      "p75": 0.454,
+      "p95": 0.5651,
+      "max": 0.716
+    }
+  },
+  "retrieval_seconds": {
+    "n": 180,
+    "min": 3.3,
+    "p25": 6.79,
+    "p50": 7.85,
+    "p75": 8.74,
+    "p95": 22.43,
+    "max": 57.66
+  }
+}

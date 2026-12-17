@@ -5,6 +5,7 @@ from pinecone import Pinecone
 
 from config.settings import settings
 from utils.logging import get_logger
+from utils.errors import DependencyError
 
 logger = get_logger(__name__)
 
@@ -195,4 +196,4 @@ async def search_vectors(
 
     except Exception as e:
         logger.error(f"Error during vector search: {e}")
-        return []
+        raise DependencyError("Vector search failed") from e  # F3: not "no matches"

@@ -67,14 +67,20 @@ export const uploadDocument = asyncHandler(async (req, res) => {
             // Ingest failed — delete the orphaned Document record so the UI
             // doesn't show a file that has no vectors and can't be queried
             await doc.deleteOne();
-            errors.push({ filename: file.originalname, error: err.message });
+            errors.push({ filename: file.originalname, error: err.message, status: err.statusCode });
             console.error(`[uploadDocument] Ingest failed for ${file.originalname}:`, err.message);
         }
     }
 
-    // If every file failed, return 500
+    // If every file failed, say why. F23: a 422 (unreadable file) keeps its reason in the message.
     if (savedDocs.length === 0) {
-        throw new ApiError(500, "All file ingestions failed", errors.map(e => e.error));
+        const allRejected = errors.every(e => e.status === 422);
+        const reasons = errors.map(e => `${e.filename}: ${e.error}`);
+        throw new ApiError(
+            allRejected ? 422 : 500,
+            allRejected ? reasons.join(" ") : "All file ingestions failed",
+            reasons
+        );
     }
 
     return res.status(201).json(

@@ -1,9 +1,27 @@
 """Pure scoring logic for the RAG eval (roadmap 6.2 and 6.3). No network, no settings."""
+import hashlib
 import re
 from collections import Counter
 
 COVERAGE = 0.8   # share of evidence words that must sit close together in a chunk
 MIN_WORDS = 6    # shorter evidence must appear exactly
+
+# A refusal anywhere in the answer, including partial ones ("could not find a specific X in your notes",
+# "the notes do not specify ..."). The old detector only matched one phrase in the first 250 characters.
+REFUSAL = re.compile(
+    r"(?:not|n.t)\s+find\b[^.\n]{0,60}\bin\s+(?:your|the)\s+notes"
+    r"|do(?:es)?\s*(?:not|n.t)\s+(?:specify|describe)",
+    re.I,
+)
+
+
+def is_refusal(answer):
+    return bool(REFUSAL.search(answer or ""))
+
+
+def data_sha256(path):
+    """Content hash that ignores Windows (CRLF) vs Linux (LF) line endings, so reports agree across machines."""
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()[:12]
 
 
 def words(text):

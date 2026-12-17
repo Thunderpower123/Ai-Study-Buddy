@@ -42,12 +42,21 @@ export const sendMessage = asyncHandler(async (req, res) => {
   }
 
   // ✅ 2. Call RAG service (Python client)
-  const ragResponse = await ragService.query({
-    question: content,
-    sessionId,
-    userId,
-    mode: mode || "grounded"
-  });
+  // F2: on failure save no assistant message and remove the user message,
+  // so a retry doesn't leave a duplicate question in the history.
+  let ragResponse;
+  try {
+    ragResponse = await ragService.query({
+      question: content,
+      sessionId,
+      userId,
+      mode: mode || "grounded"
+    });
+  } catch (err) {
+    console.error("RAG query failed:", err.message);
+    await Message.deleteOne({ _id: userMessage._id });
+    throw new ApiError(502, "Could not generate an answer. Please try again.");
+  }
 
   // ✅ 3. Save ASSISTANT message
   const assistantMessage = await Message.create({

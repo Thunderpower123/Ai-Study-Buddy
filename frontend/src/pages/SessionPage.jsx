@@ -46,6 +46,7 @@ export default function SessionPage() {
   const [uploading, setUploading] = useState(false);
   const [loading,   setLoading]   = useState(true);
   const [mobDocs,   setMobDocs]   = useState(false);
+  const [uploadMsg, setUploadMsg] = useState("");
 
   const bottomRef = useRef(null);
   const fileRef   = useRef(null);
@@ -109,6 +110,7 @@ export default function SessionPage() {
     const files = Array.from(e.target.files);
     if (!files.length) return;
     setUploading(true);
+    setUploadMsg("");
     try {
       const fd = new FormData();
       files.forEach(f => fd.append("files", f));
@@ -117,7 +119,13 @@ export default function SessionPage() {
       const payload = data?.data ?? data;
       const newDocs = payload.documents ?? (Array.isArray(payload) ? payload : []);
       setDocs(p => [...p, ...newDocs]);
-    } catch (e) { console.error(e); }
+      if (payload.errors?.length) {
+        setUploadMsg(payload.errors.map(x => `${x.filename}: ${x.error}`).join(" "));
+      }
+    } catch (e) {
+      console.error(e);
+      setUploadMsg(e.response?.data?.message || "Upload failed. Try again.");
+    }
     finally { setUploading(false); if (fileRef.current) fileRef.current.value = ""; }
   };
 
@@ -168,6 +176,9 @@ export default function SessionPage() {
             />
           </div>
 
+          {uploadMsg && (
+            <p style={{ color: "var(--err)", fontSize: 12, margin: "8px 12px" }}>{uploadMsg}</p>
+          )}
           <div className="sp-docs-list">
             {docs.length === 0 ? (
               <div className="sp-docs-empty">

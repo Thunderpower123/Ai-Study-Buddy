@@ -1,3 +1,4 @@
+import os
 from typing import Tuple, List, Dict, Optional
 
 from llm.openai_client import get_embedding
@@ -9,8 +10,13 @@ from chatbot.query_expander import expand_query
 from chatbot.prompt_builder import detect_meta_command, detect_detail_mode
 
 from utils.logging import get_logger
+from utils.errors import DependencyError
 
 logger = get_logger(__name__)
+
+# F28 experiment knob: threshold for normal questions. Default 0.5 = unchanged behaviour.
+# The calibrated value replaces this default once the sweep is done.
+NORMAL_SCORE_THRESHOLD = float(os.getenv("RETRIEVAL_SCORE_THRESHOLD", "0.5"))
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -77,7 +83,7 @@ def _get_retrieval_config(meta: Optional[str], is_detail: bool) -> Dict:
     elif is_detail:
         return {"top_k": 15, "mmr_top_k": 10, "score_threshold": 0.3}
     else:
-        return {"top_k": 8, "mmr_top_k": 5, "score_threshold": 0.5}
+        return {"top_k": 8, "mmr_top_k": 5, "score_threshold": NORMAL_SCORE_THRESHOLD}
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -208,4 +214,7 @@ async def retrieve_chunks(
 
     except Exception as e:
         logger.error(f"Error during retrieval: {e}")
-        return "", [], "low", None
+        # F3: a failed dependency must not look like "no matches".
+        if isinstance(e, DependencyError):
+            raise
+        raise DependencyError("Retrieval failed") from e

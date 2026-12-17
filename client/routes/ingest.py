@@ -1,7 +1,8 @@
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, HTTPException, Request
 from schemas.ingest import IngestRequest, IngestResponse
 from utils.auth import verify_service_key
 from rag.ingest import run_ingest
+from utils.errors import EmptyDocumentError
 
 router = APIRouter()
 
@@ -26,7 +27,11 @@ async def ingest(request: Request, body: IngestRequest):
     verify_service_key(request)
 
     # ── REAL PIPELINE (uncomment when OPENAI_API_KEY is configured) ──────────
-    result = await run_ingest(body)
+    # F23: a file with nothing searchable is a client error with a reason, not success.
+    try:
+        result = await run_ingest(body)
+    except EmptyDocumentError as e:
+        raise HTTPException(status_code=422, detail=str(e))
     return IngestResponse(success=True, chunks_stored=result)
 
     # ── STUB (delete these 3 lines once you switch to real above) ────────────

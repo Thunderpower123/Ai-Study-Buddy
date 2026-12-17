@@ -4,12 +4,15 @@ Run from client/:  python -m eval.ingest_corpus
 """
 import asyncio
 import base64
+import sys
 
 import rag.ingest
 from eval.common import (CORPUS_DIR, EVAL_DIR, LOCAL_DIR, RESULTS_DIR, SESSION_ID, git_state, read_json,
                          watch_errors, write_json)
 from eval.score import contains
+from rag.vector_store import delete_namespace
 from schemas.ingest import IngestRequest
+from utils.errors import EmptyDocumentError
 
 MIME = {
     ".pdf": "application/pdf",
@@ -34,6 +37,14 @@ async def main():
     rag.ingest.upsert_vectors = keep_chunks
     errors = watch_errors()
 
+    # --reset: wipe the eval namespace first (F1 shifts chunk indices, so old vectors would linger as duplicates)
+    if "--reset" in sys.argv:
+        try:
+            await delete_namespace(SESSION_ID)
+            print(f"Reset namespace {SESSION_ID}")
+        except Exception as e:
+            print(f"Namespace reset skipped ({type(e).__name__}); continuing")
+
     chunks, report = {}, {}
     for key, name in gold["docs"].items():
         captured.clear()
@@ -48,6 +59,9 @@ async def main():
         )
         try:
             stored = await rag.ingest.run_ingest(body)
+        except EmptyDocumentError as e:
+            stored = 0  # F23: a file with no text layer is rejected, not stored
+            print(f"{key:6} rejected as empty: {e}")
         except Exception as e:
             raise SystemExit(f"Ingest failed for {name}: {type(e).__name__}: {e}")
 

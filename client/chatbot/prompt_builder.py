@@ -348,7 +348,11 @@ NODE_MODE_MAP = {
 
 def get_node_mode(internal_mode: str) -> str:
     """Returns the Node-safe mode string for saving in MongoDB."""
-    return NODE_MODE_MAP.get(internal_mode, "grounded")
+    # F22: an unmapped mode is a contract violation, not a silent "grounded".
+    try:
+        return NODE_MODE_MAP[internal_mode]
+    except KeyError:
+        raise ValueError(f"Unknown internal mode: {internal_mode!r}")
 
 
 # ─────────────────────────────────────────────────────────────────────────────

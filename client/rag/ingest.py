@@ -11,6 +11,7 @@ from rag.vector_store import upsert_vectors
 
 from schemas.ingest import IngestRequest
 from utils.logging import get_logger
+from utils.errors import EmptyDocumentError, EMPTY_DOCUMENT_REASON
 
 logger = get_logger(__name__)
 
@@ -69,7 +70,7 @@ async def run_ingest(body: IngestRequest) -> int:
 
         if not text or not text.strip():
             logger.warning("No text extracted from document.")
-            return 0
+            raise EmptyDocumentError(EMPTY_DOCUMENT_REASON)
 
         logger.info(f"Text extraction complete. Length: {len(text)} characters.")
 
@@ -86,37 +87,35 @@ async def run_ingest(body: IngestRequest) -> int:
 
         if not chunks:
             logger.warning("Chunking produced no chunks.")
-            return 0
+            raise EmptyDocumentError(EMPTY_DOCUMENT_REASON)
 
         logger.info(f"Chunking complete: {len(chunks)} chunks created.")
 
-        # Step 5: Generate embeddings
-        # embed_chunks returns one vector per chunk, but skips empty chunks
-        # (returns [] for that position). We must align chunks and vectors
-        # before upserting — upsert_vectors requires equal-length lists.
+        # Step 5: Generate embeddings (F1)
+        # embed_chunks returns a list aligned to `chunks`: None marks an empty
+        # embedding. Filter (chunk, vector) pairs together so every stored
+        # vector stays on its own text.
         raw_vectors = await embed_chunks(chunks)
 
-        if not raw_vectors:
-            logger.warning("Embedding step returned no vectors.")
-            return 0
+        if len(raw_vectors) != len(chunks):
+            raise ValueError(
+                f"Embedding/chunk length mismatch: {len(raw_vectors)} vectors for {len(chunks)} chunks"
+            )
 
-        # Zip and filter: drop any chunk whose embedding came back empty
         aligned = [(c, v) for c, v in zip(chunks, raw_vectors) if v]
 
         if not aligned:
             logger.warning("All embeddings were empty after filtering.")
-            return 0
+            raise EmptyDocumentError(EMPTY_DOCUMENT_REASON)
 
-        aligned_chunks, vectors = zip(*aligned)
-        aligned_chunks = list(aligned_chunks)
-        vectors = list(vectors)
+        aligned_chunks = [c for c, _ in aligned]
+        vectors = [v for _, v in aligned]
 
-        if len(aligned_chunks) < len(chunks):
-            logger.warning(
-                f"{len(chunks) - len(aligned_chunks)} chunks dropped due to empty embeddings."
-            )
+        dropped = len(chunks) - len(aligned_chunks)
+        if dropped:
+            logger.warning(f"{dropped} chunks dropped due to empty embeddings.")
 
-        logger.info(f"Embeddings generated: {len(vectors)} vectors.")
+        logger.info(f"Embeddings generated: {len(vectors)} vectors | dropped_empty={dropped}")
 
         # Step 6: Upsert to Pinecone
         stored_count = await upsert_vectors(

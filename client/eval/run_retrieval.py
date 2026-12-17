@@ -5,7 +5,6 @@ Run from client/:  python -m eval.run_retrieval            (3 runs, everything)
 """
 import argparse
 import asyncio
-import hashlib
 import time
 from datetime import datetime
 
@@ -15,7 +14,8 @@ from chatbot.prompt_builder import build_prompt
 from config.settings import settings
 from eval.common import (EVAL_DIR, LOCAL_DIR, RESULTS_DIR, SESSION_ID, force_temperature_zero, git_state,
                          read_json, watch_errors, write_json)
-from eval.score import intent_summary, is_relevant, item_metrics, quantiles, retrieval_summary, spread
+from eval.score import (data_sha256, intent_summary, is_relevant, item_metrics, quantiles, retrieval_summary,
+                        spread)
 from llm.openai_client import get_chat_response
 
 captured = {}
@@ -49,7 +49,11 @@ async def with_retries(errors, call):
     """Retry when the app logged an error, so an outage or rate limit is not scored as a miss."""
     for attempt in range(3):
         errors.messages.clear()
-        result = await call()
+        try:
+            result = await call()
+        except Exception as exc:  # F3: dependency failures now raise instead of returning empty
+            errors.messages.append(f"{type(exc).__name__}: {exc}")
+            result = None
         if not errors.messages:
             return result, None
         if attempt < 2:
@@ -143,9 +147,10 @@ async def main():
 
     report = {**git_state(), "started": datetime.now().isoformat(timespec="seconds"),
               # the gold set may be untracked, so pin the data files by content
-              "data_sha256": {f: hashlib.sha256((EVAL_DIR / f).read_bytes()).hexdigest()[:12]
+              "data_sha256": {f: data_sha256(EVAL_DIR / f)
                               for f in ("gold_set.json", "intent_set.json")},
               "partial": bool(opts.limit), "temperature": 0,
+              "threshold": rag.retrieve.NORMAL_SCORE_THRESHOLD,
               "models": {"chat": settings.OPENAI_CHAT_MODEL, "embedding": settings.OPENAI_EMBEDDING_MODEL,
                          "helper": settings.GROQ_MODEL}, "runs": []}
     name = "partial" if opts.limit else "baseline"

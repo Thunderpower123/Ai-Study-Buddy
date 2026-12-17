@@ -12,7 +12,7 @@ client = AsyncOpenAI(api_key=settings.OPENAI_API_KEY)
 
 # Modes that generate long structured output — quiz, summary, detailed notes, study plan, etc.
 # These need a much higher token ceiling or GPT cuts off mid-response.
-LONG_OUTPUT_MODES = {"quiz", "summarise", "key_concepts", "study_plan", "detail"}
+LONG_OUTPUT_MODES = {"quiz", "summarise", "key_concepts", "study_plan", "detail", "notes"}
 
 
 def _clean_text(text: str) -> str:

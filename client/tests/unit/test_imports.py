@@ -5,7 +5,7 @@ import pathlib
 from unittest.mock import MagicMock
 
 CLIENT = pathlib.Path(__file__).resolve().parents[2]
-SKIP = {"venv", ".venv", "__pycache__", "tests"}
+SKIP = {"venv", ".venv", "site-packages", "__pycache__", "tests"}
 
 
 def test_no_client_prefixed_imports():

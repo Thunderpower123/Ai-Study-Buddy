@@ -107,8 +107,10 @@ def make_vec(values):
 
 def test_mmr_selects_diverse_chunks():
     from rag.mmr import mmr_select
-    vec_A = make_vec([1.0, 0.1, 0.0])
-    vec_B = make_vec([1.0, 0.05, 0.0])  # almost same as A
+    # F24: MMR relevance is cosine to the query, not the stored score, so the geometry must agree with the intent:
+    # A is closest to the query, B is a near-duplicate of A that is slightly less aligned, C is unrelated.
+    vec_A = make_vec([1.0, 0.05, 0.0])
+    vec_B = make_vec([1.0, 0.1, 0.0])   # almost same as A
     vec_C = make_vec([0.0, 0.0, 1.0])   # completely different
     query = make_vec([1.0, 0.0, 0.0])
     candidates = [

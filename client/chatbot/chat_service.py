@@ -2,7 +2,7 @@ from typing import List
 
 from fastapi import HTTPException
 
-from cache.redis_client import get_chat_history, save_chat_history
+from cache.redis_client import get_chat_history, append_chat_turn
 from rag.retrieve import retrieve_chunks
 from chatbot.prompt_builder import build_prompt, get_node_mode
 from llm.openai_client import get_chat_response
@@ -25,7 +25,14 @@ async def run_chat(body: QueryRequest) -> QueryResponse:
 
         # Step 1: Load Redis chat history
         chat_history: List[dict] = await get_chat_history(session_id)
-        logger.info(f"Chat history loaded: {len(chat_history)} messages")
+        # F7: after the cache expired (1 h TTL) Redis is empty; Node sends the last messages from
+        # MongoDB so the follow-up rewriter and the prompt keep their context. The same messages
+        # are stored back in Redis together with this turn (see Step 6).
+        rehydrated: List[dict] = []
+        if not chat_history:
+            rehydrated = body.get_history()
+            chat_history = rehydrated
+        logger.info(f"Chat history loaded: {len(chat_history)} messages (rehydrated from Node: {bool(rehydrated)})")
 
         # Step 2: Retrieve chunks
         # retrieve_chunks also returns meta so we don't call detect_meta_command twice
@@ -96,16 +103,9 @@ async def run_chat(body: QueryRequest) -> QueryResponse:
         if not answer:
             raise ValueError("Empty response from LLM.")  # F18: never return an empty answer as success
 
-        # Step 6: Save to Redis history
+        # Step 6: Append this turn to the Redis history list (F7)
         # We save even for meta-commands so the student can follow up
-        if answer:
-            updated_history = chat_history + [
-                {"role": "user", "content": question},
-                {"role": "assistant", "content": answer}
-            ]
-            await save_chat_history(session_id, updated_history)
-        else:
-            logger.warning("Empty answer — chat history NOT updated.")
+        await append_chat_turn(session_id, question, answer, seed=rehydrated)
 
         # Step 7: Build sources
         sources = [

@@ -15,9 +15,10 @@ const SERVICE_KEY = process.env.SERVICE_KEY;
  * @param {string} params.sessionId - MongoDB session _id (used as Pinecone namespace)
  * @param {string} params.userId    - To fetch UserProfile for prompt injection
  * @param {string} params.mode      - "grounded" | "extended"
+ * @param {Array}  params.history   - F7: last messages from MongoDB [{role, content}], used by Python only when its Redis cache is empty
  * @returns {{ answer, sources, confidence, mode }}
  */
-const query = async ({ question, sessionId, userId, mode = "grounded" }) => {
+const query = async ({ question, sessionId, userId, mode = "grounded", history = [] }) => {
   // Fetch the user's academic profile to inject into the prompt
   const [userProfile, studentDetails] = await Promise.all([
     UserProfile.findOne({ userId }),
@@ -53,6 +54,7 @@ const query = async ({ question, sessionId, userId, mode = "grounded" }) => {
         question,
         session_id: sessionId.toString(),
         user_profile: profile,
+        history,
         // Python's QueryRequest accepts "grounded" or "general".
         // The frontend toggle sends "grounded" | "extended" — map "extended" → "general"
         // so Python's prompt_builder receives the correct mode hint.

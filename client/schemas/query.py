@@ -1,5 +1,11 @@
 from pydantic import BaseModel
-from typing import Optional, List
+from typing import Literal, Optional, List
+
+
+class HistoryMessage(BaseModel):
+    """One earlier chat message, sent by Node (from MongoDB) to rehydrate an expired cache."""
+    role: Literal["user", "assistant"]
+    content: str
 
 
 class Source(BaseModel):
@@ -63,6 +69,12 @@ class QueryRequest(BaseModel):
     # mode hint from the frontend toggle: "grounded" | "general"
     # Python auto-detects mode from keywords but honours this when provided
     mode: Optional[str] = None
+    # F7: the last few messages from MongoDB (excluding this question). Used only when Redis
+    # has no history for the session, e.g. after the 1-hour TTL.
+    history: Optional[List[HistoryMessage]] = None
+
+    def get_history(self) -> List[dict]:
+        return [{"role": m.role, "content": m.content} for m in (self.history or [])]
 
     def get_session_id(self) -> str:
         return self.sessionId or self.session_id or ""

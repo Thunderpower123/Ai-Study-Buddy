@@ -20,6 +20,7 @@ def _body():
         get_session_id=lambda: "s1",
         get_user_profile=lambda: None,
         get_mode_hint=lambda: None,
+        get_history=lambda: [],
         question="what is a transformer?",
     )
 

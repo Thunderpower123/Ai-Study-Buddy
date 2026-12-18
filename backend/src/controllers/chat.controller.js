@@ -8,6 +8,7 @@ import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 
 // 🔹 SEND MESSAGE
+const HISTORY_FOR_PYTHON = 6; // the prompt uses the last 6 messages
 export const sendMessage = asyncHandler(async (req, res) => {
   const { sessionId } = req.params;
   const { content, mode } = req.body;
@@ -28,6 +29,11 @@ export const sendMessage = asyncHandler(async (req, res) => {
     session.lastMode = mode || "grounded";
     await session.save({ validateBeforeSave: false });
   }
+
+  // F7: the last few messages BEFORE this one. Python uses them only when its Redis cache
+  // is empty (1-hour TTL), so follow-ups keep their context. Read before saving the new message.
+  const prior = await Message.find({ sessionId }).sort({ _id: -1 }).limit(HISTORY_FOR_PYTHON);
+  const history = prior.reverse().map((m) => ({ role: m.role, content: m.content }));
 
   // ✅ 1. Save USER message
   const userMessage = await Message.create({
@@ -51,7 +57,8 @@ export const sendMessage = asyncHandler(async (req, res) => {
       question: content,
       sessionId,
       userId,
-      mode: mode || "grounded"
+      mode: mode || "grounded",
+      history
     });
   } catch (err) {
     console.error("RAG query failed:", err.message);

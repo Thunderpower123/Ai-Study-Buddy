@@ -24,6 +24,7 @@ test("ragService rejects when Python reports success:false", async () => {
 test("failed pipeline saves no assistant message, removes the user message, returns 502", async () => {
     const session = { title: "Old", lastMode: "grounded", save: async () => {} };
     mock.method(Session, "findOne", async () => session);
+    mock.method(Message, "find", () => ({ sort: () => ({ limit: async () => [] }) }));
     const created = [];
     mock.method(Message, "create", async (doc) => {
         created.push(doc);

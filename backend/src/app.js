@@ -9,10 +9,14 @@ import profileRoutes from "./routes/profile.route.js";
 import chatRoutes    from "./routes/chat.route.js";
 import sessionRoutes from "./routes/session.route.js";
 import documentRoutes from "./routes/document.route.js";
+import { requestId, errorHandler } from "./middleware/errorHandler.js";
 
 
 
 const app = express();
+
+// F17: request id on every request (returned in X-Request-Id and in error bodies)
+app.use(requestId);
 
 // --------------------
 // Middleware
@@ -88,15 +92,7 @@ app.use((err, req, res, next) => {
 // --------------------
 // Global error handler
 // --------------------
-app.use((err, req, res, next) => {
-    console.error("=== GLOBAL ERROR HANDLER ===");
-    console.error(err);
-
-    res.status(err.statusCode || 500).json({
-        success: false,
-        message: err.message || "Internal Server Error",
-        ...(process.env.NODE_ENV === "development" && { stack: err.stack }),
-    });
-});
+// F17 + F27: generic 500s with a request id, 400 for malformed ids/JSON (see middleware/errorHandler.js)
+app.use(errorHandler);
 
 export { app };

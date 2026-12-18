@@ -16,24 +16,31 @@ def mmr_select(query_vec, candidates, lambda_param=0.5, top_k=5):
     Balances relevance to the query with diversity among selected chunks.
     lambda_param=0.5 weights relevance and diversity equally.
 
-    candidates = [{text, vector, score, ...}]
+    candidates = [{text, vector, ...}]  (every candidate needs a "vector")
+
+    F24: relevance is the cosine between ONE query vector (the user's question)
+    and each candidate's stored vector. A candidate's Pinecone "score" is never
+    used: it was computed against whichever query variant found the chunk
+    (including hand-written sweep queries), so scores were not comparable.
+
+    Returns copies of the selected candidates, in selection order, each with a
+    "relevance" key (the cosine). Inputs are not mutated. retrieve.py bases
+    its confidence label on the same numbers.
     """
+
+    candidate_vecs = [c["vector"] for c in candidates]
+    relevances = [float(cosine_similarity(query_vec, v)) for v in candidate_vecs]
 
     selected = []
     selected_indices = set()  # track by index to avoid identity comparison bugs on dicts
-    candidate_vecs = [c["vector"] for c in candidates]
 
     while len(selected) < min(top_k, len(candidates)):
         best_score = -float("inf")
         best_idx = -1
 
-        for i, candidate in enumerate(candidates):
+        for i in range(len(candidates)):
             if i in selected_indices:
                 continue
-
-            # Use pre-scored relevance if available, else compute cosine
-            relevance = candidate.get("score") if candidate.get("score") is not None \
-                else cosine_similarity(query_vec, candidate_vecs[i])
 
             # Max similarity to already-selected chunks (diversity penalty)
             diversity = 0.0
@@ -42,7 +49,7 @@ def mmr_select(query_vec, candidates, lambda_param=0.5, top_k=5):
                 if sim > diversity:
                     diversity = sim
 
-            score = lambda_param * relevance - (1 - lambda_param) * diversity
+            score = lambda_param * relevances[i] - (1 - lambda_param) * diversity
 
             if score > best_score:
                 best_score = score
@@ -53,6 +60,6 @@ def mmr_select(query_vec, candidates, lambda_param=0.5, top_k=5):
             break
 
         selected_indices.add(best_idx)
-        selected.append(candidates[best_idx])
+        selected.append({**candidates[best_idx], "relevance": relevances[best_idx]})
 
     return selected

@@ -178,15 +178,22 @@ async def retrieve_chunks(
         # F15: the rewritten question is queries[0] in both paths (normal and
         # meta), so its vector is already computed. Only embed if the expander
         # did not return it.
+        # F24: this ONE vector (the user's question, rewritten to stand alone) is
+        # the reference for MMR relevance and for the confidence label below.
         if rewritten_question in query_vectors:
             query_vector = query_vectors[rewritten_question]
         else:
             query_vector = await get_embedding(rewritten_question)
         mmr_candidates = [r for r in deduped if r.get("vector")]
 
+        relevance_from_question_vector = True
         if not query_vector or not mmr_candidates:
             selected = sorted(deduped, key=lambda r: r.get("score", 0), reverse=True)[:mmr_top_k]
-            logger.info(f"MMR skipped (no vectors) — using top-{mmr_top_k} by score")
+            relevance_from_question_vector = False
+            logger.warning(
+                f"MMR skipped (no vectors) — using top-{mmr_top_k} by stored score; "
+                f"confidence falls back to stored scores"
+            )
         else:
             selected = mmr_select(query_vector, mmr_candidates, top_k=mmr_top_k)
             logger.info(f"MMR selected {len(selected)} diverse chunks")
@@ -204,8 +211,13 @@ async def retrieve_chunks(
             for r in selected
         ]
 
-        # Step 8: Confidence from average similarity score
-        scores = [r.get("score", 0) for r in selected]
+        # Step 8: Confidence from average similarity to the question vector (F24).
+        # Same numbers MMR used as relevance. Cutoffs 0.8 / 0.6 are still the
+        # uncalibrated originals; F28 recalibrates them against these values.
+        if relevance_from_question_vector:
+            scores = [r["relevance"] for r in selected]
+        else:
+            scores = [r.get("score", 0) for r in selected]
         avg_score = sum(scores) / len(scores) if scores else 0
 
         if avg_score >= 0.8:
@@ -217,7 +229,7 @@ async def retrieve_chunks(
 
         logger.info(
             f"Retrieval complete | selected={len(selected)} chunks | "
-            f"avg_score={avg_score:.3f} | confidence={confidence}"
+            f"avg_relevance={avg_score:.3f} | confidence={confidence}"
         )
 
         return context, sources, confidence, meta

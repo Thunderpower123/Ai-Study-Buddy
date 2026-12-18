@@ -17,4 +17,7 @@ const sessionSchema = new mongoose.Schema({
     },
 }, { timestamps: true });
 
+// F16: the session list filters by userId and sorts newest first
+sessionSchema.index({ userId: 1, createdAt: -1 });
+
 export const Session = mongoose.model("Session", sessionSchema);

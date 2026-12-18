@@ -28,4 +28,7 @@ const documentSchema = new mongoose.Schema({
     },
 }, { timestamps: true });
 
+// F16: document list and cascade deletes filter by sessionId
+documentSchema.index({ sessionId: 1 });
+
 export const Document = mongoose.model("Document", documentSchema);

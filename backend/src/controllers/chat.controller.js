@@ -1,4 +1,5 @@
 // controllers/chat.controller.js
+import mongoose from "mongoose";
 import { Message } from "../models/message.models.js";
 import { Session } from "../models/session.models.js";
 import { ragService } from "../services/rag.services.js";
@@ -83,9 +84,21 @@ export const sendMessage = asyncHandler(async (req, res) => {
 
 
 // 🔹 GET CHAT HISTORY
+// F16: newest page first from the DB, returned oldest-to-newest. `data` stays an array so the
+// frontend is unchanged; `hasMore` / `nextCursor` let a client load older pages with ?before=<id>.
+const DEFAULT_PAGE = 50;
+const MAX_PAGE = 100;
+
 export const getChatHistory = asyncHandler(async (req, res) => {
   const { sessionId } = req.params;
   const userId = req.user._id;
+
+  const parsed = parseInt(req.query?.limit, 10);
+  const limit = Number.isNaN(parsed) ? DEFAULT_PAGE : Math.min(Math.max(parsed, 1), MAX_PAGE);
+  const before = req.query?.before;
+  if (before !== undefined && !mongoose.isValidObjectId(before)) {
+    throw new ApiError(400, "Invalid cursor");
+  }
 
   // check session ownership
   const session = await Session.findOne({ _id: sessionId, userId });
@@ -93,10 +106,17 @@ export const getChatHistory = asyncHandler(async (req, res) => {
     throw new ApiError(404, "Session not found");
   }
 
-  const messages = await Message.find({ sessionId })
-    .sort({ createdAt: 1 });
+  const filter = { sessionId };
+  if (before) filter._id = { $lt: before };
 
-  return res.status(200).json(
-    new ApiResponse(200, messages, "Chat history fetched")
-  );
+  const rows = await Message.find(filter).sort({ _id: -1 }).limit(limit + 1);
+  const hasMore = rows.length > limit;
+  const page = rows.slice(0, limit).reverse();
+  const nextCursor = hasMore ? String(page[0]._id) : null;
+
+  return res.status(200).json({
+    ...new ApiResponse(200, page, "Chat history fetched"),
+    hasMore,
+    nextCursor,
+  });
 });

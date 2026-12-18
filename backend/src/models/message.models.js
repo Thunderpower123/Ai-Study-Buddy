@@ -34,4 +34,7 @@ const messageSchema = new mongoose.Schema({
     },
 }, { timestamps: true });
 
+// F16: history reads and cascade deletes filter by sessionId; _id is time-ordered, so it doubles as the cursor
+messageSchema.index({ sessionId: 1, _id: 1 });
+
 export const Message = mongoose.model("Message", messageSchema);

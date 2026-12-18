@@ -7,8 +7,8 @@
   "sources": ["baseline_9110e90_20261215_1526.json", "ragas_9110e90_20261215_1625.json", "refusals_9110e90_20261215_1625.json", "ingestion.json"],
   "caveats": [
     "Retrieval spread is 0: runs 2 and 3 replayed cached Groq rewrites/expansions, so spread covers OpenAI variation only (none in retrieval).",
-    "Gold and intent sets are LLM-drafted and not yet human-reviewed.",
-    "Ragas scores only answered questions (about 27 of 60 per run); refused questions are excluded.",
+    "Gold set is LLM-drafted and human-reviewed (gold_set.json review_status); intent set is still not human-reviewed.",
+    "Ragas scores only answered questions (about 27 of 60 per run); refused questions are excluded. The original refusal detector missed soft refusals (q03, q15, q42), so false_refusal 0.51 is understated (run 1 about 0.56); re-score with eval/rescore_refusals.py.",
     "Judge model is the same model that writes the answers; 10 verdicts not yet hand-checked.",
     "Run was made with uncommitted harness changes (dirty tree)."
   ],

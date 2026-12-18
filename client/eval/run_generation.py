@@ -67,6 +67,8 @@ async def main():
     args.add_argument("--runs", type=int, default=3)
     args.add_argument("--limit", type=int, help="first N questions only (not a baseline)")
     args.add_argument("--pause", type=float, default=4.0)
+    args.add_argument("--no-cache", action="store_true",
+                      help="call Groq live every time (measures real run-to-run variance); saved replies untouched")
     opts = args.parse_args()
 
     gold = read_json(EVAL_DIR / "gold_set.json")
@@ -75,14 +77,14 @@ async def main():
     cache = read_json(cache_file) if cache_file.exists() else {}
 
     errors = watch_errors()
-    force_temperature_zero()
+    force_temperature_zero(use_cache=not opts.no_cache)
     chat.get_chat_history = history_for_item
     chat.save_chat_history = keep_no_history
     chat.retrieve_chunks = retrieve_and_record
     await warmup_intent_cache()
 
     meta = {**git_state(), "model": settings.OPENAI_CHAT_MODEL, "partial": bool(opts.limit),
-            "threshold": rag.retrieve.NORMAL_SCORE_THRESHOLD}
+            "threshold": rag.retrieve.NORMAL_SCORE_THRESHOLD, "groq_cache": not opts.no_cache}
     stamp = f"{meta['commit']}_{datetime.now():%Y%m%d_%H%M}"
     answers_file = LOCAL_DIR / f"answers_{stamp}.json"  # holds document text: stays local
     runs, rates = [], []

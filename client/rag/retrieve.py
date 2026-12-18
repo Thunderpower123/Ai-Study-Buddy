@@ -139,9 +139,13 @@ async def retrieve_chunks(
 
         # Step 3: Embed + search each query variant
         all_results = []
+        # F15: variant text -> vector, kept so Step 5 (MMR) does not embed the
+        # rewritten question a second time.
+        query_vectors: Dict[str, list] = {}
         for q in queries:
             logger.info(f"Embedding + searching: '{q[:60]}'")
             query_vector = await get_embedding(q)
+            query_vectors[q] = query_vector
             if not query_vector:
                 logger.warning(f"Empty embedding returned for query variant: '{q[:60]}'")
                 continue
@@ -171,7 +175,13 @@ async def retrieve_chunks(
         logger.info(f"After dedup: {len(deduped)} unique chunks from {len(all_results)} total")
 
         # Step 5: MMR selection
-        query_vector = await get_embedding(rewritten_question)
+        # F15: the rewritten question is queries[0] in both paths (normal and
+        # meta), so its vector is already computed. Only embed if the expander
+        # did not return it.
+        if rewritten_question in query_vectors:
+            query_vector = query_vectors[rewritten_question]
+        else:
+            query_vector = await get_embedding(rewritten_question)
         mmr_candidates = [r for r in deduped if r.get("vector")]
 
         if not query_vector or not mmr_candidates:

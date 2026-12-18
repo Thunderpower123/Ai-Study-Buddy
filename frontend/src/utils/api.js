@@ -1,5 +1,6 @@
 // frontend/src/utils/api.js
 import axios from "axios";
+import { attachRefreshInterceptor } from "./refreshInterceptor.js";
 
 // In development, VITE_API_URL is not set so the Vite proxy
 // forwards all /api/* requests to http://localhost:8000.
@@ -13,6 +14,12 @@ const API = axios.create({
   maxBodyLength: Infinity,
   maxContentLength: Infinity,
 });
+
+// F26: refresh an expired access token once and retry; on failure tell the app to log out.
+// AuthContext registers the handler (kept here as a setter to avoid a circular import).
+let authFailureHandler = () => {};
+export const setAuthFailureHandler = (fn) => { authFailureHandler = fn; };
+attachRefreshInterceptor(API, { onAuthFailure: () => authFailureHandler() });
 
 // ── Auth ─────────────────────────────────────────────────────────────────
 export const registerUser   = (data)       => API.post("/users/register", data);

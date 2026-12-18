@@ -94,12 +94,18 @@ async def delete_namespace(session_id: str) -> None:
     """
     Deletes the entire Pinecone namespace for a session.
     Wipes ALL vectors across ALL documents in that session.
+
+    F9: a namespace that does not exist (a session with no documents) is already
+    deleted, so it is success, which keeps session deletion retryable.
     """
     try:
         logger.info(f"Deleting Pinecone namespace: {session_id}")
         await asyncio.to_thread(index.delete, delete_all=True, namespace=session_id)
         logger.info(f"Namespace deleted: {session_id}")
     except Exception as e:
+        if getattr(e, "status", None) == 404 or "not found" in str(e).lower():
+            logger.info(f"Namespace {session_id} does not exist; nothing to delete")
+            return
         logger.error(f"Error deleting namespace {session_id}: {e}")
         raise
 

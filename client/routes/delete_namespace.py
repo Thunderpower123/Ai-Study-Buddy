@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, HTTPException, Request
 from schemas.delete import DeleteNamespaceRequest, DeleteNamespaceResponse
 from utils.auth import verify_service_key
 from rag.vector_store import delete_namespace
@@ -31,9 +31,5 @@ async def delete_namespace_route(request: Request, body: DeleteNamespaceRequest)
         )
     except Exception as e:
         logger.error(f"Failed to delete namespace {body.sessionId}: {e}")
-        # Return success=False rather than raising 500 so Node can still proceed
-        # with MongoDB cleanup even if Pinecone delete fails
-        return DeleteNamespaceResponse(
-            success=False,
-            message=str(e)
-        )
+        # F9: a real error status, so Node aborts and keeps the MongoDB data for a retry
+        raise HTTPException(status_code=502, detail="Could not delete the session's vectors.")

@@ -41,9 +41,12 @@ export const deleteSession = asyncHandler(async (req, res) => {
     if (!session) throw new ApiError(404, "Session not found");
 
     // Step 1: Delete Pinecone namespace FIRST.
-    // If this fails, we abort — MongoDB data stays intact and can be retried.
-    // Doing MongoDB deletes first and then failing here would leave orphaned
-    // Pinecone vectors with no corresponding MongoDB records forever.
+    // F9: if this fails we ABORT with 502 and touch nothing in MongoDB, so the user can simply
+    // retry. (The Python route returns a real error status, so axios throws here. A namespace
+    // that never existed counts as already deleted on the Python side, so empty sessions work.)
+    // Steps 2-3 are three separate non-transactional calls, with the Session row last: if one
+    // fails the session still exists, and a retry is safe because step 1 is idempotent.
+    // Full retryable "deleting" state arrives with the job system (C3).
     try {
         await axios.post(
             `${process.env.PYTHON_CLIENT_URL}/delete-namespace`,
@@ -54,10 +57,8 @@ export const deleteSession = asyncHandler(async (req, res) => {
             }
         );
     } catch (err) {
-        // Log but don't block — Pinecone cleanup failure should not prevent
-        // the user from deleting their session. Vectors will be orphaned but
-        // harmless (they'll never be queried since the namespace is gone).
         console.error(`[deleteSession] Pinecone namespace delete failed for ${sessionId}:`, err.message);
+        throw new ApiError(502, "Could not remove this session's study data. Nothing was deleted; please try again.");
     }
 
     // Step 2: Cascade delete MongoDB records

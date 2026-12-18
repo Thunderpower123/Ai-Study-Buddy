@@ -50,7 +50,7 @@ def watch_errors():
     return counter
 
 
-def force_temperature_zero():
+def force_temperature_zero(use_cache=True):
     """Roadmap 1.1 point 3: temperature 0 for every eval call.
     Groq calls also get the reply cache and key rotation (eval/groq_pool.py)."""
     from eval import groq_pool
@@ -63,4 +63,4 @@ def force_temperature_zero():
         return await _original(*args, **kwargs)
 
     openai_client.client.chat.completions.create = create
-    groq_pool.install(groq_client)
+    groq_pool.install(groq_client, use_cache=use_cache)

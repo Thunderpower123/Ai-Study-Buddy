@@ -120,3 +120,23 @@ def quantiles(values):
 
     return {"n": len(values), "min": values[0], "p25": pick(0.25), "p50": pick(0.5),
             "p75": pick(0.75), "p95": pick(0.95), "max": values[-1]}
+
+
+def split_half(items):
+    """F28 protocol: map each item id to "calibration" or "report".
+
+    Fixed by rule, never by looking at scores: inside each category the ids are sorted and alternate
+    calibration, report, calibration, ... Thresholds are chosen on the calibration half and the
+    result is reported on the report half. Needs no data, so it cannot be tuned after the fact.
+    """
+    ids = [item["id"] for item in items]
+    if len(set(ids)) != len(ids):
+        raise ValueError("duplicate item ids in the gold set")
+    groups = {}
+    for item in items:
+        groups.setdefault(item["category"], []).append(item["id"])
+    halves = {}
+    for members in groups.values():
+        for n, item_id in enumerate(sorted(members)):
+            halves[item_id] = "calibration" if n % 2 == 0 else "report"
+    return halves

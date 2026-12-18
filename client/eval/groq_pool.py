@@ -35,9 +35,11 @@ def load_keys():
     return keys
 
 
-def make_create(clients, rate_limit_error, cache, save, wait=10.0):
+def make_create(clients, rate_limit_error, cache, save, wait=10.0, use_cache=True):
+    # use_cache=False: every call goes to the provider; the cache is neither read nor written,
+    # so an uncached pass measures real run-to-run variance and leaves the saved replies intact.
     dead, current = set(), [0]
-    stats = {"cached": 0, "live": 0}
+    stats = {"cached": 0, "live": 0, "empty": 0}
 
     async def attempt(i, args, kwargs):
         for _ in range(3):
@@ -55,7 +57,7 @@ def make_create(clients, rate_limit_error, cache, save, wait=10.0):
         fingerprint = hashlib.sha256(json.dumps(
             {"m": kwargs.get("model"), "x": kwargs.get("messages"), "e": kwargs.get("extra_body")},
             sort_keys=True).encode()).hexdigest()
-        if fingerprint in cache:
+        if use_cache and fingerprint in cache:
             stats["cached"] += 1
             return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=cache[fingerprint]))])
         order = [(current[0] + k) % len(clients) for k in range(len(clients))]
@@ -67,7 +69,9 @@ def make_create(clients, rate_limit_error, cache, save, wait=10.0):
                 current[0] = i
                 stats["live"] += 1
                 text = (res.choices[0].message.content or "").strip()
-                if text:
+                if not text:
+                    stats["empty"] += 1  # reasoning models can return empty text; never cache it
+                if text and use_cache:
                     cache[fingerprint] = text
                     save(cache)
                 return res
@@ -78,16 +82,17 @@ def make_create(clients, rate_limit_error, cache, save, wait=10.0):
     return create
 
 
-def install(groq_client_module):
+def install(groq_client_module, use_cache=True):
     import groq
 
     keys = load_keys()
     if not keys:
         raise SystemExit("No Groq keys found in client/.env")
-    cache = read_json(CACHE_FILE) if CACHE_FILE.exists() else {}
+    cache = read_json(CACHE_FILE) if use_cache and CACHE_FILE.exists() else {}
     create = make_create([groq.AsyncGroq(api_key=k) for k in keys], groq.RateLimitError, cache,
-                         lambda c: write_json(CACHE_FILE, c))
+                         lambda c: write_json(CACHE_FILE, c), use_cache=use_cache)
     groq_client_module.client.chat.completions.create = create
     atexit.register(lambda: print(
         f"Groq: {create.stats['cached']} cached, {create.stats['live']} live calls, "
+        f"{create.stats['empty']} empty replies, "
         f"{len(create.dead)}/{create.total} keys out of daily quota"))

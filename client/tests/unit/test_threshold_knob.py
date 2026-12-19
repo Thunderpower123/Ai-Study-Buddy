@@ -14,9 +14,11 @@ def _reload_retrieve(monkeypatch, value):
     return importlib.reload(importlib.import_module("rag.retrieve"))
 
 
-def test_default_threshold_is_unchanged(monkeypatch):
+def test_default_threshold_is_the_calibrated_value(monkeypatch):
     rt = _reload_retrieve(monkeypatch, None)
-    assert rt._get_retrieval_config(None, False)["score_threshold"] == 0.5
+    # F28: 0.5 -> 0.41, chosen on the calibration half only. Report-half recall 0.391 -> 0.609 (cached Groq,
+    # one run, eval/results/calibration_stage1_ec1eec8.json and f28_t041_cached_ec1eec8_*.json).
+    assert rt._get_retrieval_config(None, False)["score_threshold"] == 0.41
 
 
 def test_env_overrides_normal_threshold_only(monkeypatch):

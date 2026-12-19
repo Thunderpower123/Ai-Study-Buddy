@@ -14,9 +14,10 @@ from utils.errors import DependencyError
 
 logger = get_logger(__name__)
 
-# F28 experiment knob: threshold for normal questions. Default 0.5 = unchanged behaviour.
-# The calibrated value replaces this default once the sweep is done.
-NORMAL_SCORE_THRESHOLD = float(os.getenv("RETRIEVAL_SCORE_THRESHOLD", "0.5"))
+# F28: threshold for normal questions, chosen from data. 0.41 was picked on the calibration half of the gold
+# set (per-variant score, eval/calibrate.py); report-half recall went 0.391 -> 0.609 vs the old 0.5.
+# RETRIEVAL_SCORE_THRESHOLD still overrides it for experiments.
+NORMAL_SCORE_THRESHOLD = float(os.getenv("RETRIEVAL_SCORE_THRESHOLD", "0.41"))
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -74,7 +75,7 @@ def _get_retrieval_config(meta: Optional[str], is_detail: bool) -> Dict:
 
     | Query type         | top_k | mmr_top_k | score_threshold |
     |--------------------|-------|-----------|-----------------|
-    | Normal question    |   8   |     5     |      0.5        |
+    | Normal question    |   8   |     5     |      0.41       |
     | Detail / elaborate |  15   |    10     |      0.3        |
     | Meta-command       |  20   |    15     |      0.0        |
     """

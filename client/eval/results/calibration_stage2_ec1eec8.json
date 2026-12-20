@@ -1,0 +1,60 @@
+{
+  "medium": 0.4338,
+  "high": null,
+  "current 0.6/0.8 / calibration": {
+    "high": {
+      "n": 0,
+      "good_rate": null
+    },
+    "medium": {
+      "n": 0,
+      "good_rate": null
+    },
+    "low": {
+      "n": 22,
+      "good_rate": 0.8181818181818182
+    }
+  },
+  "current 0.6/0.8 / report": {
+    "high": {
+      "n": 0,
+      "good_rate": null
+    },
+    "medium": {
+      "n": 1,
+      "good_rate": 1.0
+    },
+    "low": {
+      "n": 15,
+      "good_rate": 0.8
+    }
+  },
+  "calibrated / calibration": {
+    "high": {
+      "n": 0,
+      "good_rate": null
+    },
+    "medium": {
+      "n": 16,
+      "good_rate": 0.875
+    },
+    "low": {
+      "n": 6,
+      "good_rate": 0.6666666666666666
+    }
+  },
+  "calibrated / report": {
+    "high": {
+      "n": 0,
+      "good_rate": null
+    },
+    "medium": {
+      "n": 9,
+      "good_rate": 1.0
+    },
+    "low": {
+      "n": 7,
+      "good_rate": 0.5714285714285714
+    }
+  }
+}

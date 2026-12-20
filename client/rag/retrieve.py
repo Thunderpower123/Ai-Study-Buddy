@@ -19,6 +19,21 @@ logger = get_logger(__name__)
 # RETRIEVAL_SCORE_THRESHOLD still overrides it for experiments.
 NORMAL_SCORE_THRESHOLD = float(os.getenv("RETRIEVAL_SCORE_THRESHOLD", "0.41"))
 
+# F28: confidence cutoffs on the average cosine between the question vector and the selected chunks.
+# medium 0.434 maximised Youden's J on the calibration half; on the report half medium answers were good 9/9
+# and low ones 4/7. No cutoff reached 90% good with >= 5 questions behind it, so "high" is NOT calibrated: it
+# keeps the old 0.8, which none of the 38 normal questions reached, so the app emits only medium and low.
+CONFIDENCE_MEDIUM = 0.434
+CONFIDENCE_HIGH = 0.8
+
+
+def confidence_label(avg_relevance: float) -> str:
+    if avg_relevance >= CONFIDENCE_HIGH:
+        return "high"
+    if avg_relevance >= CONFIDENCE_MEDIUM:
+        return "medium"
+    return "low"
+
 
 # ─────────────────────────────────────────────────────────────────────────────
 # HELPER: expand meta-command into broad sweeping queries — unchanged from v1
@@ -213,20 +228,14 @@ async def retrieve_chunks(
         ]
 
         # Step 8: Confidence from average similarity to the question vector (F24).
-        # Same numbers MMR used as relevance. Cutoffs 0.8 / 0.6 are still the
-        # uncalibrated originals; F28 recalibrates them against these values.
+        # Same numbers MMR used as relevance. Cutoffs: CONFIDENCE_MEDIUM / CONFIDENCE_HIGH (F28).
         if relevance_from_question_vector:
             scores = [r["relevance"] for r in selected]
         else:
             scores = [r.get("score", 0) for r in selected]
         avg_score = sum(scores) / len(scores) if scores else 0
 
-        if avg_score >= 0.8:
-            confidence = "high"
-        elif avg_score >= 0.6:
-            confidence = "medium"
-        else:
-            confidence = "low"
+        confidence = confidence_label(avg_score)
 
         logger.info(
             f"Retrieval complete | selected={len(selected)} chunks | "

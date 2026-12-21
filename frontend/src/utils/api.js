@@ -41,13 +41,42 @@ export const getSession     = (id)  => API.get(`/sessions/${id}`);
 export const deleteSession  = (id)  => API.delete(`/sessions/${id}`);
 
 // ── Documents ────────────────────────────────────────────────────────────
-export const uploadDocument = (sessionId, formData) =>
-  API.post(`/sessions/${sessionId}/documents`, formData, {
-    headers: { "Content-Type": "multipart/form-data" },
-    timeout: 600_000,
-    maxBodyLength: Infinity,
-    maxContentLength: Infinity,
-  });
+export const getUploadLimits = () => API.get("/documents/upload-limits");
+export const requestUploadUrl = (sessionId, file) =>
+  API.post(`/sessions/${sessionId}/documents/presign`, file);
+export const putOriginal = async ({ method, uploadUrl, fields, contentType }, file) => {
+  // File bytes go straight from the browser to the selected storage provider.
+  if (method === "PUT") {
+    const response = await fetch(uploadUrl, {
+      method: "PUT", headers: { "Content-Type": contentType }, body: file,
+    });
+    if (!response.ok) throw new Error("Object storage upload failed");
+    return;
+  }
+  if (method !== "POST") throw new Error("Unsupported upload method");
+  // Cloudinary's API secret stays on Node; the browser receives signed fields.
+  const chunked = file.size > 100 * 1024 * 1024;
+  const chunkSize = 20 * 1024 * 1024;
+  const uploadId = chunked ? crypto.randomUUID() : null;
+  for (let start = 0; start < file.size; start += chunked ? chunkSize : file.size) {
+    const end = Math.min(start + (chunked ? chunkSize : file.size), file.size);
+    const body = new FormData();
+    for (const [key, value] of Object.entries(fields)) body.append(key, String(value));
+    body.append("file", file.slice(start, end), file.name);
+    const headers = chunked ? {
+      "X-Unique-Upload-Id": uploadId,
+      "Content-Range": `bytes ${start}-${end - 1}/${file.size}`,
+    } : {};
+    const response = await fetch(uploadUrl, { method: "POST", headers, body });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error?.message || "Cloudinary upload failed");
+    if (chunked && end === file.size && result.done !== true) {
+      throw new Error("Cloudinary did not confirm the completed upload");
+    }
+  }
+};
+export const completeUpload = (documentId) =>
+  API.post(`/documents/${documentId}/complete`, {}, { timeout: 600_000 });
 export const listDocuments  = (sessionId) => API.get(`/sessions/${sessionId}/documents`);
 export const deleteDocument = (docId)     => API.delete(`/documents/${docId}`);
 

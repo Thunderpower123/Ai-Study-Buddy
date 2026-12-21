@@ -30,8 +30,9 @@ async def keep_no_history(session_id, history):
     return None
 
 
-async def retrieve_and_record(question, session_id, history):
-    out = await _retrieve(question, session_id, history)
+async def retrieve_and_record(question, session_id, history, owner=None):
+    args = {"owner": owner} if owner else {}
+    out = await _retrieve(question, session_id, history, **args)
     state["context"] = out[0]
     return out
 
@@ -48,7 +49,7 @@ def refusal_rates(records):
 async def answer(item, errors):
     async def call():
         state["context"] = ""
-        return await chat.run_chat(QueryRequest(question=item["q"], session_id=SESSION_ID))
+        return await chat.run_chat(QueryRequest(question=item["q"], session_id=SESSION_ID, owner="eval"))
 
     response, error = await with_retries(errors, call)
     record = {"id": item["id"], "category": item["category"], "question": item["q"],

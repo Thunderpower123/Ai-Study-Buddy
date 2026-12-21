@@ -1,5 +1,6 @@
 import multer from "multer";
 import { ApiError } from "../utils/ApiError.js";
+import { MAX_FILE_BYTES } from "../services/upload-validation.js";
 
 const storage = multer.memoryStorage();
 
@@ -21,6 +22,6 @@ const fileFilter = (req, file, cb) => {
 
 export const upload = multer({
     storage,
-    limits: { fileSize: 500 * 1024 * 1024 }, // 500MB per file
+    limits: { fileSize: MAX_FILE_BYTES }, // C4: 150 MiB per file
     fileFilter,
 });

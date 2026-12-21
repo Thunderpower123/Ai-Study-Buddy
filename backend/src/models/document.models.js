@@ -17,6 +17,28 @@ const documentSchema = new mongoose.Schema({
     totalChunks: {
         type: Number,
     },
+    fileSize: {
+        type: Number, // Original bytes; counted toward the C4 per-session storage quota.
+        min: 0,
+        default: 0,
+    },
+    userId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        index: true,
+    },
+    status: {
+        type: String,
+        enum: ["uploading", "processing", "ready", "failed"],
+        default: "processing",
+    },
+    contentHash: { type: String }, // SHA-256 of the original bytes.
+    storageKey: { type: String }, // Random provider key for the stored original (C2).
+    storageProvider: { type: String, enum: ["cloudinary", "r2"] },
+    vectorKey: { type: String }, // Random key used in vector IDs, unrelated to Mongo IDs.
+    pageCount: { type: Number, min: 0 },
+    schemaVersion: { type: Number, default: 2 },
+    error: { type: String },
     summary: {
         type: String,
     },

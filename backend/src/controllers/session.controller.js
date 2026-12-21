@@ -5,6 +5,7 @@ import { Session } from "../models/session.models.js";
 import { Document } from "../models/document.models.js";
 import { Message } from "../models/message.models.js";
 import axios from "axios";
+import { objectStorage } from "../services/object-storage.service.js";
 
 // 🔹 Create
 export const createSession = asyncHandler(async (req, res) => {
@@ -59,6 +60,21 @@ export const deleteSession = asyncHandler(async (req, res) => {
     } catch (err) {
         console.error(`[deleteSession] Pinecone namespace delete failed for ${sessionId}:`, err.message);
         throw new ApiError(502, "Could not remove this session's study data. Nothing was deleted; please try again.");
+    }
+
+    // C2: remove each original only after ownership and vector cleanup. A
+    // storage failure keeps the Mongo rows so deletion can be retried.
+    const documents = await Document.find({ sessionId }).select("storageKey storageProvider cloudinaryPublicId").lean();
+    try {
+        for (const document of documents) {
+            const originalId = document.storageKey || document.cloudinaryPublicId;
+            if (originalId) await objectStorage.deleteOriginal(
+                originalId, document.storageProvider || "cloudinary",
+                document.storageKey ? "private" : "upload",
+            );
+        }
+    } catch {
+        throw new ApiError(502, "Could not remove original files; please retry");
     }
 
     // Step 2: Cascade delete MongoDB records

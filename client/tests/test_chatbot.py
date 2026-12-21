@@ -29,6 +29,7 @@ from config.settings import settings
 SERVICE_KEY = settings.SERVICE_KEY
 BASE_URL = "http://localhost:8001"
 TEST_SESSION = "test-session-chatbot-001"
+TEST_OWNER = "0" * 64
 
 
 # ── 1. Health check ──────────────────────────────────────────────────────────
@@ -57,7 +58,7 @@ async def test_query_grounded_returns_answer():
     async with httpx.AsyncClient(timeout=60) as client:
         resp = await client.post(
             f"{BASE_URL}/query",
-            json=payload,
+            json={**payload, "owner": TEST_OWNER},
             headers={"x-service-key": SERVICE_KEY}
         )
     assert resp.status_code == 200, f"Expected 200, got {resp.status_code}: {resp.text}"
@@ -86,7 +87,7 @@ async def test_query_extended_mode_triggered():
     async with httpx.AsyncClient(timeout=60) as client:
         resp = await client.post(
             f"{BASE_URL}/query",
-            json=payload,
+            json={**payload, "owner": TEST_OWNER},
             headers={"x-service-key": SERVICE_KEY}
         )
     assert resp.status_code == 200
@@ -114,7 +115,7 @@ async def test_query_empty_session_returns_fallback():
     async with httpx.AsyncClient(timeout=30) as client:
         resp = await client.post(
             f"{BASE_URL}/query",
-            json=payload,
+            json={**payload, "owner": TEST_OWNER},
             headers={"x-service-key": SERVICE_KEY}
         )
     assert resp.status_code == 200
@@ -153,7 +154,7 @@ async def test_query_with_user_profile():
     async with httpx.AsyncClient(timeout=60) as client:
         resp = await client.post(
             f"{BASE_URL}/query",
-            json=payload,
+            json={**payload, "owner": TEST_OWNER},
             headers={"x-service-key": SERVICE_KEY}
         )
     assert resp.status_code == 200
@@ -182,7 +183,7 @@ async def test_query_multi_turn_history():
     }
     async with httpx.AsyncClient(timeout=60) as client:
         resp1 = await client.post(
-            f"{BASE_URL}/query", json=payload1,
+            f"{BASE_URL}/query", json={**payload1, "owner": TEST_OWNER},
             headers={"x-service-key": SERVICE_KEY}
         )
     assert resp1.status_code == 200
@@ -197,7 +198,7 @@ async def test_query_multi_turn_history():
     }
     async with httpx.AsyncClient(timeout=60) as client:
         resp2 = await client.post(
-            f"{BASE_URL}/query", json=payload2,
+            f"{BASE_URL}/query", json={**payload2, "owner": TEST_OWNER},
             headers={"x-service-key": SERVICE_KEY}
         )
     assert resp2.status_code == 200
@@ -255,7 +256,7 @@ async def test_query_missing_session_id_succeeds_gracefully():
     async with httpx.AsyncClient(timeout=30) as client:
         resp = await client.post(
             f"{BASE_URL}/query",
-            json={"question": "What is X?"},  # sessionId intentionally omitted
+            json={"question": "What is X?", "owner": TEST_OWNER},  # sessionId intentionally omitted
             headers={"x-service-key": SERVICE_KEY}
         )
     # 200 with a fallback answer (empty namespace = no context = anti-hallucination stop)

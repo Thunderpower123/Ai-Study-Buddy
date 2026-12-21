@@ -4,7 +4,7 @@ from fastapi import HTTPException
 
 from cache.redis_client import get_chat_history, append_chat_turn
 from rag.retrieve import retrieve_chunks
-from chatbot.prompt_builder import build_prompt, get_node_mode
+from chatbot.prompt_builder import build_prompt, get_node_mode, is_greeting
 from llm.openai_client import get_chat_response
 
 from schemas.query import QueryRequest, QueryResponse, Source
@@ -34,12 +34,22 @@ async def run_chat(body: QueryRequest) -> QueryResponse:
             chat_history = rehydrated
         logger.info(f"Chat history loaded: {len(chat_history)} messages (rehydrated from Node: {bool(rehydrated)})")
 
+        if is_greeting(question):
+            answer = "Hi! I can help with your study materials. Upload a file or ask me a question."
+            await append_chat_turn(session_id, question, answer, seed=rehydrated)
+            return QueryResponse(
+                success=True,
+                answer=answer,
+                mode="extended" if mode_hint == "general" else "grounded",
+                sources=[],
+                confidence=None,
+            )
+
         # Step 2: Retrieve chunks
         # retrieve_chunks also returns meta so we don't call detect_meta_command twice
+        retrieval_args = {"owner": body.owner} if body.owner else {}
         context, sources_raw, confidence, meta = await retrieve_chunks(
-            question,
-            session_id,
-            chat_history
+            question, session_id, chat_history, **retrieval_args
         )
 
         # Step 3: Handle empty context with specific messages per command type
@@ -111,7 +121,8 @@ async def run_chat(body: QueryRequest) -> QueryResponse:
         sources = [
             Source(
                 filename=s.get("filename", ""),
-                section=s.get("section", "")
+                section=s.get("section", ""),
+                sourceKey=s.get("sourceKey", ""),
             )
             for s in sources_raw
         ]

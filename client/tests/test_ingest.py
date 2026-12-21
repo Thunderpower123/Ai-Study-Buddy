@@ -164,7 +164,7 @@ async def test_pinecone_upsert_and_search():
     assert len(vectors) == 1 and len(vectors[0]) == 1536
 
     # Upsert
-    stored = await upsert_vectors(session_id, document_id, filename, chunks, vectors)
+    stored = await upsert_vectors(session_id, document_id, filename, chunks, vectors, owner="0" * 64)
     assert stored == 1, f"Expected 1 chunk stored, got {stored}"
     print(f"\n[PINECONE] Upserted {stored} vector(s)")
 
@@ -173,9 +173,9 @@ async def test_pinecone_upsert_and_search():
 
     # Search
     query_vec = await get_embedding("What is Newton second law?")
-    results = await search_vectors(session_id, query_vec, top_k=5)
+    results = await search_vectors(session_id, query_vec, top_k=5, owner="0" * 64)
     assert len(results) > 0, "Should retrieve at least 1 result"
-    assert results[0]["filename"] == filename, f"Filename mismatch: {results[0]['filename']}"
+    assert results[0]["sourceKey"] == document_id, "Opaque source key mismatch"
     assert "Newton" in results[0]["text"] or "Force" in results[0]["text"]
     print(f"\n[PINECONE] Retrieved {len(results)} result(s). Top score={results[0]['score']:.3f}")
 
@@ -215,6 +215,7 @@ async def test_ingest_endpoint_pdf():
         "mimetype": "application/pdf",
         "sessionId": "test-session-http-001",
         "documentId": "test-doc-http-001",
+        "owner": "0" * 64,
     }
 
     async with httpx.AsyncClient(timeout=60) as client:

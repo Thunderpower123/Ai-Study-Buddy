@@ -1,4 +1,9 @@
 import base64
+import hashlib
+from io import BytesIO
+
+import fitz
+from pptx import Presentation
 
 from extractor.pdf_extractor import extract_pdf
 from extractor.pptx_extractor import extract_pptx
@@ -11,21 +16,42 @@ from rag.vector_store import upsert_vectors
 
 from schemas.ingest import IngestRequest
 from utils.logging import get_logger
-from utils.errors import EmptyDocumentError, EMPTY_DOCUMENT_REASON
+from utils.errors import EmptyDocumentError, EMPTY_DOCUMENT_REASON, PageLimitError
+from utils.file_validation import validate_document_bytes
+from utils.object_download import download_original
 
 logger = get_logger(__name__)
 
+MAX_PAGES = 600
 
-async def run_ingest(body: IngestRequest) -> int:
+
+def check_page_limit(file_bytes: bytes, mimetype: str) -> int | None:
+    """Reject oversized PDFs/presentations before extraction or paid embedding calls."""
+    try:
+        if mimetype == "application/pdf":
+            with fitz.open(stream=file_bytes, filetype="pdf") as document:
+                count = document.page_count
+        elif mimetype == "application/vnd.openxmlformats-officedocument.presentationml.presentation":
+            count = len(Presentation(BytesIO(file_bytes)).slides)
+        else:
+            return None  # DOCX has no stable page count without rendering.
+    except Exception as exc:
+        raise EmptyDocumentError("File could not be opened as a document.") from exc
+    if count > MAX_PAGES:
+        raise PageLimitError(f"File exceeds the {MAX_PAGES}-page limit")
+    return count
+
+
+async def run_ingest(body: IngestRequest, include_metadata: bool = False) -> int | dict:
     """
     Full ingestion pipeline:
 
-    1. Decode base64 → bytes
+    1. Download from object storage (or decode legacy base64 in tests) → bytes
     2. Extract text (PDF / PPTX / DOCX / plain text)
     3. [STUB] Groq symbol restoration — add here when ready (Tier 1 polish)
     4. Chunk text
     5. Generate embeddings
-    6. Upsert vectors to Pinecone (with filename stored in metadata)
+    6. Upsert vectors to Pinecone with an opaque owner and source key
 
     Returns:
         int: number of chunks stored
@@ -36,17 +62,20 @@ async def run_ingest(body: IngestRequest) -> int:
             f"Starting ingest | session={body.sessionId} | document={body.documentId} | file={body.filename}"
         )
 
-        # Step 1: Decode base64 → bytes
-        try:
-            file_bytes = base64.b64decode(body.file_b64)
-        except Exception as e:
-            logger.error(f"Failed to decode base64 file: {e}")
-            raise ValueError("Invalid base64 file data")
-
-        logger.info("File decoded successfully.")
+        # Step 1: Node passes only a short-lived signed GET URL for live uploads.
+        if body.downloadUrl:
+            file_bytes = await download_original(body.downloadUrl)
+        else:
+            try:
+                file_bytes = base64.b64decode(body.file_b64, validate=True)
+            except Exception as exc:
+                raise ValueError("Invalid base64 file data") from exc
+        validate_document_bytes(file_bytes, body.mimetype)
 
         # Step 2: Route to correct extractor
         mimetype = body.mimetype
+
+        page_count = check_page_limit(file_bytes, mimetype)
 
         if mimetype == "application/pdf":
             logger.info("Using PDF extractor.")
@@ -121,6 +150,7 @@ async def run_ingest(body: IngestRequest) -> int:
         stored_count = await upsert_vectors(
             session_id=body.sessionId,
             document_id=body.documentId,
+            owner=body.owner,
             filename=body.filename,
             chunks=aligned_chunks,
             vectors=vectors
@@ -130,6 +160,12 @@ async def run_ingest(body: IngestRequest) -> int:
             f"Ingest complete | Stored {stored_count} chunks for document={body.documentId}"
         )
 
+        if include_metadata:
+            return {
+                "chunks_stored": stored_count,
+                "page_count": page_count,
+                "content_hash": hashlib.sha256(file_bytes).hexdigest(),
+            }
         return stored_count
 
     except Exception as e:

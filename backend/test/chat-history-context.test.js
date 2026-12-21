@@ -6,6 +6,9 @@ import { UserProfile } from "../src/models/userprofile.models.js";
 import { StudentDetails } from "../src/models/studentdetails.models.js";
 import { ragService } from "../src/services/rag.services.js";
 import { sendMessage } from "../src/controllers/chat.controller.js";
+import { ownerTokenFor } from "../src/utils/vectorTokens.js";
+
+process.env.OWNER_TOKEN_SECRET ||= "unit-test-secret";
 
 afterEach(() => mock.restoreAll());
 
@@ -55,4 +58,6 @@ test("ragService.query includes the history in the body sent to Python", async (
     const history = [{ role: "user", content: "q1" }, { role: "assistant", content: "a1" }];
     await ragService.query({ question: "q2", sessionId: "s1", userId: "u1", history });
     assert.deepEqual(body.history, history);
+    assert.equal(body.owner, ownerTokenFor("u1"));
+    assert.equal(JSON.stringify(body).includes('"userId":"u1"'), false);
 });

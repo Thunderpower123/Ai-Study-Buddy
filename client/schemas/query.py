@@ -11,11 +11,12 @@ class HistoryMessage(BaseModel):
 class Source(BaseModel):
     """
     A single source citation — which file and where in it.
-    Pulled from Pinecone vector metadata at query time.
+    Node resolves the opaque source key against MongoDB after retrieval.
     Displayed in the chat UI under each AI answer.
     """
-    filename: str    # e.g. "chapter3.pdf"
+    filename: str    # Empty from Python for new vectors; Node fills from MongoDB.
     section: str     # e.g. "Page 12" or "Slide 4"
+    sourceKey: Optional[str] = None  # Opaque key resolved to a filename by Node.
 
 
 class UserProfile(BaseModel):
@@ -64,6 +65,7 @@ class QueryRequest(BaseModel):
     question: str
     sessionId: Optional[str] = None
     session_id: Optional[str] = None  # Node sends this
+    owner: Optional[str] = None  # C1: opaque HMAC token from Node, never a raw user ID.
     userProfile: Optional[UserProfile] = None
     user_profile: Optional[UserProfile] = None  # Node sends this
     # mode hint from the frontend toggle: "grounded" | "general"
@@ -107,4 +109,4 @@ class QueryResponse(BaseModel):
     answer: str
     mode: str
     sources: List[Source]
-    confidence: str
+    confidence: Optional[str] = None

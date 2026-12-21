@@ -8,7 +8,7 @@ import { useAuth } from "../utils/AuthContext";
 import Navbar from "../components/dashboard/Navbar";
 import {
   getSession, getChatHistory, listDocuments,
-  sendMessage, uploadDocument, deleteDocument,
+  sendMessage, getUploadLimits, requestUploadUrl, putOriginal, completeUpload, deleteDocument,
 } from "../utils/api";
 import "../styles/theme.css";
 import "../styles/SessionPage.css";
@@ -30,6 +30,14 @@ const fBadge = (t = "") => {
   if (t.includes("ppt")) return "PPT";
   if (t.includes("doc")) return "DOC";
   return "TXT";
+};
+
+const MIME = {
+  pdf: "application/pdf",
+  pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  txt: "text/plain",
+  md: "text/markdown",
 };
 
 export default function SessionPage() {
@@ -109,19 +117,52 @@ export default function SessionPage() {
   const upload = async (e) => {
     const files = Array.from(e.target.files);
     if (!files.length) return;
+    if (files.length > 25) {
+      setUploadMsg("Select no more than 25 files at once.");
+      if (fileRef.current) fileRef.current.value = "";
+      return;
+    }
+    let maxFileBytes, maxFileLabel;
+    try {
+      const limits = await getUploadLimits();
+      const configured = limits.data?.data ?? limits.data;
+      maxFileBytes = configured.maxFileBytes;
+      maxFileLabel = configured.provider === "r2"
+        ? `${Math.round(maxFileBytes / (1024 * 1024))} MiB`
+        : `${Math.round(maxFileBytes / 1000000)} MB`;
+    } catch (error) {
+      setUploadMsg(error.response?.data?.message || "Could not check upload limits.");
+      if (fileRef.current) fileRef.current.value = "";
+      return;
+    }
+    if (files.some(file => file.size > maxFileBytes)) {
+      setUploadMsg(`Each file must be ${maxFileLabel} or smaller with current storage.`);
+      if (fileRef.current) fileRef.current.value = "";
+      return;
+    }
     setUploading(true);
     setUploadMsg("");
     try {
-      const fd = new FormData();
-      files.forEach(f => fd.append("files", f));
-      const { data } = await uploadDocument(id, fd);
-      // Backend wraps in ApiResponse → payload is in data.data → { documents, errors }
-      const payload = data?.data ?? data;
-      const newDocs = payload.documents ?? (Array.isArray(payload) ? payload : []);
-      setDocs(p => [...p, ...newDocs]);
-      if (payload.errors?.length) {
-        setUploadMsg(payload.errors.map(x => `${x.filename}: ${x.error}`).join(" "));
+      const errors = [];
+      for (const file of files) {
+        try {
+          const extension = file.name.split(".").pop().toLowerCase();
+          const mimetype = MIME[extension];
+          if (!mimetype) throw new Error("Unsupported file type");
+          const signed = await requestUploadUrl(id, {
+            filename: file.name, mimetype, size: file.size,
+          });
+          const upload = signed.data?.data ?? signed.data;
+          await putOriginal(upload, file);
+          const { documentId } = upload;
+          await completeUpload(documentId);
+        } catch (error) {
+          errors.push(`${file.name}: ${error.response?.data?.message || error.message}`);
+        }
       }
+      const listed = await listDocuments(id);
+      setDocs(listed.data?.data ?? listed.data);
+      if (errors.length) setUploadMsg(errors.join(" "));
     } catch (e) {
       console.error(e);
       setUploadMsg(e.response?.data?.message || "Upload failed. Try again.");
@@ -171,7 +212,7 @@ export default function SessionPage() {
               type="file"
               multiple
               hidden
-              accept=".pdf,.pptx,.ppt,.docx,.doc,.txt,.md"
+              accept=".pdf,.pptx,.docx,.txt,.md"
               onChange={upload}
             />
           </div>
@@ -192,7 +233,12 @@ export default function SessionPage() {
                   <span className="sp-doc-badge">{fBadge(d.fileType)}</span>
                   <div className="sp-doc-info">
                     <p className="sp-doc-name">{d.filename}</p>
-                    <span className="sp-doc-meta">{d.totalChunks} chunks indexed</span>
+                    <span className="sp-doc-meta">
+                      {d.status === "failed" ? (d.error || "Ingestion failed") :
+                       d.status === "uploading" ? "Upload pending" :
+                       d.status === "processing" ? "Processing" :
+                       `${d.totalChunks || 0} chunks indexed`}
+                    </span>
                   </div>
                   <button className="sp-doc-del" onClick={() => delDoc(d._id)}>
                     <XIcon />

@@ -77,8 +77,8 @@ app.use((req, res) => {
 app.use((err, req, res, next) => {
     if (err instanceof multer.MulterError) {
         const messages = {
-            LIMIT_FILE_SIZE:       "File too large. Maximum size per file is 500 MB.",
-            LIMIT_FILE_COUNT:      "Too many files. Maximum is 20 files per upload.",
+            LIMIT_FILE_SIZE:       "File too large. Maximum size per file is 150 MB.",
+            LIMIT_FILE_COUNT:      "Too many files. Maximum is 25 files per upload.",
             LIMIT_UNEXPECTED_FILE: `Unexpected field name '${err.field}'. Use 'files' as the field name.`,
         };
         return res.status(400).json({

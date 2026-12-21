@@ -1,4 +1,5 @@
 import asyncio
+import re
 from typing import List, Dict
 
 from pinecone import Pinecone
@@ -18,6 +19,31 @@ index = pc.Index(settings.PINECONE_INDEX_NAME)
 # intentionally score lower — they are passed with threshold=0.0 from retrieve.py.
 DEFAULT_SCORE_THRESHOLD = 0.5
 
+_LOCATION = re.compile(r"--- (Page|Slide) (\d+) ---")
+
+
+def _chunk_locations(chunks: List[str]) -> List[Dict]:
+    """Carry page/slide markers across chunks cut inside a page."""
+    locations = []
+    current_kind, current_number = None, None
+    for chunk in chunks:
+        markers = list(_LOCATION.finditer(chunk))
+        first = markers[0] if markers else None
+        if first and (current_number is None or chunk[:first.start()].strip() == ""):
+            start = int(first.group(2))
+            kind = first.group(1)
+        else:
+            start = current_number
+            kind = current_kind
+        if markers:
+            current_kind, current_number = markers[-1].group(1), int(markers[-1].group(2))
+        location = {"chunkType": "text", "sectionPath": f"{kind} {start}" if start else ""}
+        if start is not None:
+            location["pageStart"] = start
+            location["pageEnd"] = current_number if current_kind == kind else start
+        locations.append(location)
+    return locations
+
 
 def _build_vector(
     document_id: str,
@@ -25,23 +51,26 @@ def _build_vector(
     filename: str,
     chunk_text: str,
     vector: List[float],
-    i: int
+    i: int,
+    location: Dict | None = None,
+    owner: str | None = None,
 ) -> Dict:
     """
     Builds a single Pinecone vector payload.
 
-    filename is stored in metadata so source citations in the chat UI
-    show the actual file name (e.g. "chapter3.pdf") instead of the MongoDB documentId.
+    The opaque document key is stored for server-side citation resolution.
+    Filenames and MongoDB identifiers never enter Pinecone metadata.
     """
     return {
         "id": f"{document_id}-chunk-{i}",
         "values": vector,
         "metadata": {
             "text": chunk_text,
-            "sessionId": session_id,
-            "documentId": document_id,
-            "filename": filename,
-            "chunk_index": i
+            "sourceKey": document_id,
+            "chunk_index": i,
+            "schemaVersion": 2,
+            **(location or {"chunkType": "text", "sectionPath": ""}),
+            **({"owner": owner} if owner else {}),
         }
     }
 
@@ -51,7 +80,8 @@ async def upsert_vectors(
     document_id: str,
     filename: str,
     chunks: List[str],
-    vectors: List[List[float]]
+    vectors: List[List[float]],
+    owner: str | None = None,
 ) -> int:
     """
     Upserts vectors into Pinecone in batches of 100.
@@ -68,11 +98,12 @@ async def upsert_vectors(
         batch_size = 100
         total = len(vectors)
         upserted = 0
+        locations = _chunk_locations(chunks)
 
         for start in range(0, total, batch_size):
             end = start + batch_size
             batch = [
-                _build_vector(document_id, session_id, filename, chunks[i], vectors[i], i)
+                _build_vector(document_id, session_id, filename, chunks[i], vectors[i], i, locations[i], owner)
                 for i in range(start, min(end, total))
             ]
             logger.info(
@@ -152,14 +183,18 @@ async def search_vectors(
     session_id: str,
     query_vector: List[float],
     top_k: int = 5,
-    score_threshold: float = DEFAULT_SCORE_THRESHOLD
+    score_threshold: float = DEFAULT_SCORE_THRESHOLD,
+    owner: str | None = None,
 ) -> List[Dict]:
     """
     Searches Pinecone for similar vectors.
 
     score_threshold controls the minimum similarity score to keep a result.
-    - Normal queries: 0.5 (only confident matches)
+    - Normal queries: 0.41 (calibrated in F28)
     - Meta-command sweeping queries: 0.0 (retrieve everything, let MMR filter)
+
+    C1: owner is an opaque HMAC token and becomes a Pinecone metadata filter.
+    The session namespace remains the primary isolation boundary.
 
     retrieve.py passes score_threshold=0.0 for meta-commands and detail mode,
     so broad sweeping queries ("main topics overview") still return results.
@@ -170,14 +205,16 @@ async def search_vectors(
             f"(top_k={top_k}, score_threshold={score_threshold})"
         )
 
-        response = await asyncio.to_thread(
-            index.query,
-            vector=query_vector,
-            top_k=top_k,
-            include_metadata=True,
-            include_values=True,
-            namespace=session_id
-        )
+        query_args = {
+            "vector": query_vector,
+            "top_k": top_k,
+            "include_metadata": True,
+            "include_values": True,
+            "namespace": session_id,
+        }
+        if owner:
+            query_args["filter"] = {"owner": {"$eq": owner}}
+        response = await asyncio.to_thread(index.query, **query_args)
 
         results = []
         matches = response.matches
@@ -191,7 +228,8 @@ async def search_vectors(
             metadata = match.metadata or {}
             results.append({
                 "text": metadata.get("text", ""),
-                "filename": metadata.get("filename", ""),
+                "sourceKey": metadata.get("sourceKey", ""),
+                "filename": metadata.get("filename", ""),  # Legacy vectors only; new writes omit it.
                 "score": score,
                 "chunk_index": metadata.get("chunk_index", -1),
                 "vector": match.values if match.values else []

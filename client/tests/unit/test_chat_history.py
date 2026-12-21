@@ -172,6 +172,7 @@ def _body(history):
         get_mode_hint=lambda: None,
         get_history=lambda: history,
         question="what about point 2?",
+        owner=None,  # Legacy unit case; authenticated HTTP requests require a token.
     )
 
 

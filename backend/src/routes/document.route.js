@@ -1,17 +1,18 @@
 import { Router } from "express";
 import { verifyJWT } from "../middleware/auth.middleware.js";
-import { upload } from "../middleware/multer.middleware.js";
 import {
-    uploadDocument,
     listDocuments,
     deleteDocument,
 } from "../controllers/document.controller.js";
+import { requestUploadUrl, completeUpload, uploadLimits } from "../controllers/direct-upload.controller.js";
 
 const router = Router();
 
-// upload.array("files", 20) — matches fd.append("files", f) in the frontend
-// accepts up to 20 files per request; total size enforced in the controller
-router.post("/sessions/:id/documents", verifyJWT, upload.array("files", 20), uploadDocument);
+// C2: authenticated metadata request, direct browser upload to the selected provider, then completion.
+// No exposed Node route accepts document bytes.
+router.get("/documents/upload-limits", verifyJWT, uploadLimits);
+router.post("/sessions/:id/documents/presign", verifyJWT, requestUploadUrl);
+router.post("/documents/:id/complete", verifyJWT, completeUpload);
 router.get("/sessions/:id/documents", verifyJWT, listDocuments);
 router.delete("/documents/:id", verifyJWT, deleteDocument);
 

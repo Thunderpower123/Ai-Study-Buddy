@@ -6,6 +6,34 @@ from utils.logging import get_logger
 
 logger = get_logger(__name__)
 
+
+def is_greeting(question: str) -> bool:
+    """Recognise short social openings without sending them through document search."""
+    plain = re.sub(r"[!?.,]+", "", question.lower()).strip()
+    return plain in {
+        "hi", "hello", "hey", "hi there", "hello there", "hey there",
+        "hi hello", "hello hi", "good morning", "good afternoon", "good evening",
+    }
+
+
+def is_document_overview(question: str) -> bool:
+    """Recognise broad questions about the uploaded material, with no subject to search for."""
+    plain = re.sub(r"[!?.,]+$", "", question.lower()).strip()
+    plain = re.sub(r"\s+", " ", plain)
+    document = (
+        r"(?:(?:this|that|the|my|our)\s+)?"
+        r"(?:(?:uploaded|attached)\s+)?"
+        r"(?:pdf|file|document|notes|presentation|slides|slide deck)"
+    )
+    patterns = (
+        rf"what (?:is|are) {document} about",
+        rf"what (?:does|do) {document} (?:cover|contain|discuss)",
+        rf"(?:tell me|explain) (?:what )?{document} (?:is )?about",
+        rf"(?:give me )?(?:an? )?(?:overview|summary) of {document}",
+        rf"summari[sz]e {document}",
+    )
+    return any(re.fullmatch(pattern, plain) for pattern in patterns)
+
 # ─────────────────────────────────────────────────────────────────────────────
 # DETAIL-LEVEL DETECTION — stays keyword-based (unambiguous, no false positives)
 # ─────────────────────────────────────────────────────────────────────────────

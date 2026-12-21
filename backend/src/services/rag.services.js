@@ -4,6 +4,8 @@
 
 import { UserProfile } from "../models/userprofile.models.js";
 import { StudentDetails } from "../models/studentdetails.models.js";
+import { Document } from "../models/document.models.js";
+import { ownerTokenFor } from "../utils/vectorTokens.js";
 
 const PYTHON_CLIENT_URL = process.env.PYTHON_CLIENT_URL || "http://localhost:8001";
 const SERVICE_KEY = process.env.SERVICE_KEY;
@@ -53,6 +55,7 @@ const query = async ({ question, sessionId, userId, mode = "grounded", history =
       body: JSON.stringify({
         question,
         session_id: sessionId.toString(),
+        owner: ownerTokenFor(userId),
         user_profile: profile,
         history,
         // Python's QueryRequest accepts "grounded" or "general".
@@ -83,10 +86,25 @@ const query = async ({ question, sessionId, userId, mode = "grounded", history =
     throw new Error("Python client /query returned no usable answer");
   }
 
+  // Pinecone contains only opaque source keys. Resolve names from MongoDB after
+  // Python responds, within the authenticated user's session.
+  const sourceKeys = [...new Set((data.sources || []).map(s => s.sourceKey).filter(Boolean))];
+  let names = new Map();
+  if (sourceKeys.length) {
+    const docs = await Document.find({
+      sessionId, userId, vectorKey: { $in: sourceKeys },
+    }).select("vectorKey filename").lean();
+    names = new Map(docs.map(doc => [doc.vectorKey, doc.filename]));
+  }
+  const sources = (data.sources || []).map(source => ({
+    filename: names.get(source.sourceKey) || source.filename || "",
+    section: source.section || "",
+  }));
+
   // Normalise response shape — Python client returns snake_case
   return {
     answer:     data.answer,
-    sources:    data.sources    || [],
+    sources,
     confidence: data.confidence || null,
     mode:       data.mode       || mode,
   };

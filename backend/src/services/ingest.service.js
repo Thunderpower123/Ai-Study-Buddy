@@ -1,31 +1,31 @@
 import axios from "axios";
 import { ApiError } from "../utils/ApiError.js";
 
-export const ingestDocument = async ({ fileBuffer, filename, mimetype, sessionId, documentId }) => {
+export const ingestDocument = async ({ fileBuffer, downloadUrl, filename, mimetype, sessionId, documentId, owner }) => {
     try {
-        const file_b64 = fileBuffer.toString("base64");
+        const fileData = downloadUrl
+            ? { downloadUrl }
+            : { file_b64: fileBuffer.toString("base64") }; // Legacy unit path only.
 
         const response = await axios.post(
             `${process.env.PYTHON_CLIENT_URL}/ingest`,
             {
-                file_b64,
+                ...fileData,
                 filename,
                 mimetype,
                 sessionId,
                 documentId,
+                owner,
             },
             {
                 headers: {
                     "x-service-key": process.env.SERVICE_KEY,
                     "Content-Type": "application/json",
                 },
-                // Large PDFs (200-500MB base64) need more time to extract + embed + upsert.
-                // 10 minutes covers even the largest textbooks on a cold start.
+                // Object storage downloads and embedding may take several minutes.
                 timeout: 600_000, // 10 minutes
 
-                // Axios has a default maxBodyLength / maxContentLength of 10MB.
-                // A 200MB PDF becomes ~267MB of base64 JSON — must raise this or
-                // axios silently rejects the outgoing request before it even hits Python.
+                // Kept for the legacy in-memory test path; signed URL payloads are small.
                 maxBodyLength: Infinity,
                 maxContentLength: Infinity,
             }
@@ -36,7 +36,11 @@ export const ingestDocument = async ({ fileBuffer, filename, mimetype, sessionId
             throw new ApiError(500, `Ingest failed: ${detail}`);
         }
 
-        return response.data.chunks_stored;
+        return {
+            chunks: response.data.chunks_stored,
+            pageCount: response.data.page_count,
+            contentHash: response.data.content_hash,
+        };
 
     } catch (error) {
         if (error instanceof ApiError) throw error;
@@ -45,6 +49,9 @@ export const ingestDocument = async ({ fileBuffer, filename, mimetype, sessionId
         const detail = error.response?.data?.detail;
         if (error.response?.status === 422 && typeof detail === "string") {
             throw new ApiError(422, detail);
+        }
+        if (error.response?.status === 413 && typeof detail === "string") {
+            throw new ApiError(413, detail);
         }
 
         if (error.code === "ECONNABORTED") {

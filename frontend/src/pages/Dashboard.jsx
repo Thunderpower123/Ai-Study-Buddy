@@ -6,7 +6,7 @@ import Navbar from "../components/dashboard/Navbar";
 import {
   getAllSessions, createSession, deleteSession,
   sendMessage, getChatHistory,
-  uploadDocument, listDocuments, deleteDocument,
+  getUploadLimits, requestUploadUrl, putOriginal, completeUpload, listDocuments, deleteDocument,
 } from "../utils/api";
 import "../styles/theme.css";
 import "../styles/Dashboard.css";
@@ -49,6 +49,13 @@ const fIcon = (t = "") => {
   if (t.includes("doc")) return "DOC";
   return "TXT";
 };
+const MIME = {
+  pdf: "application/pdf",
+  pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  txt: "text/plain",
+  md: "text/markdown",
+};
 
 const getGreeting = () => {
   const h = new Date().getHours();
@@ -73,6 +80,7 @@ export default function Dashboard() {
   const [mode,          setMode]          = useState("grounded");
   const [sending,       setSending]       = useState(false);
   const [uploading,     setUploading]     = useState(false);
+  const [uploadMsg,     setUploadMsg]     = useState("");
   const [collapsed,     setCollapsed]     = useState(false);
   const [mobOpen,       setMobOpen]       = useState(false);
   const [sessionLoading, setSessionLoading] = useState(true); // ← NEW
@@ -153,15 +161,52 @@ export default function Dashboard() {
   const upload = async (e) => {
     const files = Array.from(e.target.files);
     if (!files.length || !active) return;
-    setUploading(true);
+    if (files.length > 25) {
+      setUploadMsg("Select no more than 25 files at once.");
+      if (fileRef.current) fileRef.current.value = "";
+      return;
+    }
+    let maxFileBytes, maxFileLabel;
     try {
-      const fd = new FormData();
-      files.forEach(f => fd.append("files", f));
-      const { data } = await uploadDocument(active._id, fd);
-      const payload = data.data ?? data;
-      const newDocs = payload.documents ?? (Array.isArray(payload) ? payload : []);
-      setDocs(p => [...p, ...newDocs]);
-    } catch(e) { console.error(e); }
+      const limits = await getUploadLimits();
+      const configured = limits.data?.data ?? limits.data;
+      maxFileBytes = configured.maxFileBytes;
+      maxFileLabel = configured.provider === "r2"
+        ? `${Math.round(maxFileBytes / (1024 * 1024))} MiB`
+        : `${Math.round(maxFileBytes / 1000000)} MB`;
+    } catch (error) {
+      setUploadMsg(error.response?.data?.message || "Could not check upload limits.");
+      if (fileRef.current) fileRef.current.value = "";
+      return;
+    }
+    if (files.some(file => file.size > maxFileBytes)) {
+      setUploadMsg(`Each file must be ${maxFileLabel} or smaller with current storage.`);
+      if (fileRef.current) fileRef.current.value = "";
+      return;
+    }
+    setUploading(true);
+    setUploadMsg("");
+    try {
+      const errors = [];
+      for (const file of files) {
+        try {
+          const mimetype = MIME[file.name.split(".").pop().toLowerCase()];
+          if (!mimetype) throw new Error("Unsupported file type");
+          const signed = await requestUploadUrl(active._id, {
+            filename: file.name, mimetype, size: file.size,
+          });
+          const upload = signed.data?.data ?? signed.data;
+          await putOriginal(upload, file);
+          const { documentId } = upload;
+          await completeUpload(documentId);
+        } catch (error) {
+          errors.push(`${file.name}: ${error.response?.data?.message || error.message}`);
+        }
+      }
+      const listed = await listDocuments(active._id);
+      setDocs(listed.data?.data ?? listed.data);
+      if (errors.length) setUploadMsg(errors.join(" "));
+    } catch(e) { console.error(e); setUploadMsg("Upload failed. Try again."); }
     finally { setUploading(false); if (fileRef.current) fileRef.current.value = ""; }
   };
 
@@ -254,6 +299,7 @@ export default function Dashboard() {
             <>
               {/* Messages */}
               <div className="chat-msgs">
+                {uploadMsg && <p role="alert">{uploadMsg}</p>}
                 {msgs.length === 0 && (
                   <div className="chat-empty-state">
                     <p>Ask anything about your documents once you upload them below.</p>
@@ -347,7 +393,7 @@ export default function Dashboard() {
 
               {/* Single hidden file input — shared by both upload triggers above */}
               <input ref={fileRef} type="file" multiple hidden
-                accept=".pdf,.pptx,.ppt,.docx,.doc,.txt,.md" onChange={upload} />
+                accept=".pdf,.pptx,.docx,.txt,.md" onChange={upload} />
 
               {/* Input */}
               <div className="chat-input-wrap">

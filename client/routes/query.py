@@ -1,4 +1,5 @@
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Request, HTTPException
+import re
 from schemas.query import QueryRequest, QueryResponse
 from utils.auth import verify_service_key
 from chatbot.chat_service import run_chat
@@ -26,6 +27,8 @@ async def query(request: Request, body: QueryRequest):
     Once OPENAI_API_KEY is set in .env, delete the stub block and uncomment real.
     """
     verify_service_key(request)
+    if not re.fullmatch(r"[0-9a-f]{64}", body.owner or ""):
+        raise HTTPException(status_code=400, detail="Owner token is required")
 
     # ── REAL PIPELINE (uncomment when OPENAI_API_KEY is configured) ──────────
     result = await run_chat(body)

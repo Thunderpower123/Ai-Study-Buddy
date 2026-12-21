@@ -7,7 +7,7 @@ from rag.mmr import mmr_select
 
 from chatbot.query_rewriter import rewrite_query
 from chatbot.query_expander import expand_query
-from chatbot.prompt_builder import detect_meta_command, detect_detail_mode
+from chatbot.prompt_builder import detect_meta_command, detect_detail_mode, is_document_overview
 
 from utils.logging import get_logger
 from utils.errors import DependencyError
@@ -112,7 +112,8 @@ def _get_retrieval_config(meta: Optional[str], is_detail: bool) -> Dict:
 async def retrieve_chunks(
     question: str,
     session_id: str,
-    chat_history: List[Dict] = None
+    chat_history: List[Dict] = None,
+    owner: str | None = None,
 ) -> Tuple[str, List[Dict], str, Optional[str]]:
     """
     Full retrieval pipeline.
@@ -124,7 +125,10 @@ async def retrieve_chunks(
     """
     try:
         # Step 0: Detect intent once — result passed to config + expansion
-        meta = await detect_meta_command(question)
+        # A broad request such as "what is this PDF about?" contains no useful
+        # subject term. Sweep the session like a summary request instead of
+        # applying the calibrated threshold for specific questions.
+        meta = "summarise" if is_document_overview(question) else await detect_meta_command(question)
         is_detail = detect_detail_mode(question)
 
         config = _get_retrieval_config(meta, is_detail)
@@ -166,11 +170,10 @@ async def retrieve_chunks(
                 logger.warning(f"Empty embedding returned for query variant: '{q[:60]}'")
                 continue
 
+            search_args = {"owner": owner} if owner else {}
             results = await search_vectors(
-                session_id,
-                query_vector,
-                top_k=top_k,
-                score_threshold=score_threshold
+                session_id, query_vector, top_k=top_k,
+                score_threshold=score_threshold, **search_args
             )
             logger.info(f"  → {len(results)} results")
             all_results.extend(results)
@@ -221,7 +224,8 @@ async def retrieve_chunks(
         # Step 7: Build sources list
         sources = [
             {
-                "filename": r.get("filename", ""),
+                "sourceKey": r.get("sourceKey", ""),
+                "filename": r.get("filename", ""),  # Legacy index only; new writes omit names.
                 "section": f"Chunk {r.get('chunk_index', -1)}"
             }
             for r in selected

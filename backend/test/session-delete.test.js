@@ -5,12 +5,13 @@ import { Session } from "../src/models/session.models.js";
 import { Document } from "../src/models/document.models.js";
 import { Message } from "../src/models/message.models.js";
 import { deleteSession } from "../src/controllers/session.controller.js";
+import { objectStorage } from "../src/services/object-storage.service.js";
 
 afterEach(() => mock.restoreAll());
 
 // F9: if the vector cleanup fails, nothing is deleted in MongoDB, so the delete can be retried.
 
-function setup({ pineconeFails }) {
+function setup({ pineconeFails, originals = [], storageFails = false }) {
     const calls = [];
     mock.method(console, "error", () => {});
     mock.method(Session, "findOne", async () => ({ _id: "s1" }));
@@ -20,6 +21,11 @@ function setup({ pineconeFails }) {
         return { data: { success: true } };
     });
     mock.method(Document, "deleteMany", async () => { calls.push("documents"); });
+    mock.method(Document, "find", () => ({ select: () => ({ lean: async () => originals }) }));
+    mock.method(objectStorage, "deleteOriginal", async () => {
+        if (storageFails) throw new Error("Cloudinary unavailable");
+        calls.push("object");
+    });
     mock.method(Message, "deleteMany", async () => { calls.push("messages"); });
     mock.method(Session, "findByIdAndDelete", async () => { calls.push("session"); });
     return calls;
@@ -48,4 +54,18 @@ test("success deletes vectors first, then documents and messages, and the sessio
     assert.equal(err, undefined);
     assert.deepEqual(calls, ["namespace", "documents", "messages", "session"]);
     assert.equal(out.status, 200);
+});
+
+test("C2 removes Cloudinary originals before Mongo rows", async () => {
+    const calls = setup({ pineconeFails: false, originals: [{ storageKey: "originals/random" }] });
+    const { err } = await call();
+    assert.equal(err, undefined);
+    assert.deepEqual(calls, ["namespace", "object", "documents", "messages", "session"]);
+});
+
+test("C2 retains Mongo rows when Cloudinary deletion fails", async () => {
+    const calls = setup({ pineconeFails: false, originals: [{ storageKey: "originals/random" }], storageFails: true });
+    const { err } = await call();
+    assert.equal(err.statusCode, 502);
+    assert.deepEqual(calls, ["namespace"]);
 });

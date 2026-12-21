@@ -5,16 +5,12 @@ import { Document } from "../models/document.models.js";
 import { Session } from "../models/session.models.js";
 import { ingestDocument } from "../services/ingest.service.js";
 import axios from "axios";
-
-const MAX_TOTAL_BYTES = 500 * 1024 * 1024; // 500 MB overall per request
-
-const fileTypeMap = {
-    "application/pdf": "pdf",
-    "application/vnd.openxmlformats-officedocument.presentationml.presentation": "pptx",
-    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
-    "text/plain": "text",
-    "text/markdown": "text",
-};
+import { objectStorage } from "../services/object-storage.service.js";
+import { createHash, randomUUID } from "node:crypto";
+import { ownerTokenFor } from "../utils/vectorTokens.js";
+import {
+    MAX_FILES, MAX_SESSION_STORAGE_BYTES, validateUploadBytes,
+} from "../services/upload-validation.js";
 
 // 🔹 Upload (multi-file)
 export const uploadDocument = asyncHandler(async (req, res) => {
@@ -31,35 +27,56 @@ export const uploadDocument = asyncHandler(async (req, res) => {
         throw new ApiError(400, "No files uploaded");
     }
 
-    // Enforce 500 MB total across all files in this request
+    if (req.files.length > MAX_FILES) {
+        throw new ApiError(413, "Maximum is 25 files per upload");
+    }
+
+    // C4: inspect every file before any Document row or vector is created.
+    const types = req.files.map(validateUploadBytes);
     const totalBytes = req.files.reduce((sum, f) => sum + f.size, 0);
-    if (totalBytes > MAX_TOTAL_BYTES) {
-        throw new ApiError(400, "Total upload size exceeds 500 MB limit");
+    const [usage] = await Document.aggregate([
+        { $match: { sessionId: session._id } },
+        { $group: { _id: null, bytes: { $sum: "$fileSize" } } },
+    ]);
+    if ((usage?.bytes || 0) + totalBytes > MAX_SESSION_STORAGE_BYTES) {
+        throw new ApiError(413, "1 GB session storage quota exceeded");
     }
 
     // Process each file: ingest → save Document record
     const savedDocs = [];
     const errors = [];
 
-    for (const file of req.files) {
-        // Create the DB record first so we have a documentId for Pinecone metadata
+    for (const [i, file] of req.files.entries()) {
+        // Create the DB record first; vectors use a random key, never its Mongo ID.
         const doc = await Document.create({
             sessionId,
+            userId: req.user._id,
             filename: file.originalname,
-            fileType: fileTypeMap[file.mimetype] || "text",
+            fileType: types[i].fileType,
+            fileSize: file.size,
+            contentHash: createHash("sha256").update(file.buffer).digest("hex"),
+            status: "processing",
+            schemaVersion: 2,
         });
+        doc.vectorKey = randomUUID();
 
         try {
             // Run through RAG ingest pipeline
-            const chunks = await ingestDocument({
+            const ingestion = await ingestDocument({
                 fileBuffer: file.buffer,
                 filename: file.originalname,
                 mimetype: file.mimetype,
                 sessionId,
-                documentId: doc._id.toString(),
+                documentId: doc.vectorKey,
+                owner: ownerTokenFor(req.user._id),
             });
 
-            doc.totalChunks = chunks;
+            if (ingestion.contentHash !== doc.contentHash) {
+                throw new ApiError(502, "Ingested file hash did not match uploaded bytes");
+            }
+            doc.totalChunks = ingestion.chunks;
+            doc.pageCount = ingestion.pageCount;
+            doc.status = "ready";
             await doc.save();
             savedDocs.push(doc);
 
@@ -100,7 +117,8 @@ export const listDocuments = asyncHandler(async (req, res) => {
     const session = await Session.findOne({ _id: sessionId, userId: req.user._id });
     if (!session) throw new ApiError(403, "Unauthorized session");
 
-    const docs = await Document.find({ sessionId });
+    const docs = await Document.find({ sessionId })
+        .select("filename fileType fileSize status totalChunks pageCount error createdAt");
 
     return res.status(200).json(new ApiResponse(200, docs));
 });
@@ -115,25 +133,43 @@ export const deleteDocument = asyncHandler(async (req, res) => {
     const session = await Session.findOne({ _id: doc.sessionId, userId: req.user._id });
     if (!session) throw new ApiError(403, "Unauthorized");
 
-    // Delete Pinecone vectors first — same ordering rationale as deleteSession
-    try {
-        await axios.post(
-            `${process.env.PYTHON_CLIENT_URL}/delete`,
-            {
-                sessionId: doc.sessionId.toString(),
-                documentId: doc._id.toString(),
-            },
-            {
-                headers: { "x-service-key": process.env.SERVICE_KEY },
-                timeout: 15000,
-            }
-        );
-    } catch (err) {
-        // Log but don't block — orphaned vectors are harmless, user can still delete
-        console.error(`[deleteDocument] Pinecone delete failed for doc ${doc._id}:`, err.message);
+    // Pending uploads have no vectors. Other states may have partial vectors.
+    if (doc.status !== "uploading") {
+        try {
+            await axios.post(
+                `${process.env.PYTHON_CLIENT_URL}/delete`,
+                {
+                    sessionId: doc.sessionId.toString(),
+                    documentId: doc.vectorKey || doc._id.toString(),
+                },
+                {
+                    headers: { "x-service-key": process.env.SERVICE_KEY },
+                    timeout: 15000,
+                }
+            );
+        } catch {
+            throw new ApiError(502, "Could not remove document vectors; please retry");
+        }
     }
 
+    // Remove the original before its Mongo row. A failure leaves the row
+    // available for retry. Older Cloudinary documents used the upload type.
+    const originalId = doc.storageKey || doc.cloudinaryPublicId;
+    if (originalId) {
+        try {
+            await objectStorage.deleteOriginal(
+                originalId, doc.storageProvider || "cloudinary", doc.storageKey ? "private" : "upload",
+            );
+        } catch {
+            throw new ApiError(502, "Could not remove the original file; please retry");
+        }
+    }
     await doc.deleteOne();
+    if (doc.storageKey && doc.fileSize) {
+        await Session.updateOne({ _id: doc.sessionId }, {
+            $inc: { storageBytes: -doc.fileSize, storageFileCount: -1 },
+        });
+    }
 
     return res.status(200).json(new ApiResponse(200, {}, "Document deleted"));
 });

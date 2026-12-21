@@ -15,6 +15,16 @@ const sessionSchema = new mongoose.Schema({
         enum: ["grounded", "extended"],
         default: "grounded",
     },
+    storageBytes: {
+        type: Number, // C2 reservation of originals in this session.
+        min: 0,
+        default: 0,
+    },
+    storageFileCount: {
+        type: Number, // Counts pending and stored direct uploads toward the 25-file session limit.
+        min: 0,
+        default: 0,
+    },
 }, { timestamps: true });
 
 // F16: the session list filters by userId and sorts newest first

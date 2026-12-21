@@ -7,6 +7,8 @@ import { StudentDetails } from "../src/models/studentdetails.models.js";
 import { ragService } from "../src/services/rag.services.js";
 import { sendMessage } from "../src/controllers/chat.controller.js";
 
+process.env.OWNER_TOKEN_SECRET ||= "unit-test-secret";
+
 afterEach(() => mock.restoreAll());
 
 // F2: a failed pipeline must not be saved as an assistant message.

@@ -5,12 +5,15 @@ import { Document } from "../src/models/document.models.js";
 import { Session } from "../src/models/session.models.js";
 import { uploadDocument } from "../src/controllers/document.controller.js";
 
+process.env.OWNER_TOKEN_SECRET ||= "unit-test-secret";
+
 afterEach(() => mock.restoreAll());
 
 // F23: a zero-text file is rejected with the reason; no Document row is left behind.
 
 test("zero-text upload deletes the row and returns the reason", async () => {
     mock.method(Session, "findOne", async () => ({ _id: "s1" }));
+    mock.method(Document, "aggregate", async () => []);
     let deleted = 0;
     const doc = {
         _id: { toString: () => "d1" },
@@ -29,7 +32,7 @@ test("zero-text upload deletes the row and returns the reason", async () => {
     const req = {
         params: { id: "s1" },
         user: { _id: "u1" },
-        files: [{ originalname: "scan.pdf", mimetype: "application/pdf", size: 10, buffer: Buffer.from("x") }],
+        files: [{ originalname: "scan.pdf", mimetype: "application/pdf", size: 9, buffer: Buffer.from("%PDF-1.7\n") }],
     };
     const res = { status: () => assert.fail("must not respond with success"), json: () => assert.fail() };
     let err;

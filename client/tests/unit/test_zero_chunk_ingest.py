@@ -21,7 +21,7 @@ def mods(monkeypatch):
 def _body():
     return MagicMock(
         sessionId="s", documentId="d", filename="scan.pdf",
-        mimetype="text/plain", file_b64="aWdub3JlZA==",
+        mimetype="text/plain", file_b64="aWdub3JlZA==", downloadUrl=None, owner="0" * 64,
     )
 
 
@@ -56,7 +56,7 @@ def test_all_embeddings_empty_raises(mods, monkeypatch):
 def test_route_maps_empty_document_to_422_with_reason(mods, monkeypatch):
     _, route, err = mods
 
-    async def empty(_):
+    async def empty(_, **kwargs):
         raise err.EmptyDocumentError("No readable text found in this file.")
 
     monkeypatch.setattr(route, "verify_service_key", lambda r: None)

@@ -56,6 +56,7 @@ async def main():
             mimetype=MIME[path.suffix.lower()],
             sessionId=SESSION_ID,
             documentId=f"eval-{key}",
+            owner="eval",
         )
         try:
             stored = await rag.ingest.run_ingest(body)

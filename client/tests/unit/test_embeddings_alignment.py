@@ -51,7 +51,7 @@ def test_ingest_stores_every_vector_on_the_right_text(modules, monkeypatch):
 
     body = MagicMock(
         sessionId="s", documentId="d", filename="f.txt",
-        mimetype="text/plain", file_b64="aWdub3JlZA==",
+        mimetype="text/plain", file_b64="aWdub3JlZA==", downloadUrl=None,
     )
     stored = asyncio.run(ing.run_ingest(body))
 

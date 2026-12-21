@@ -1,0 +1,1492 @@
+{
+  "score": {
+    "chosen": 0.41,
+    "calibration": [
+      {
+        "t": 0.3,
+        "hit_rate": 0.9523809523809523,
+        "refusal_rate": 0.0,
+        "j": -0.047619,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.31,
+        "hit_rate": 0.9523809523809523,
+        "refusal_rate": 0.0,
+        "j": -0.047619,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.32,
+        "hit_rate": 0.9523809523809523,
+        "refusal_rate": 0.0,
+        "j": -0.047619,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.33,
+        "hit_rate": 0.9047619047619048,
+        "refusal_rate": 0.0,
+        "j": -0.095238,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.34,
+        "hit_rate": 0.9047619047619048,
+        "refusal_rate": 0.0,
+        "j": -0.095238,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.35,
+        "hit_rate": 0.9047619047619048,
+        "refusal_rate": 0.0,
+        "j": -0.095238,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.36,
+        "hit_rate": 0.9047619047619048,
+        "refusal_rate": 0.0,
+        "j": -0.095238,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.37,
+        "hit_rate": 0.9047619047619048,
+        "refusal_rate": 0.0,
+        "j": -0.095238,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.38,
+        "hit_rate": 0.9047619047619048,
+        "refusal_rate": 0.0,
+        "j": -0.095238,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.39,
+        "hit_rate": 0.9047619047619048,
+        "refusal_rate": 0.0,
+        "j": -0.095238,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.4,
+        "hit_rate": 0.9047619047619048,
+        "refusal_rate": 0.0,
+        "j": -0.095238,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.41,
+        "hit_rate": 0.9047619047619048,
+        "refusal_rate": 1.0,
+        "j": 0.904762,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.42,
+        "hit_rate": 0.9047619047619048,
+        "refusal_rate": 1.0,
+        "j": 0.904762,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.43,
+        "hit_rate": 0.9047619047619048,
+        "refusal_rate": 1.0,
+        "j": 0.904762,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.44,
+        "hit_rate": 0.9047619047619048,
+        "refusal_rate": 1.0,
+        "j": 0.904762,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.45,
+        "hit_rate": 0.8571428571428571,
+        "refusal_rate": 1.0,
+        "j": 0.857143,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.46,
+        "hit_rate": 0.7619047619047619,
+        "refusal_rate": 1.0,
+        "j": 0.761905,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.47,
+        "hit_rate": 0.7142857142857143,
+        "refusal_rate": 1.0,
+        "j": 0.714286,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.48,
+        "hit_rate": 0.6190476190476191,
+        "refusal_rate": 1.0,
+        "j": 0.619048,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.49,
+        "hit_rate": 0.5714285714285714,
+        "refusal_rate": 1.0,
+        "j": 0.571429,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.5,
+        "hit_rate": 0.5714285714285714,
+        "refusal_rate": 1.0,
+        "j": 0.571429,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.51,
+        "hit_rate": 0.5714285714285714,
+        "refusal_rate": 1.0,
+        "j": 0.571429,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.52,
+        "hit_rate": 0.5238095238095238,
+        "refusal_rate": 1.0,
+        "j": 0.52381,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.53,
+        "hit_rate": 0.5238095238095238,
+        "refusal_rate": 1.0,
+        "j": 0.52381,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.54,
+        "hit_rate": 0.5238095238095238,
+        "refusal_rate": 1.0,
+        "j": 0.52381,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.55,
+        "hit_rate": 0.47619047619047616,
+        "refusal_rate": 1.0,
+        "j": 0.47619,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.56,
+        "hit_rate": 0.47619047619047616,
+        "refusal_rate": 1.0,
+        "j": 0.47619,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.57,
+        "hit_rate": 0.38095238095238093,
+        "refusal_rate": 1.0,
+        "j": 0.380952,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.58,
+        "hit_rate": 0.38095238095238093,
+        "refusal_rate": 1.0,
+        "j": 0.380952,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.59,
+        "hit_rate": 0.38095238095238093,
+        "refusal_rate": 1.0,
+        "j": 0.380952,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.6,
+        "hit_rate": 0.2857142857142857,
+        "refusal_rate": 1.0,
+        "j": 0.285714,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.61,
+        "hit_rate": 0.19047619047619047,
+        "refusal_rate": 1.0,
+        "j": 0.190476,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.62,
+        "hit_rate": 0.09523809523809523,
+        "refusal_rate": 1.0,
+        "j": 0.095238,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.63,
+        "hit_rate": 0.047619047619047616,
+        "refusal_rate": 1.0,
+        "j": 0.047619,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.64,
+        "hit_rate": 0.047619047619047616,
+        "refusal_rate": 1.0,
+        "j": 0.047619,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.65,
+        "hit_rate": 0.047619047619047616,
+        "refusal_rate": 1.0,
+        "j": 0.047619,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.66,
+        "hit_rate": 0.047619047619047616,
+        "refusal_rate": 1.0,
+        "j": 0.047619,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.67,
+        "hit_rate": 0.047619047619047616,
+        "refusal_rate": 1.0,
+        "j": 0.047619,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.68,
+        "hit_rate": 0.0,
+        "refusal_rate": 1.0,
+        "j": 0.0,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.69,
+        "hit_rate": 0.0,
+        "refusal_rate": 1.0,
+        "j": 0.0,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.7,
+        "hit_rate": 0.0,
+        "refusal_rate": 1.0,
+        "j": 0.0,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      }
+    ],
+    "report": [
+      {
+        "t": 0.3,
+        "hit_rate": 1.0,
+        "refusal_rate": 0.0,
+        "j": 0.0,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.31,
+        "hit_rate": 1.0,
+        "refusal_rate": 0.0,
+        "j": 0.0,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.32,
+        "hit_rate": 1.0,
+        "refusal_rate": 0.0,
+        "j": 0.0,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.33,
+        "hit_rate": 1.0,
+        "refusal_rate": 0.0,
+        "j": 0.0,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.34,
+        "hit_rate": 1.0,
+        "refusal_rate": 0.0,
+        "j": 0.0,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.35,
+        "hit_rate": 0.8823529411764706,
+        "refusal_rate": 0.0,
+        "j": -0.117647,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.36,
+        "hit_rate": 0.8823529411764706,
+        "refusal_rate": 0.0,
+        "j": -0.117647,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.37,
+        "hit_rate": 0.8823529411764706,
+        "refusal_rate": 0.0,
+        "j": -0.117647,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.38,
+        "hit_rate": 0.8823529411764706,
+        "refusal_rate": 0.0,
+        "j": -0.117647,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.39,
+        "hit_rate": 0.8823529411764706,
+        "refusal_rate": 0.0,
+        "j": -0.117647,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.4,
+        "hit_rate": 0.8235294117647058,
+        "refusal_rate": 0.0,
+        "j": -0.176471,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.41,
+        "hit_rate": 0.7647058823529411,
+        "refusal_rate": 0.0,
+        "j": -0.235294,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.42,
+        "hit_rate": 0.7058823529411765,
+        "refusal_rate": 0.0,
+        "j": -0.294118,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.43,
+        "hit_rate": 0.7058823529411765,
+        "refusal_rate": 0.0,
+        "j": -0.294118,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.44,
+        "hit_rate": 0.7058823529411765,
+        "refusal_rate": 0.0,
+        "j": -0.294118,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.45,
+        "hit_rate": 0.7058823529411765,
+        "refusal_rate": 0.0,
+        "j": -0.294118,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.46,
+        "hit_rate": 0.6470588235294118,
+        "refusal_rate": 0.0,
+        "j": -0.352941,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.47,
+        "hit_rate": 0.5882352941176471,
+        "refusal_rate": 0.0,
+        "j": -0.411765,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.48,
+        "hit_rate": 0.5294117647058824,
+        "refusal_rate": 0.0,
+        "j": -0.470588,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.49,
+        "hit_rate": 0.5294117647058824,
+        "refusal_rate": 0.0,
+        "j": -0.470588,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.5,
+        "hit_rate": 0.47058823529411764,
+        "refusal_rate": 0.5,
+        "j": -0.029412,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.51,
+        "hit_rate": 0.47058823529411764,
+        "refusal_rate": 0.5,
+        "j": -0.029412,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.52,
+        "hit_rate": 0.47058823529411764,
+        "refusal_rate": 0.5,
+        "j": -0.029412,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.53,
+        "hit_rate": 0.47058823529411764,
+        "refusal_rate": 1.0,
+        "j": 0.470588,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.54,
+        "hit_rate": 0.35294117647058826,
+        "refusal_rate": 1.0,
+        "j": 0.352941,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.55,
+        "hit_rate": 0.35294117647058826,
+        "refusal_rate": 1.0,
+        "j": 0.352941,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.56,
+        "hit_rate": 0.35294117647058826,
+        "refusal_rate": 1.0,
+        "j": 0.352941,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.57,
+        "hit_rate": 0.29411764705882354,
+        "refusal_rate": 1.0,
+        "j": 0.294118,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.58,
+        "hit_rate": 0.29411764705882354,
+        "refusal_rate": 1.0,
+        "j": 0.294118,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.59,
+        "hit_rate": 0.29411764705882354,
+        "refusal_rate": 1.0,
+        "j": 0.294118,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.6,
+        "hit_rate": 0.23529411764705882,
+        "refusal_rate": 1.0,
+        "j": 0.235294,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.61,
+        "hit_rate": 0.23529411764705882,
+        "refusal_rate": 1.0,
+        "j": 0.235294,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.62,
+        "hit_rate": 0.17647058823529413,
+        "refusal_rate": 1.0,
+        "j": 0.176471,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.63,
+        "hit_rate": 0.11764705882352941,
+        "refusal_rate": 1.0,
+        "j": 0.117647,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.64,
+        "hit_rate": 0.11764705882352941,
+        "refusal_rate": 1.0,
+        "j": 0.117647,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.65,
+        "hit_rate": 0.058823529411764705,
+        "refusal_rate": 1.0,
+        "j": 0.058824,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.66,
+        "hit_rate": 0.058823529411764705,
+        "refusal_rate": 1.0,
+        "j": 0.058824,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.67,
+        "hit_rate": 0.058823529411764705,
+        "refusal_rate": 1.0,
+        "j": 0.058824,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.68,
+        "hit_rate": 0.058823529411764705,
+        "refusal_rate": 1.0,
+        "j": 0.058824,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.69,
+        "hit_rate": 0.058823529411764705,
+        "refusal_rate": 1.0,
+        "j": 0.058824,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.7,
+        "hit_rate": 0.058823529411764705,
+        "refusal_rate": 1.0,
+        "j": 0.058824,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      }
+    ]
+  },
+  "cosine": {
+    "chosen": 0.38,
+    "calibration": [
+      {
+        "t": 0.3,
+        "hit_rate": 0.9523809523809523,
+        "refusal_rate": 0.0,
+        "j": -0.047619,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.31,
+        "hit_rate": 0.9523809523809523,
+        "refusal_rate": 0.0,
+        "j": -0.047619,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.32,
+        "hit_rate": 0.9523809523809523,
+        "refusal_rate": 0.3333333333333333,
+        "j": 0.285714,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.33,
+        "hit_rate": 0.8571428571428571,
+        "refusal_rate": 0.3333333333333333,
+        "j": 0.190476,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.34,
+        "hit_rate": 0.8571428571428571,
+        "refusal_rate": 0.3333333333333333,
+        "j": 0.190476,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.35,
+        "hit_rate": 0.8095238095238095,
+        "refusal_rate": 0.3333333333333333,
+        "j": 0.142857,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.36,
+        "hit_rate": 0.8095238095238095,
+        "refusal_rate": 0.3333333333333333,
+        "j": 0.142857,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.37,
+        "hit_rate": 0.8095238095238095,
+        "refusal_rate": 0.3333333333333333,
+        "j": 0.142857,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.38,
+        "hit_rate": 0.8095238095238095,
+        "refusal_rate": 1.0,
+        "j": 0.809524,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.39,
+        "hit_rate": 0.8095238095238095,
+        "refusal_rate": 1.0,
+        "j": 0.809524,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.4,
+        "hit_rate": 0.8095238095238095,
+        "refusal_rate": 1.0,
+        "j": 0.809524,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.41,
+        "hit_rate": 0.8095238095238095,
+        "refusal_rate": 1.0,
+        "j": 0.809524,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.42,
+        "hit_rate": 0.8095238095238095,
+        "refusal_rate": 1.0,
+        "j": 0.809524,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.43,
+        "hit_rate": 0.7619047619047619,
+        "refusal_rate": 1.0,
+        "j": 0.761905,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.44,
+        "hit_rate": 0.7142857142857143,
+        "refusal_rate": 1.0,
+        "j": 0.714286,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.45,
+        "hit_rate": 0.6666666666666666,
+        "refusal_rate": 1.0,
+        "j": 0.666667,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.46,
+        "hit_rate": 0.6666666666666666,
+        "refusal_rate": 1.0,
+        "j": 0.666667,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.47,
+        "hit_rate": 0.6666666666666666,
+        "refusal_rate": 1.0,
+        "j": 0.666667,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.48,
+        "hit_rate": 0.6190476190476191,
+        "refusal_rate": 1.0,
+        "j": 0.619048,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.49,
+        "hit_rate": 0.5238095238095238,
+        "refusal_rate": 1.0,
+        "j": 0.52381,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.5,
+        "hit_rate": 0.47619047619047616,
+        "refusal_rate": 1.0,
+        "j": 0.47619,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.51,
+        "hit_rate": 0.47619047619047616,
+        "refusal_rate": 1.0,
+        "j": 0.47619,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.52,
+        "hit_rate": 0.47619047619047616,
+        "refusal_rate": 1.0,
+        "j": 0.47619,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.53,
+        "hit_rate": 0.38095238095238093,
+        "refusal_rate": 1.0,
+        "j": 0.380952,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.54,
+        "hit_rate": 0.38095238095238093,
+        "refusal_rate": 1.0,
+        "j": 0.380952,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.55,
+        "hit_rate": 0.2857142857142857,
+        "refusal_rate": 1.0,
+        "j": 0.285714,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.56,
+        "hit_rate": 0.2857142857142857,
+        "refusal_rate": 1.0,
+        "j": 0.285714,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.57,
+        "hit_rate": 0.2857142857142857,
+        "refusal_rate": 1.0,
+        "j": 0.285714,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.58,
+        "hit_rate": 0.23809523809523808,
+        "refusal_rate": 1.0,
+        "j": 0.238095,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.59,
+        "hit_rate": 0.23809523809523808,
+        "refusal_rate": 1.0,
+        "j": 0.238095,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.6,
+        "hit_rate": 0.14285714285714285,
+        "refusal_rate": 1.0,
+        "j": 0.142857,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.61,
+        "hit_rate": 0.09523809523809523,
+        "refusal_rate": 1.0,
+        "j": 0.095238,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.62,
+        "hit_rate": 0.0,
+        "refusal_rate": 1.0,
+        "j": 0.0,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.63,
+        "hit_rate": 0.0,
+        "refusal_rate": 1.0,
+        "j": 0.0,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.64,
+        "hit_rate": 0.0,
+        "refusal_rate": 1.0,
+        "j": 0.0,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.65,
+        "hit_rate": 0.0,
+        "refusal_rate": 1.0,
+        "j": 0.0,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.66,
+        "hit_rate": 0.0,
+        "refusal_rate": 1.0,
+        "j": 0.0,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.67,
+        "hit_rate": 0.0,
+        "refusal_rate": 1.0,
+        "j": 0.0,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.68,
+        "hit_rate": 0.0,
+        "refusal_rate": 1.0,
+        "j": 0.0,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.69,
+        "hit_rate": 0.0,
+        "refusal_rate": 1.0,
+        "j": 0.0,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      },
+      {
+        "t": 0.7,
+        "hit_rate": 0.0,
+        "refusal_rate": 1.0,
+        "j": 0.0,
+        "n_answerable": 21,
+        "n_unanswerable": 3,
+        "n_unreachable": 8
+      }
+    ],
+    "report": [
+      {
+        "t": 0.3,
+        "hit_rate": 1.0,
+        "refusal_rate": 0.0,
+        "j": 0.0,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.31,
+        "hit_rate": 1.0,
+        "refusal_rate": 0.0,
+        "j": 0.0,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.32,
+        "hit_rate": 1.0,
+        "refusal_rate": 0.0,
+        "j": 0.0,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.33,
+        "hit_rate": 1.0,
+        "refusal_rate": 0.0,
+        "j": 0.0,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.34,
+        "hit_rate": 1.0,
+        "refusal_rate": 0.0,
+        "j": 0.0,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.35,
+        "hit_rate": 0.8235294117647058,
+        "refusal_rate": 0.0,
+        "j": -0.176471,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.36,
+        "hit_rate": 0.7647058823529411,
+        "refusal_rate": 0.0,
+        "j": -0.235294,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.37,
+        "hit_rate": 0.7058823529411765,
+        "refusal_rate": 0.0,
+        "j": -0.294118,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.38,
+        "hit_rate": 0.7058823529411765,
+        "refusal_rate": 0.0,
+        "j": -0.294118,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.39,
+        "hit_rate": 0.7058823529411765,
+        "refusal_rate": 0.0,
+        "j": -0.294118,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.4,
+        "hit_rate": 0.7058823529411765,
+        "refusal_rate": 0.0,
+        "j": -0.294118,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.41,
+        "hit_rate": 0.6470588235294118,
+        "refusal_rate": 0.5,
+        "j": 0.147059,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.42,
+        "hit_rate": 0.5882352941176471,
+        "refusal_rate": 0.5,
+        "j": 0.088235,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.43,
+        "hit_rate": 0.5882352941176471,
+        "refusal_rate": 0.5,
+        "j": 0.088235,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.44,
+        "hit_rate": 0.5882352941176471,
+        "refusal_rate": 0.5,
+        "j": 0.088235,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.45,
+        "hit_rate": 0.5882352941176471,
+        "refusal_rate": 0.5,
+        "j": 0.088235,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.46,
+        "hit_rate": 0.47058823529411764,
+        "refusal_rate": 0.5,
+        "j": -0.029412,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.47,
+        "hit_rate": 0.47058823529411764,
+        "refusal_rate": 0.5,
+        "j": -0.029412,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.48,
+        "hit_rate": 0.47058823529411764,
+        "refusal_rate": 0.5,
+        "j": -0.029412,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.49,
+        "hit_rate": 0.47058823529411764,
+        "refusal_rate": 0.5,
+        "j": -0.029412,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.5,
+        "hit_rate": 0.47058823529411764,
+        "refusal_rate": 0.5,
+        "j": -0.029412,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.51,
+        "hit_rate": 0.4117647058823529,
+        "refusal_rate": 0.5,
+        "j": -0.088235,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.52,
+        "hit_rate": 0.4117647058823529,
+        "refusal_rate": 1.0,
+        "j": 0.411765,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.53,
+        "hit_rate": 0.4117647058823529,
+        "refusal_rate": 1.0,
+        "j": 0.411765,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.54,
+        "hit_rate": 0.29411764705882354,
+        "refusal_rate": 1.0,
+        "j": 0.294118,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.55,
+        "hit_rate": 0.29411764705882354,
+        "refusal_rate": 1.0,
+        "j": 0.294118,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.56,
+        "hit_rate": 0.23529411764705882,
+        "refusal_rate": 1.0,
+        "j": 0.235294,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.57,
+        "hit_rate": 0.17647058823529413,
+        "refusal_rate": 1.0,
+        "j": 0.176471,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.58,
+        "hit_rate": 0.17647058823529413,
+        "refusal_rate": 1.0,
+        "j": 0.176471,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.59,
+        "hit_rate": 0.17647058823529413,
+        "refusal_rate": 1.0,
+        "j": 0.176471,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.6,
+        "hit_rate": 0.17647058823529413,
+        "refusal_rate": 1.0,
+        "j": 0.176471,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.61,
+        "hit_rate": 0.17647058823529413,
+        "refusal_rate": 1.0,
+        "j": 0.176471,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.62,
+        "hit_rate": 0.17647058823529413,
+        "refusal_rate": 1.0,
+        "j": 0.176471,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.63,
+        "hit_rate": 0.11764705882352941,
+        "refusal_rate": 1.0,
+        "j": 0.117647,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.64,
+        "hit_rate": 0.11764705882352941,
+        "refusal_rate": 1.0,
+        "j": 0.117647,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.65,
+        "hit_rate": 0.058823529411764705,
+        "refusal_rate": 1.0,
+        "j": 0.058824,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.66,
+        "hit_rate": 0.058823529411764705,
+        "refusal_rate": 1.0,
+        "j": 0.058824,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.67,
+        "hit_rate": 0.058823529411764705,
+        "refusal_rate": 1.0,
+        "j": 0.058824,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.68,
+        "hit_rate": 0.058823529411764705,
+        "refusal_rate": 1.0,
+        "j": 0.058824,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.69,
+        "hit_rate": 0.058823529411764705,
+        "refusal_rate": 1.0,
+        "j": 0.058824,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      },
+      {
+        "t": 0.7,
+        "hit_rate": 0.058823529411764705,
+        "refusal_rate": 1.0,
+        "j": 0.058824,
+        "n_answerable": 17,
+        "n_unanswerable": 2,
+        "n_unreachable": 6
+      }
+    ]
+  }
+}

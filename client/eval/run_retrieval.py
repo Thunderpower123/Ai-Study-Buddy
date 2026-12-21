@@ -20,6 +20,7 @@ from eval.score import (data_sha256, intent_summary, is_relevant, item_metrics, 
 from llm.openai_client import get_chat_response
 
 captured = {}
+eval_docs = {}
 _search = rag.retrieve.search_vectors
 _mmr = rag.retrieve.mmr_select
 _embed = rag.retrieve.get_embedding
@@ -53,9 +54,15 @@ def candidate_rows(doc_file, evidence):
     return rows
 
 
-async def search_and_record(session_id, query_vector, top_k=5, score_threshold=0.5):
+async def search_and_record(session_id, query_vector, top_k=5, score_threshold=0.5, owner=None):
     """Fetch without a threshold to see every score, then apply the app's threshold unchanged."""
-    results = await _search(session_id, query_vector, top_k=top_k, score_threshold=-1.0)
+    args = {"owner": owner} if owner else {}
+    results = await _search(session_id, query_vector, top_k=top_k, score_threshold=-1.0, **args)
+    # New vectors carry opaque source keys. Resolve eval filenames locally so
+    # the unchanged gold scoring still compares evidence to its source file.
+    results = [{**r, "filename": r.get("filename") or
+                eval_docs.get(r.get("sourceKey", "").removeprefix("eval-"), "")}
+               for r in results]
     captured.setdefault("candidates", []).extend(results)
     return [r for r in results if r["score"] >= score_threshold]
 
@@ -67,10 +74,11 @@ def mmr_and_record(query_vector, candidates, top_k):
 
 async def retrieve(question, history):
     captured.clear()
-    context, sources, confidence, meta = await rag.retrieve.retrieve_chunks(question, SESSION_ID, history)
+    context, sources, confidence, meta = await rag.retrieve.retrieve_chunks(question, SESSION_ID, history, owner="eval")
     selected = captured.get("selected")
     if selected is None:  # MMR was skipped
-        selected = [{"text": t, "filename": s["filename"]}
+        selected = [{"text": t, "filename": s["filename"] or
+                     eval_docs.get(s.get("sourceKey", "").removeprefix("eval-"), "")}
                     for t, s in zip(context.split("\n\n---\n\n"), sources)] if context else []
     return context, selected, confidence, meta
 
@@ -177,6 +185,7 @@ async def main():
     if not (LOCAL_DIR / "chunks.json").exists():
         raise SystemExit("Run python -m eval.ingest_corpus first.")
     gold = read_json(EVAL_DIR / "gold_set.json")
+    eval_docs.update(gold["docs"])
     intents = read_json(EVAL_DIR / "intent_set.json")["items"]
     gold["halves"] = split_half(gold["items"])  # fixed by rule, computed before any --limit
     if opts.limit:

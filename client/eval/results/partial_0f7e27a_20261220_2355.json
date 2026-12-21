@@ -1,0 +1,505 @@
+{
+  "commit": "0f7e27a",
+  "dirty": true,
+  "started": "2026-12-20T23:55:56",
+  "data_sha256": {
+    "gold_set.json": "d0efe9069f49",
+    "intent_set.json": "31210f5ed9fa"
+  },
+  "partial": true,
+  "temperature": 0,
+  "groq_cache": true,
+  "threshold": 0.41,
+  "models": {
+    "chat": "gpt-6-luna",
+    "embedding": "text-embedding-3-small",
+    "helper": "openai/gpt-oss-20b"
+  },
+  "runs": [
+    {
+      "retrieval": {
+        "scored": 3,
+        "errors": 0,
+        "recall": 0.6666666666666666,
+        "precision": 0.13333333333333333,
+        "mrr": 0.6666666666666666,
+        "by_category": {
+          "single": {
+            "n": 3,
+            "recall": 0.6666666666666666,
+            "mrr": 0.6666666666666666
+          }
+        }
+      },
+      "by_half": {
+        "calibration": {
+          "scored": 2,
+          "errors": 0,
+          "recall": 1.0,
+          "precision": 0.2,
+          "mrr": 1.0,
+          "by_category": {
+            "single": {
+              "n": 2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        "report": {
+          "scored": 1,
+          "errors": 0,
+          "recall": 0.0,
+          "precision": 0.0,
+          "mrr": 0.0,
+          "by_category": {
+            "single": {
+              "n": 1,
+              "recall": 0.0,
+              "mrr": 0.0
+            }
+          }
+        }
+      },
+      "intent": {
+        "scored": 3,
+        "errors": 0,
+        "accuracy": 1.0,
+        "per_class": {
+          "grounded": 1.0
+        },
+        "confusion": {
+          "grounded": {
+            "grounded": 3
+          }
+        }
+      },
+      "items": [
+        {
+          "id": "q01",
+          "category": "single",
+          "doc": "dbms",
+          "half": "calibration",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 12.61,
+          "selected": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 2,
+              "score": 0.4903,
+              "relevance": 0.4901
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 28,
+              "score": 0.4532,
+              "relevance": 0.4533
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 26,
+              "score": 0.4253,
+              "relevance": 0.4254
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 3,
+              "score": 0.414,
+              "relevance": 0.4137
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 21,
+              "score": 0.467,
+              "relevance": 0.3866
+            }
+          ],
+          "candidates": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 2,
+              "score": 0.5637,
+              "cosine": 0.4901,
+              "relevant": true
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 28,
+              "score": 0.4822,
+              "cosine": 0.4533,
+              "relevant": false
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 27,
+              "score": 0.4862,
+              "cosine": 0.4259,
+              "relevant": false
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 26,
+              "score": 0.4919,
+              "cosine": 0.4254,
+              "relevant": false
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 1,
+              "score": 0.5178,
+              "cosine": 0.4181,
+              "relevant": false
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 3,
+              "score": 0.4425,
+              "cosine": 0.4137,
+              "relevant": false
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 25,
+              "score": 0.503,
+              "cosine": 0.4115,
+              "relevant": false
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 9,
+              "score": 0.4035,
+              "cosine": 0.4035,
+              "relevant": false
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 24,
+              "score": 0.4865,
+              "cosine": 0.4028,
+              "relevant": false
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 21,
+              "score": 0.467,
+              "cosine": 0.3866,
+              "relevant": false
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.2,
+          "rr": 1.0
+        },
+        {
+          "id": "q02",
+          "category": "single",
+          "doc": "dbms",
+          "half": "report",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 10.95,
+          "selected": [],
+          "candidates": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 5,
+              "score": 0.3403,
+              "cosine": 0.3402,
+              "relevant": true
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 15,
+              "score": 0.3332,
+              "cosine": 0.3331,
+              "relevant": false
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 25,
+              "score": 0.3088,
+              "cosine": 0.3087,
+              "relevant": false
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 28,
+              "score": 0.302,
+              "cosine": 0.3018,
+              "relevant": false
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 1,
+              "score": 0.2905,
+              "cosine": 0.2905,
+              "relevant": false
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 29,
+              "score": 0.2889,
+              "cosine": 0.2888,
+              "relevant": false
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 27,
+              "score": 0.2813,
+              "cosine": 0.281,
+              "relevant": false
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 26,
+              "score": 0.288,
+              "cosine": 0.2803,
+              "relevant": false
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 2,
+              "score": 0.2545,
+              "cosine": 0.2747,
+              "relevant": false
+            }
+          ],
+          "recall": 0.0,
+          "precision": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "q03",
+          "category": "single",
+          "doc": "dbms",
+          "half": "calibration",
+          "confidence": "low",
+          "meta": null,
+          "seconds": 6.26,
+          "selected": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 14,
+              "score": 0.4856,
+              "relevance": 0.4858
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 25,
+              "score": 0.4598,
+              "relevance": 0.3839
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 6,
+              "score": 0.4209,
+              "relevance": 0.3777
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 12,
+              "score": 0.4282,
+              "relevance": 0.3924
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 1,
+              "score": 0.513,
+              "relevance": 0.3911
+            }
+          ],
+          "candidates": [
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 14,
+              "score": 0.4856,
+              "cosine": 0.4858,
+              "relevant": true
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 12,
+              "score": 0.4282,
+              "cosine": 0.3924,
+              "relevant": false
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 1,
+              "score": 0.513,
+              "cosine": 0.3911,
+              "relevant": false
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 25,
+              "score": 0.4598,
+              "cosine": 0.3839,
+              "relevant": false
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 6,
+              "score": 0.4209,
+              "cosine": 0.3777,
+              "relevant": false
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 13,
+              "score": 0.3826,
+              "cosine": 0.3718,
+              "relevant": false
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 9,
+              "score": 0.4491,
+              "cosine": 0.3588,
+              "relevant": false
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 22,
+              "score": 0.348,
+              "cosine": 0.3481,
+              "relevant": false
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 11,
+              "score": 0.3877,
+              "cosine": 0.3456,
+              "relevant": false
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 10,
+              "score": 0.3857,
+              "cosine": 0.3389,
+              "relevant": false
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 24,
+              "score": 0.4247,
+              "cosine": 0.3444,
+              "relevant": false
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 2,
+              "score": 0.4207,
+              "cosine": 0.3177,
+              "relevant": false
+            },
+            {
+              "file": "DBMS_Full_Notes.pdf",
+              "chunk": 0,
+              "score": 0.4069,
+              "cosine": 0.2975,
+              "relevant": false
+            }
+          ],
+          "recall": 1.0,
+          "precision": 0.2,
+          "rr": 1.0
+        }
+      ],
+      "intent_items": [
+        {
+          "id": "i01",
+          "expected": "grounded",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i02",
+          "expected": "grounded",
+          "trap": true,
+          "predicted": "grounded",
+          "error": null
+        },
+        {
+          "id": "i03",
+          "expected": "grounded",
+          "trap": false,
+          "predicted": "grounded",
+          "error": null
+        }
+      ]
+    }
+  ],
+  "overall": {
+    "recall": {
+      "mean": 0.6666666666666666,
+      "min": 0.6666666666666666,
+      "max": 0.6666666666666666
+    },
+    "precision": {
+      "mean": 0.13333333333333333,
+      "min": 0.13333333333333333,
+      "max": 0.13333333333333333
+    },
+    "mrr": {
+      "mean": 0.6666666666666666,
+      "min": 0.6666666666666666,
+      "max": 0.6666666666666666
+    },
+    "intent_accuracy": {
+      "mean": 1.0,
+      "min": 1.0,
+      "max": 1.0
+    },
+    "errors": 0
+  },
+  "score_distribution": {
+    "relevant": {
+      "n": 3,
+      "min": 0.3403,
+      "p25": 0.3403,
+      "p50": 0.4856,
+      "p75": 0.5637,
+      "p95": 0.5637,
+      "max": 0.5637
+    },
+    "irrelevant": {
+      "n": 29,
+      "min": 0.2545,
+      "p25": 0.3332,
+      "p50": 0.4207,
+      "p75": 0.467,
+      "p95": 0.513,
+      "max": 0.5178
+    },
+    "relevant_cosine": {
+      "n": 3,
+      "min": 0.3402,
+      "p25": 0.3402,
+      "p50": 0.4858,
+      "p75": 0.4901,
+      "p95": 0.4901,
+      "max": 0.4901
+    },
+    "irrelevant_cosine": {
+      "n": 29,
+      "min": 0.2747,
+      "p25": 0.3087,
+      "p50": 0.3588,
+      "p75": 0.4028,
+      "p95": 0.4259,
+      "max": 0.4533
+    }
+  },
+  "retrieval_seconds": {
+    "n": 3,
+    "min": 6.26,
+    "p25": 6.26,
+    "p50": 10.95,
+    "p75": 12.61,
+    "p95": 12.61,
+    "max": 12.61
+  }
+}

@@ -13,6 +13,18 @@ class EmptyDocumentError(Exception):
     """
 
 
+class PageLimitError(Exception):
+    """A PDF or presentation exceeds the C4 limit of 600 pages/slides."""
+
+
+class FileLimitError(Exception):
+    """Original file exceeds the C4 per-file size limit."""
+
+
+class InvalidDocumentError(Exception):
+    """Original bytes do not match the declared document format."""
+
+
 EMPTY_DOCUMENT_REASON = (
     "No readable text found in this file. "
     "Scanned or image-only files are not supported yet."

@@ -12,7 +12,7 @@ const documentSchema = new mongoose.Schema({
     },
     fileType: {
         type: String,
-        enum: ["pdf", "pptx", "docx", "text"],
+        enum: ["pdf", "pptx", "docx", "text", "image"],
     },
     totalChunks: {
         type: Number,
@@ -29,10 +29,12 @@ const documentSchema = new mongoose.Schema({
     },
     status: {
         type: String,
-        enum: ["uploading", "processing", "ready", "failed"],
+        enum: ["uploading", "pending", "processing", "ready", "failed"],
         default: "processing",
     },
     contentHash: { type: String }, // SHA-256 of the original bytes.
+    visionConsent: { type: Boolean, default: false }, // Explicit per-upload cloud vision choice.
+    visionStats: { type: mongoose.Schema.Types.Mixed }, // Page counts, token usage, estimated cost.
     storageKey: { type: String }, // Random provider key for the stored original (C2).
     storageProvider: { type: String, enum: ["cloudinary", "r2"] },
     vectorKey: { type: String }, // Random key used in vector IDs, unrelated to Mongo IDs.

@@ -33,6 +33,18 @@ def test_mmr_works_without_a_stored_score():
     assert [c["text"] for c in _mmr().mmr_select(QUERY, [y], top_k=1)] == ["Y"]
 
 
+def test_mmr_keeps_second_strong_question_match_despite_redundancy():
+    # A formula-bearing passage can be similar to another relevant passage.
+    # The q53 eval candidate was second by question cosine but diversity dropped it.
+    candidates = [
+        {"text": "overview", "vector": [0.99, 0.14]},
+        {"text": "formula", "vector": [0.98, 0.20]},
+        {"text": "different topic", "vector": [0.50, -0.87]},
+    ]
+    picked = _mmr().mmr_select(QUERY, candidates, top_k=2)
+    assert [c["text"] for c in picked] == ["overview", "formula"]
+
+
 @pytest.fixture
 def rt(monkeypatch):
     import pinecone
@@ -66,10 +78,10 @@ def _run(rt, monkeypatch, candidate):
     return asyncio.run(rt.retrieve_chunks("what is x?", "s1", []))
 
 
-def test_confidence_high_from_cosine_even_when_stored_score_is_low(rt, monkeypatch):
+def test_confidence_medium_from_cosine_even_when_stored_score_is_low(rt, monkeypatch):
     cand = {"text": "T", "score": 0.30, "vector": [0.9, 0.4359], "filename": "f", "chunk_index": 0}
     _, _, confidence, _ = _run(rt, monkeypatch, cand)
-    assert confidence == "high"  # before F24: low (mean stored score 0.30)
+    assert confidence == "medium"  # high has no calibrated cutoff
 
 
 def test_confidence_low_from_cosine_even_when_stored_score_is_high(rt, monkeypatch):

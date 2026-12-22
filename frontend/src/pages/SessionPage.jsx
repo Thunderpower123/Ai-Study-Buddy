@@ -29,6 +29,7 @@ const fBadge = (t = "") => {
   if (t.includes("pdf")) return "PDF";
   if (t.includes("ppt")) return "PPT";
   if (t.includes("doc")) return "DOC";
+  if (t.includes("image")) return "IMG";
   return "TXT";
 };
 
@@ -38,6 +39,8 @@ const MIME = {
   docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   txt: "text/plain",
   md: "text/markdown",
+  png: "image/png",
+  jpg: "image/jpeg",
 };
 
 export default function SessionPage() {
@@ -61,6 +64,16 @@ export default function SessionPage() {
   const taRef     = useRef(null);
 
   useEffect(() => { init(); }, [id]);
+  useEffect(() => {
+    if (!docs.some(d => ["pending", "processing"].includes(d.status))) return;
+    const timer = setInterval(async () => {
+      try {
+        const response = await listDocuments(id);
+        setDocs(response.data?.data ?? response.data);
+      } catch (error) { console.error("Could not refresh document status", error); }
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [id, docs]);
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs, sending]);
   useEffect(() => {
     const ta = taRef.current;
@@ -149,8 +162,11 @@ export default function SessionPage() {
           const extension = file.name.split(".").pop().toLowerCase();
           const mimetype = MIME[extension];
           if (!mimetype) throw new Error("Unsupported file type");
+          const visionConsent = ["application/pdf", "image/png", "image/jpeg"].includes(mimetype) && window.confirm(
+            "Use cloud vision for scanned pages in this file? Those page images and OCR text will be sent to OpenAI. Estimated limit: $0.50 for this document. Cancel uploads with local OCR only."
+          );
           const signed = await requestUploadUrl(id, {
-            filename: file.name, mimetype, size: file.size,
+            filename: file.name, mimetype, size: file.size, visionConsent,
           });
           const upload = signed.data?.data ?? signed.data;
           await putOriginal(upload, file);
@@ -212,7 +228,7 @@ export default function SessionPage() {
               type="file"
               multiple
               hidden
-              accept=".pdf,.pptx,.docx,.txt,.md"
+              accept=".pdf,.pptx,.docx,.txt,.md,.png,.jpg"
               onChange={upload}
             />
           </div>
@@ -236,9 +252,16 @@ export default function SessionPage() {
                     <span className="sp-doc-meta">
                       {d.status === "failed" ? (d.error || "Ingestion failed") :
                        d.status === "uploading" ? "Upload pending" :
+                       d.status === "pending" ? "Queued" :
                        d.status === "processing" ? "Processing" :
                        `${d.totalChunks || 0} chunks indexed`}
                     </span>
+                    {d.visionStats && <span className="sp-doc-meta">
+                      Vision: {d.visionStats.pages_vision}/{d.visionStats.pages_scanned} scanned pages;
+                      estimated ${Number(d.visionStats.estimated_cost_usd || 0).toFixed(4)}
+                      {d.visionStats.pages_skipped_budget > 0 ? `; ${d.visionStats.pages_skipped_budget} skipped at budget limit` : ""}
+                      {d.visionStats.pages_vision > 0 ? "; review handwritten equations" : ""}
+                    </span>}
                   </div>
                   <button className="sp-doc-del" onClick={() => delDoc(d._id)}>
                     <XIcon />
@@ -295,7 +318,7 @@ export default function SessionPage() {
                       <span className="sp-conf-dot" style={{
                         background: m.confidence === "high" ? "var(--ok)" : m.confidence === "medium" ? "var(--warn)" : "var(--err)"
                       }} />
-                      {m.confidence} confidence · {m.mode}
+                      {m.confidence === "high" ? "Strong" : m.confidence === "medium" ? "Moderate" : "Weak"} source match · {m.mode}
                     </div>
                   )}
                 </div>

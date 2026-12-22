@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "nodemon --env-file=.env src/index.js",
     "start": "node --env-file=.env src/index.js",
+    "worker": "node --env-file=.env src/worker.js",
     "test": "node --test"
   },
   "keywords": [],

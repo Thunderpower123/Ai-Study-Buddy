@@ -4,12 +4,11 @@ import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { Session } from "../models/session.models.js";
 import { Document } from "../models/document.models.js";
-import { ownerTokenFor } from "../utils/vectorTokens.js";
+import { IngestJob } from "../models/ingest-job.models.js";
 import {
     MAX_FILES, MAX_SESSION_STORAGE_BYTES, validateUploadIntent,
 } from "../services/upload-validation.js";
 import { objectStorage } from "../services/object-storage.service.js";
-import { ingestDocument } from "../services/ingest.service.js";
 
 export const uploadLimits = asyncHandler(async (_req, res) => {
     const provider = objectStorage.currentProvider();
@@ -26,7 +25,13 @@ export const requestUploadUrl = asyncHandler(async (req, res) => {
     if (!session) throw new ApiError(403, "Unauthorized session");
 
     const provider = objectStorage.assertUploadsEnabled();
-    const { filename, mimetype, size } = req.body || {};
+    const { filename, mimetype, size, visionConsent } = req.body || {};
+    if (visionConsent !== undefined && typeof visionConsent !== "boolean") {
+        throw new ApiError(400, "visionConsent must be a boolean");
+    }
+    if (visionConsent && !["application/pdf", "image/png", "image/jpeg"].includes(mimetype)) {
+        throw new ApiError(400, "Cloud vision is available only for PDFs, PNGs, and JPEGs");
+    }
     const type = validateUploadIntent({ originalname: filename, mimetype, size });
     const providerLimit = objectStorage.maxUploadBytes(provider);
     if (size > providerLimit) {
@@ -65,9 +70,10 @@ export const requestUploadUrl = asyncHandler(async (req, res) => {
             fileSize: size,
             status: "uploading",
             storageProvider: provider,
-            storageKey: objectStorage.newStorageKey(type.fileType),
+            storageKey: objectStorage.newStorageKey(type.fileType, mimetype),
             vectorKey: randomUUID(),
             schemaVersion: 2,
+            visionConsent: visionConsent === true,
         });
         const upload = await objectStorage.presignUpload(doc.storageKey, mimetype, provider);
         return res.status(201).json(new ApiResponse(201, {
@@ -103,42 +109,23 @@ export const completeUpload = asyncHandler(async (req, res) => {
         (object.resourceType !== "raw" || object.deliveryType !== "private"))) {
         throw new ApiError(422, "Uploaded asset does not match the upload request");
     }
-    const mimetype = {
+    const expectedMime = {
         pdf: "application/pdf",
         pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
         docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         text: doc.filename.toLowerCase().endsWith(".md") ? "text/markdown" : "text/plain",
+        image: doc.filename.toLowerCase().endsWith(".png") ? "image/png" : "image/jpeg",
     }[doc.fileType];
-    if (provider === "r2" && object.contentType !== mimetype) {
+    if (provider === "r2" && object.contentType !== expectedMime) {
         throw new ApiError(422, "Uploaded content type does not match the selected file");
     }
-    doc.status = "processing";
+    await IngestJob.updateOne({ documentId: doc._id }, { $setOnInsert: {
+        documentId: doc._id, status: "pending", attempts: 0,
+    } }, { upsert: true });
+    doc.status = "pending";
     await doc.save();
-    try {
-        const downloadUrl = await objectStorage.presignDownload(doc.storageKey, provider);
-        const ingestion = await ingestDocument({
-            downloadUrl,
-            filename: doc.filename,
-            mimetype,
-            sessionId: doc.sessionId.toString(),
-            documentId: doc.vectorKey,
-            owner: ownerTokenFor(req.user._id),
-        });
-        doc.totalChunks = ingestion.chunks;
-        doc.pageCount = ingestion.pageCount;
-        doc.contentHash = ingestion.contentHash;
-        doc.status = "ready";
-        doc.error = undefined;
-        await doc.save();
-        return res.status(200).json(new ApiResponse(200, {
-            _id: doc._id, filename: doc.filename, fileType: doc.fileType,
-            fileSize: doc.fileSize, status: doc.status,
-            totalChunks: doc.totalChunks, pageCount: doc.pageCount,
-        }));
-    } catch (error) {
-        doc.status = "failed";
-        doc.error = [413, 422].includes(error.statusCode) ? error.message : "Ingestion failed";
-        await doc.save();
-        throw error;
-    }
+    return res.status(202).json(new ApiResponse(202, {
+        _id: doc._id, filename: doc.filename, fileType: doc.fileType,
+        fileSize: doc.fileSize, status: doc.status,
+    }));
 });

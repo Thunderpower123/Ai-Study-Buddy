@@ -1,7 +1,7 @@
 import axios from "axios";
 import { ApiError } from "../utils/ApiError.js";
 
-export const ingestDocument = async ({ fileBuffer, downloadUrl, filename, mimetype, sessionId, documentId, owner }) => {
+export const ingestDocument = async ({ fileBuffer, downloadUrl, filename, mimetype, sessionId, documentId, owner, knownHashes, visionConsent }) => {
     try {
         const fileData = downloadUrl
             ? { downloadUrl }
@@ -16,6 +16,8 @@ export const ingestDocument = async ({ fileBuffer, downloadUrl, filename, mimety
                 sessionId,
                 documentId,
                 owner,
+                knownHashes,
+                visionConsent: visionConsent === true,
             },
             {
                 headers: {
@@ -23,7 +25,7 @@ export const ingestDocument = async ({ fileBuffer, downloadUrl, filename, mimety
                     "Content-Type": "application/json",
                 },
                 // Object storage downloads and embedding may take several minutes.
-                timeout: 600_000, // 10 minutes
+                timeout: 1_800_000, // 30 minutes for long OCR/vision documents; worker renews its lease.
 
                 // Kept for the legacy in-memory test path; signed URL payloads are small.
                 maxBodyLength: Infinity,
@@ -40,6 +42,7 @@ export const ingestDocument = async ({ fileBuffer, downloadUrl, filename, mimety
             chunks: response.data.chunks_stored,
             pageCount: response.data.page_count,
             contentHash: response.data.content_hash,
+            visionStats: response.data.vision_stats,
         };
 
     } catch (error) {

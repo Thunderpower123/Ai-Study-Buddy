@@ -2,6 +2,8 @@
 import mongoose from "mongoose";
 import { Message } from "../models/message.models.js";
 import { Session } from "../models/session.models.js";
+import { Document } from "../models/document.models.js";
+import { routeMessage, fileStatusAnswer } from "../services/message-router.js";
 import { ragService } from "../services/rag.services.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/ApiError.js";
@@ -53,7 +55,15 @@ export const sendMessage = asyncHandler(async (req, res) => {
   // so a retry doesn't leave a duplicate question in the history.
   let ragResponse;
   try {
-    ragResponse = await ragService.query({
+    const route = routeMessage(content);
+    if (route === "file_status") {
+      const docs = await Document.find({ sessionId, userId }).select("filename status").lean();
+      ragResponse = { answer: fileStatusAnswer(docs), sources: [], confidence: null,
+        mode: mode === "extended" ? "extended" : "grounded" };
+    } else if (route === "greeting") {
+      ragResponse = { answer: "Hi! I can help with your study materials. Upload a file or ask me a question.",
+        sources: [], confidence: null, mode: mode === "extended" ? "extended" : "grounded" };
+    } else ragResponse = await ragService.query({
       question: content,
       sessionId,
       userId,

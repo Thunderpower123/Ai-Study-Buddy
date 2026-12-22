@@ -27,5 +27,5 @@ class InvalidDocumentError(Exception):
 
 EMPTY_DOCUMENT_REASON = (
     "No readable text found in this file. "
-    "Scanned or image-only files are not supported yet."
+    "Try a clearer scan or a file with a searchable text layer."
 )

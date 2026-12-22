@@ -1,4 +1,5 @@
 import os
+import re
 from typing import Tuple, List, Dict, Optional
 
 from llm.openai_client import get_embedding
@@ -20,19 +21,52 @@ logger = get_logger(__name__)
 NORMAL_SCORE_THRESHOLD = float(os.getenv("RETRIEVAL_SCORE_THRESHOLD", "0.41"))
 
 # F28: confidence cutoffs on the average cosine between the question vector and the selected chunks.
-# medium 0.434 maximised Youden's J on the calibration half; on the report half medium answers were good 9/9
-# and low ones 4/7. No cutoff reached 90% good with >= 5 questions behind it, so "high" is NOT calibrated: it
-# keeps the old 0.8, which none of the 38 normal questions reached, so the app emits only medium and low.
+# medium 0.434 maximised Youden's J on the calibration half. No high cutoff reached the
+# predeclared 90% good rate with at least 5 questions, so no high label is emitted.
 CONFIDENCE_MEDIUM = 0.434
-CONFIDENCE_HIGH = 0.8
 
 
 def confidence_label(avg_relevance: float) -> str:
-    if avg_relevance >= CONFIDENCE_HIGH:
-        return "high"
     if avg_relevance >= CONFIDENCE_MEDIUM:
         return "medium"
     return "low"
+
+
+_ANCHOR_STOPWORDS = {
+    "what", "which", "where", "when", "how", "does", "the", "for", "from", "with",
+    "this", "that", "have", "are", "was", "were", "and", "into", "about", "according",
+    "listed", "expression", "give", "tell", "notes", "file", "document", "value",
+}
+
+
+def _exact_term_candidates(question: str, rows: List[Dict]) -> List[Dict]:
+    """Select only low-score chunks with a precise quoted/code anchor and a matching phrase."""
+    words = re.findall(r"[a-z0-9]+", question.lower())
+    terms = list(dict.fromkeys(w for w in words if w not in _ANCHOR_STOPWORDS and len(w) >= 2))
+    quoted = [phrase.lower() for phrase in re.findall(r"['\"]([^'\"]{2,})['\"]", question)]
+    codes = [word for word in terms if len(word) == 2 and word.isalpha()]
+    if len(terms) < 2 or not (quoted or codes):
+        return []
+    pairs = [f"{a} {b}" for a, b in zip(terms, terms[1:]) if len(a) >= 3 and len(b) >= 3]
+    accepted = []
+    for row in rows:
+        text = row.get("text", "").lower()
+        normalized = " ".join(re.findall(r"[a-z0-9]+", text))
+        present = sum(bool(re.search(rf"\b{re.escape(term)}\b", normalized)) for term in terms)
+        precise = any(phrase in normalized for phrase in quoted) or any(
+            re.search(rf"\b{re.escape(code)}\b", normalized) for code in codes)
+        if precise and present >= 2 and present / len(terms) >= 0.6 and any(
+            phrase in normalized for phrase in pairs
+        ):
+            accepted.append(row)
+    return accepted[:3]
+
+
+def _has_exact_anchor(question: str) -> bool:
+    words = re.findall(r"[a-z0-9]+", question.lower())
+    terms = [word for word in words if word not in _ANCHOR_STOPWORDS and len(word) >= 2]
+    return len(terms) >= 2 and (bool(re.search(r"['\"][^'\"]{2,}['\"]", question)) or
+                                any(len(word) == 2 and word.isalpha() for word in terms))
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -179,8 +213,20 @@ async def retrieve_chunks(
             all_results.extend(results)
 
         if not all_results:
-            logger.info("No relevant chunks found after all query variants.")
-            return "", [], "low", meta
+            if meta is None and not is_detail and _has_exact_anchor(question):
+                original_vector = query_vectors.get(question) or await get_embedding(question)
+                if original_vector:
+                    search_args = {"owner": owner} if owner else {}
+                    broad = await search_vectors(session_id, original_vector, top_k=30,
+                                                 score_threshold=0.0, **search_args)
+                    all_results = _exact_term_candidates(question, broad)
+                    if all_results:
+                        rewritten_question = question
+                        query_vectors[question] = original_vector
+                        logger.info("Exact-term fallback selected %s chunks", len(all_results))
+            if not all_results:
+                logger.info("No relevant chunks found after all query variants.")
+                return "", [], "low", meta
 
         # Step 4: Deduplicate by text content
         unique_texts = set()
@@ -232,7 +278,7 @@ async def retrieve_chunks(
         ]
 
         # Step 8: Confidence from average similarity to the question vector (F24).
-        # Same numbers MMR used as relevance. Cutoffs: CONFIDENCE_MEDIUM / CONFIDENCE_HIGH (F28).
+        # Same numbers MMR used as relevance. The only calibrated cutoff is CONFIDENCE_MEDIUM.
         if relevance_from_question_vector:
             scores = [r["relevance"] for r in selected]
         else:

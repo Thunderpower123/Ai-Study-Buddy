@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test, mock, afterEach } from "node:test";
 import axios from "axios";
 import { Document } from "../src/models/document.models.js";
+import { IngestJob } from "../src/models/ingest-job.models.js";
 import { Session } from "../src/models/session.models.js";
 import { objectStorage } from "../src/services/object-storage.service.js";
 import { deleteDocument } from "../src/controllers/document.controller.js";
@@ -17,6 +18,7 @@ async function run(storageFails = false, provider = "cloudinary") {
     deleteOne: async () => { calls.push("mongo"); },
   };
   mock.method(Document, "findById", async () => doc);
+  mock.method(IngestJob, "updateOne", async () => ({ modifiedCount: 0 }));
   mock.method(Session, "findOne", async () => ({ _id: "s1" }));
   mock.method(axios, "post", async () => { calls.push("vectors"); });
   mock.method(objectStorage, "deleteOriginal", async (_key, selectedProvider) => {

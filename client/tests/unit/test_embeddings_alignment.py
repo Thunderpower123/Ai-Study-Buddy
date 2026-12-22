@@ -37,6 +37,35 @@ def test_embed_chunks_is_positionally_aligned(modules):
     assert out[2] == _vec("gamma text")
 
 
+def test_embed_chunks_deduplicates_and_runs_batches_with_a_cap(modules, monkeypatch):
+    emb, _ = modules
+    emb.clear_embedding_cache()
+    active = 0
+    peak = 0
+    calls = []
+
+    async def batch(texts):
+        nonlocal active, peak
+        active += 1
+        peak = max(peak, active)
+        calls.append(list(texts))
+        await asyncio.sleep(0.01)
+        active -= 1
+        return [_vec(t) for t in texts]
+
+    monkeypatch.setattr(emb, "get_embeddings_batch", batch)
+    monkeypatch.setattr(emb, "BATCH_SIZE", 2)
+    chunks = ["alpha", "beta", "gamma", "delta", "epsilon", "alpha", "beta"]
+    first = asyncio.run(emb.embed_chunks(chunks))
+    assert first == [_vec(t) for t in chunks]
+    assert sum(map(len, calls)) == 5
+    assert 1 < peak <= 3
+    calls.clear()
+    assert asyncio.run(emb.embed_chunks(chunks)) == first
+    assert calls == []
+    emb.clear_embedding_cache()
+
+
 def test_ingest_stores_every_vector_on_the_right_text(modules, monkeypatch):
     _, ing = modules
     captured = {}

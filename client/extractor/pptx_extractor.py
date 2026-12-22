@@ -25,6 +25,14 @@ def extract_pptx(file_bytes: bytes) -> str:
             slide_lines = []
 
             for shape in slide.shapes:
+                if shape.has_table:
+                    rows = [[cell.text.replace("\n", " ").replace("|", "\\|").strip()
+                             for cell in row.cells] for row in shape.table.rows]
+                    if rows:
+                        slide_lines.append("| " + " | ".join(rows[0]) + " |")
+                        slide_lines.append("| " + " | ".join(["---"] * len(rows[0])) + " |")
+                        slide_lines.extend("| " + " | ".join(row) + " |" for row in rows[1:])
+                    continue
                 if not hasattr(shape, "text_frame") or not shape.text_frame:
                     continue
 
@@ -32,6 +40,13 @@ def extract_pptx(file_bytes: bytes) -> str:
                     text = paragraph.text.strip()
                     if text:
                         slide_lines.append(text)
+
+            if slide.has_notes_slide:
+                notes = slide.notes_slide.notes_text_frame
+                if notes:
+                    note_text = notes.text.strip()
+                    if note_text:
+                        slide_lines.append("Speaker notes: " + note_text)
 
             if not slide_lines:
                 continue  # skip empty slides

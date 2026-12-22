@@ -9,6 +9,8 @@ from extractor.pdf_extractor import extract_pdf
 from extractor.pptx_extractor import extract_pptx
 from extractor.docx_extractor import extract_docx
 from extractor.text_extractor import extract_text
+from extractor.image_extractor import extract_image
+from extractor.vision_fallback import enhance_scanned_pdf, enhance_scanned_image
 from extractor.chunker import chunk_text
 
 from rag.embeddings import embed_chunks
@@ -48,7 +50,7 @@ async def run_ingest(body: IngestRequest, include_metadata: bool = False) -> int
 
     1. Download from object storage (or decode legacy base64 in tests) → bytes
     2. Extract text (PDF / PPTX / DOCX / plain text)
-    3. [STUB] Groq symbol restoration — add here when ready (Tier 1 polish)
+    3. Preserve symbols from the text layer or OCR; validate formulas in the eval corpus
     4. Chunk text
     5. Generate embeddings
     6. Upsert vectors to Pinecone with an opaque owner and source key
@@ -70,16 +72,22 @@ async def run_ingest(body: IngestRequest, include_metadata: bool = False) -> int
                 file_bytes = base64.b64decode(body.file_b64, validate=True)
             except Exception as exc:
                 raise ValueError("Invalid base64 file data") from exc
+        # C3: stop before extraction and paid embedding calls.
+        if hashlib.sha256(file_bytes).hexdigest() in body.knownHashes:
+            raise EmptyDocumentError("This file is already uploaded in this session.")
         validate_document_bytes(file_bytes, body.mimetype)
 
         # Step 2: Route to correct extractor
         mimetype = body.mimetype
+        vision_stats = None
 
         page_count = check_page_limit(file_bytes, mimetype)
 
         if mimetype == "application/pdf":
             logger.info("Using PDF extractor.")
             text = extract_pdf(file_bytes)
+            if body.visionConsent:
+                text, vision_stats = await enhance_scanned_pdf(file_bytes, text)
 
         elif mimetype == "application/vnd.openxmlformats-officedocument.presentationml.presentation":
             logger.info("Using PPTX extractor.")
@@ -93,6 +101,13 @@ async def run_ingest(body: IngestRequest, include_metadata: bool = False) -> int
             logger.info("Using plain text extractor.")
             text = extract_text(file_bytes)
 
+        elif mimetype in ("image/png", "image/jpeg"):
+            logger.info("Using image OCR extractor.")
+            text = extract_image(file_bytes, mimetype)
+            page_count = 1
+            if body.visionConsent:
+                text, vision_stats = await enhance_scanned_image(file_bytes, mimetype, text)
+
         else:
             logger.error(f"Unsupported mimetype: {mimetype}")
             raise ValueError(f"Unsupported mimetype: {mimetype}")
@@ -103,13 +118,9 @@ async def run_ingest(body: IngestRequest, include_metadata: bool = False) -> int
 
         logger.info(f"Text extraction complete. Length: {len(text)} characters.")
 
-        # Step 3: Groq symbol restoration (Tier 1 polish — add when sessions/upload are wired)
-        # Restores corrupted engineering symbols (α, β, ω, Ω, μ) that PyMuPDF mangles.
-        # Only needed for PDF — skip for PPTX, DOCX, and plain text.
-        # To enable:
-        #   from extractor.symbol_restorer import restore_symbols
-        #   if mimetype == "application/pdf":
-        #       text = await restore_symbols(text)
+        # Formula symbols in the typed evaluation PDF survive extraction. Avoid
+        # free-form model rewriting here: it can silently alter equations and
+        # would consume Groq quota for every upload.
 
         # Step 4: Chunk text
         chunks = chunk_text(text)
@@ -165,6 +176,7 @@ async def run_ingest(body: IngestRequest, include_metadata: bool = False) -> int
                 "chunks_stored": stored_count,
                 "page_count": page_count,
                 "content_hash": hashlib.sha256(file_bytes).hexdigest(),
+                "vision_stats": vision_stats,
             }
         return stored_count
 

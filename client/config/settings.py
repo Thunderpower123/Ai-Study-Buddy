@@ -33,6 +33,7 @@ class Settings(BaseSettings):
     # OpenAI models. A new embedding model means re-embedding every document.
     OPENAI_CHAT_MODEL: str = "gpt-6-luna"
     OPENAI_EMBEDDING_MODEL: str = "text-embedding-3-small"
+    VISION_BUDGET_USD: float = 0.50  # Estimated per-document limit for opt-in vision extraction.
 
     PORT: int = 8001
     BACKEND_URL: str = "http://localhost:8000"

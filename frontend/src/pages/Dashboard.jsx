@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../utils/AuthContext";
 import Navbar from "../components/dashboard/Navbar";
+import { documentStatus, hasActiveIngestion } from "../utils/documentStatus";
 import {
   getAllSessions, createSession, deleteSession,
   sendMessage, getChatHistory,
@@ -47,6 +48,7 @@ const fIcon = (t = "") => {
   if (t.includes("pdf")) return "PDF";
   if (t.includes("ppt")) return "PPT";
   if (t.includes("doc")) return "DOC";
+  if (t.includes("image")) return "IMG";
   return "TXT";
 };
 const MIME = {
@@ -55,6 +57,8 @@ const MIME = {
   docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   txt: "text/plain",
   md: "text/markdown",
+  png: "image/png",
+  jpg: "image/jpeg",
 };
 
 const getGreeting = () => {
@@ -90,6 +94,19 @@ export default function Dashboard() {
   const taRef     = useRef(null);
 
   useEffect(() => { load(); }, []);
+  useEffect(() => {
+    if (!active?._id || !hasActiveIngestion(docs)) return;
+    let cancelled = false;
+    const timer = setInterval(async () => {
+      try {
+        const response = await listDocuments(active._id);
+        if (!cancelled) setDocs(response.data?.data ?? response.data);
+      } catch (error) {
+        console.error("Could not refresh document status", error);
+      }
+    }, 3000);
+    return () => { cancelled = true; clearInterval(timer); };
+  }, [active?._id, docs]);
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs, sending]);
   useEffect(() => {
     const ta = taRef.current;
@@ -192,8 +209,11 @@ export default function Dashboard() {
         try {
           const mimetype = MIME[file.name.split(".").pop().toLowerCase()];
           if (!mimetype) throw new Error("Unsupported file type");
+          const visionConsent = ["application/pdf", "image/png", "image/jpeg"].includes(mimetype) && window.confirm(
+            "Use cloud vision for scanned pages in this file? Those page images and OCR text will be sent to OpenAI. Estimated limit: $0.50 for this document. Cancel uploads with local OCR only."
+          );
           const signed = await requestUploadUrl(active._id, {
-            filename: file.name, mimetype, size: file.size,
+            filename: file.name, mimetype, size: file.size, visionConsent,
           });
           const upload = signed.data?.data ?? signed.data;
           await putOriginal(upload, file);
@@ -332,6 +352,10 @@ export default function Dashboard() {
                           <div key={d._id} className="doc-chip">
                             <span className="doc-chip-badge">{fIcon(d.fileType)}</span>
                             <span className="doc-chip-name">{d.filename}</span>
+                            <span className={`doc-chip-status ${documentStatus(d).tone}`}
+                              title={documentStatus(d).detail || documentStatus(d).label}>
+                              {documentStatus(d).label}{documentStatus(d).detail ? `: ${documentStatus(d).detail}` : ""}
+                            </span>
                             <button className="doc-chip-del" onClick={(e) => { e.stopPropagation(); delDoc(d._id); }}><IcoX /></button>
                           </div>
                         ))}
@@ -352,6 +376,10 @@ export default function Dashboard() {
                       <div key={d._id} className="doc-chip small">
                         <span className="doc-chip-badge">{fIcon(d.fileType)}</span>
                         <span className="doc-chip-name">{d.filename}</span>
+                        <span className={`doc-chip-status ${documentStatus(d).tone}`}
+                          title={documentStatus(d).detail || documentStatus(d).label}>
+                          {documentStatus(d).label}{documentStatus(d).detail ? `: ${documentStatus(d).detail}` : ""}
+                        </span>
                         <button className="doc-chip-del" onClick={() => delDoc(d._id)}><IcoX /></button>
                       </div>
                     ))}
@@ -372,7 +400,7 @@ export default function Dashboard() {
                       {m.confidence && (
                         <div className="msg-conf">
                           <span className="conf-dot" style={{ background: m.confidence === "high" ? "var(--ok)" : m.confidence === "medium" ? "var(--warn)" : "var(--err)" }} />
-                          {m.confidence} confidence · {m.mode}
+                          {m.confidence === "high" ? "Strong" : m.confidence === "medium" ? "Moderate" : "Weak"} source match · {m.mode}
                         </div>
                       )}
                     </div>
@@ -393,7 +421,7 @@ export default function Dashboard() {
 
               {/* Single hidden file input — shared by both upload triggers above */}
               <input ref={fileRef} type="file" multiple hidden
-                accept=".pdf,.pptx,.docx,.txt,.md" onChange={upload} />
+                accept=".pdf,.pptx,.docx,.txt,.md,.png,.jpg" onChange={upload} />
 
               {/* Input */}
               <div className="chat-input-wrap">

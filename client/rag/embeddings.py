@@ -1,4 +1,8 @@
+import asyncio
+import hashlib
+from collections import OrderedDict
 from typing import List, Optional
+from config.settings import settings
 from utils.logging import get_logger
 from llm.openai_client import get_embeddings_batch
 
@@ -8,6 +12,18 @@ logger = get_logger(__name__)
 # per request limit. The 8051 Mazidi book chunks average ~660 tokens each,
 # so 50 chunks per batch stays safely under the limit (50 × 660 = ~33,000).
 BATCH_SIZE = 50
+MAX_CONCURRENT_BATCHES = 3
+MAX_CACHED_EMBEDDINGS = 4096
+_cache: OrderedDict[str, List[float]] = OrderedDict()
+
+
+def clear_embedding_cache() -> None:
+    _cache.clear()
+
+
+def _key(text: str) -> str:
+    normalized = " ".join(text.strip().split())
+    return hashlib.sha256((settings.OPENAI_EMBEDDING_MODEL + "\0" + normalized).encode()).hexdigest()
 
 
 async def embed_chunks(chunks: List[str]) -> List[Optional[List[float]]]:
@@ -22,35 +38,43 @@ async def embed_chunks(chunks: List[str]) -> List[Optional[List[float]]]:
 
     Example: 455 chunks → 10 API calls instead of 455.
     """
-    vectors: List[Optional[List[float]]] = []
-    total = len(chunks)
-    empty = 0
+    vectors: List[Optional[List[float]]] = [None] * len(chunks)
+    missing: dict[str, tuple[str, list[int]]] = {}
+    for i, chunk in enumerate(chunks):
+        if not chunk.strip():
+            continue
+        key = _key(chunk)
+        if key in _cache:
+            _cache.move_to_end(key)
+            vectors[i] = _cache[key]
+        elif key in missing:
+            missing[key][1].append(i)
+        else:
+            missing[key] = (chunk, [i])
 
-    for batch_start in range(0, total, BATCH_SIZE):
-        batch = chunks[batch_start: batch_start + BATCH_SIZE]
-        batch_end = batch_start + len(batch)
+    entries = list(missing.items())
+    batches = [entries[i:i + BATCH_SIZE] for i in range(0, len(entries), BATCH_SIZE)]
+    limit = asyncio.Semaphore(MAX_CONCURRENT_BATCHES)
 
-        logger.info(f"Embedding batch {batch_start + 1}–{batch_end} of {total} chunks...")
+    async def run_batch(batch):
+        async with limit:
+            result = await get_embeddings_batch([item[1][0] for item in batch])
+        if len(result) != len(batch):
+            raise ValueError(f"Embedding count mismatch: got {len(result)} for {len(batch)} chunks")
+        return list(zip(batch, result))
 
-        try:
-            batch_vectors = await get_embeddings_batch(batch)
+    completed = await asyncio.gather(*(run_batch(batch) for batch in batches))
+    for batch in completed:
+        for ((key, (_, positions)), vector) in batch:
+            if not vector:
+                continue
+            for i in positions:
+                vectors[i] = vector
+            _cache[key] = vector
+            _cache.move_to_end(key)
+            if len(_cache) > MAX_CACHED_EMBEDDINGS:
+                _cache.popitem(last=False)
 
-            if len(batch_vectors) != len(batch):
-                raise ValueError(
-                    f"Embedding count mismatch: got {len(batch_vectors)} for {len(batch)} chunks"
-                )
-
-            for i, vec in enumerate(batch_vectors):
-                if not vec:
-                    logger.warning(f"Empty embedding for chunk {batch_start + i + 1}, marking None.")
-                    empty += 1
-                    vectors.append(None)
-                else:
-                    vectors.append(vec)
-
-        except Exception as e:
-            logger.error(f"Failed to embed batch {batch_start + 1}–{batch_end}: {e}")
-            raise  # Let retry / upstream handle
-
-    logger.info(f"Embedding complete: {total - empty}/{total} chunks embedded, {empty} empty.")
+    logger.info("Embedding complete: %s/%s chunks embedded, %s unique API inputs",
+                sum(bool(vector) for vector in vectors), len(chunks), len(entries))
     return vectors

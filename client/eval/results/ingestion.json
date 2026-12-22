@@ -1,11 +1,11 @@
 {
-  "commit": "0f7e27a",
-  "dirty": true,
+  "commit": "no-git",
+  "dirty": null,
   "session": "eval-c13-baseline",
   "docs": {
     "dbms": {
       "file": "DBMS_Full_Notes.pdf",
-      "chunks": 32,
+      "chunks": 33,
       "evidence_total": 20,
       "evidence_found": 20,
       "questions_with_lost_evidence": [],
@@ -13,7 +13,7 @@
     },
     "mach": {
       "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
-      "chunks": 27,
+      "chunks": 32,
       "evidence_total": 17,
       "evidence_found": 17,
       "questions_with_lost_evidence": [],
@@ -29,31 +29,19 @@
     },
     "illum": {
       "file": "Illumination_Engineering_COMPLETE_Notes.docx",
-      "chunks": 10,
+      "chunks": 14,
       "evidence_total": 15,
-      "evidence_found": 10,
-      "questions_with_lost_evidence": [
-        "q26",
-        "q42",
-        "q43",
-        "q44",
-        "q45"
-      ],
+      "evidence_found": 15,
+      "questions_with_lost_evidence": [],
       "errors": 0
     },
     "scan": {
       "file": "power_ch1_scanned.pdf",
-      "chunks": 0,
+      "chunks": 18,
       "evidence_total": 5,
-      "evidence_found": 0,
-      "questions_with_lost_evidence": [
-        "q46",
-        "q47",
-        "q48",
-        "q49",
-        "q50"
-      ],
-      "errors": 1
+      "evidence_found": 5,
+      "questions_with_lost_evidence": [],
+      "errors": 0
     }
   }
 }

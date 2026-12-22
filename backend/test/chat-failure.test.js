@@ -41,7 +41,7 @@ test("failed pipeline saves no assistant message, removes the user message, retu
         throw new Error("Python client /query failed (502): boom");
     });
 
-    const req = { params: { sessionId: "s1" }, body: { content: "hello" }, user: { _id: "u1" } };
+    const req = { params: { sessionId: "s1" }, body: { content: "Explain Fourier transforms" }, user: { _id: "u1" } };
     const res = { status: () => assert.fail("must not respond with success"), json: () => assert.fail() };
     let err;
     await sendMessage(req, res, (e) => (err = e));

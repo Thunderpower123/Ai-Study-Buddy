@@ -3,6 +3,7 @@ import { test, mock, beforeEach, afterEach } from "node:test";
 import axios from "axios";
 import { Session } from "../src/models/session.models.js";
 import { Document } from "../src/models/document.models.js";
+import { IngestJob } from "../src/models/ingest-job.models.js";
 import { objectStorage } from "../src/services/object-storage.service.js";
 import { requestUploadUrl, completeUpload, uploadLimits } from "../src/controllers/direct-upload.controller.js";
 import { ownerTokenFor } from "../src/utils/vectorTokens.js";
@@ -19,6 +20,11 @@ afterEach(() => {
   else process.env.STORAGE_PROVIDER = previousProvider;
 });
 
+test("image storage keys use the actual uploaded format", () => {
+  assert.match(objectStorage.newStorageKey("image", "image/png"), /\.png$/);
+  assert.match(objectStorage.newStorageKey("image", "image/jpeg"), /\.jpg$/);
+});
+
 async function call(handler, req) {
   const out = {};
   const res = { status(code) { out.status = code; return this; }, json(body) { out.body = body; return this; } };
@@ -28,7 +34,7 @@ async function call(handler, req) {
   return { ...out, error };
 }
 
-test("C2 signs a private Cloudinary upload without receiving bytes and reserves quota atomically", async () => {
+test("C2 signs a private Cloudinary upload, reserves quota, and stores explicit vision consent", async () => {
   mock.method(Session, "findOne", async () => ({ _id: "s1" }));
   let reservation;
   mock.method(Session, "findOneAndUpdate", async (query, update) => {
@@ -49,7 +55,7 @@ test("C2 signs a private Cloudinary upload without receiving bytes and reserves 
   const size = 1024;
   const result = await call(requestUploadUrl, {
     params: { id: "s1" }, user: { _id: "u1" },
-    body: { filename: "notes.pdf", mimetype: "application/pdf", size },
+    body: { filename: "notes.pdf", mimetype: "application/pdf", size, visionConsent: true },
   });
   assert.equal(result.error, undefined);
   assert.equal(result.status, 201);
@@ -59,6 +65,7 @@ test("C2 signs a private Cloudinary upload without receiving bytes and reserves 
   assert.equal(created.storageKey, "originals/random-key.pdf");
   assert.equal(created.storageProvider, "cloudinary");
   assert.equal(created.fileSize, size);
+  assert.equal(created.visionConsent, true);
   assert.equal(result.body.data.uploadUrl, "https://api.cloudinary.com/v1_1/test/raw/upload");
   assert.equal(result.body.data.fields.type, "private");
   assert.equal(result.body.data.fields.signature, "signed");
@@ -131,7 +138,7 @@ test("C2 rejects files above the configured Cloudinary raw limit before reservin
   }
 });
 
-test("C2 completion verifies the private Cloudinary asset and sends only a signed GET URL to Python", async () => {
+test("C3 completion verifies the private Cloudinary asset and queues ingestion", async () => {
   const old = process.env.OWNER_TOKEN_SECRET;
   process.env.OWNER_TOKEN_SECRET = "unit-test-secret";
   try {
@@ -144,22 +151,15 @@ test("C2 completion verifies the private Cloudinary asset and sends only a signe
     mock.method(objectStorage, "inspectOriginal", async () => ({
       size: 1024, key: "originals/random-key.pdf", resourceType: "raw", deliveryType: "private",
     }));
-    mock.method(objectStorage, "presignDownload", async () => "https://example.invalid/get-signed");
-    let payload;
-    mock.method(axios, "post", async (_url, body) => {
-      payload = body;
-      return { data: { success: true, chunks_stored: 2, page_count: 1, content_hash: "hash" } };
-    });
+    let queued;
+    mock.method(IngestJob, "updateOne", async (_filter, update) => { queued = update.$setOnInsert; });
     const result = await call(completeUpload, {
       params: { id: "d1" }, user: { _id: "u1" },
     });
     assert.equal(result.error, undefined);
-    assert.equal(result.status, 200);
-    assert.equal(payload.downloadUrl, "https://example.invalid/get-signed");
-    assert.equal(payload.file_b64, undefined);
-    assert.equal(payload.documentId, "vector-random-key");
-    assert.equal(payload.owner, ownerTokenFor("u1"));
-    assert.equal(doc.status, "ready");
+    assert.equal(result.status, 202);
+    assert.equal(queued.status, "pending");
+    assert.equal(doc.status, "pending");
   } finally {
     if (old === undefined) delete process.env.OWNER_TOKEN_SECRET;
     else process.env.OWNER_TOKEN_SECRET = old;

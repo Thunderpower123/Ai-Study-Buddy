@@ -197,13 +197,18 @@
 
 /* Shared doc chip */
 .doc-chip {
-  display:flex; align-items:center; gap:0.4rem; padding:0.3rem 0.7rem;
+  display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:0.15rem 0.4rem; padding:0.3rem 0.7rem;
   background:var(--bg-raised); border:1px solid var(--bd); border-radius:8px;
-  max-width:230px; animation:scaleIn 0.2s ease;
+  max-width:300px; animation:scaleIn 0.2s ease;
 }
 .doc-chip.small { padding:0.2rem 0.5rem; }
 .doc-chip-badge { font-size:0.57rem; font-weight:800; padding:1px 5px; border-radius:4px; background:var(--ac-light); color:var(--ac); flex-shrink:0; }
 .doc-chip-name { font-size:0.77rem; color:var(--tx-2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; min-width:0; }
+.doc-chip-status { grid-column:2; grid-row:2; font-size:0.68rem; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.doc-chip-status.active { color:var(--warn); }
+.doc-chip-status.ready { color:var(--ok); }
+.doc-chip-status.error { color:var(--err); }
+.doc-chip-del { grid-column:3; grid-row:1 / span 2; }
 .doc-chip-del { display:flex; align-items:center; color:var(--tx-3); border-radius:4px; padding:1px 2px; transition:color 0.15s; background:none; border:none; cursor:pointer; }
 .doc-chip-del:hover { color:var(--err); }
 

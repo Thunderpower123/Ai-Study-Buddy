@@ -33,6 +33,11 @@ def validate_document_bytes(data: bytes, mimetype: str) -> None:
                     raise FileLimitError("Office file expands beyond the safe limit")
         except BadZipFile as exc:
             raise InvalidDocumentError("Office file is not a valid ZIP archive") from exc
+    elif mimetype in ("image/png", "image/jpeg"):
+        if mimetype == "image/png" and not data.startswith(b"\x89PNG\r\n\x1a\n"):
+            raise InvalidDocumentError("PNG signature does not match file type")
+        if mimetype == "image/jpeg" and not data.startswith(b"\xff\xd8\xff"):
+            raise InvalidDocumentError("JPEG signature does not match file type")
     elif mimetype in ("text/plain", "text/markdown"):
         if b"\x00" in data:
             raise InvalidDocumentError("Text file contains binary data")

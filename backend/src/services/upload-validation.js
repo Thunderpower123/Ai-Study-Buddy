@@ -10,6 +10,8 @@ const TYPES = {
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document": { extension: ".docx", fileType: "docx" },
     "text/plain": { extension: ".txt", fileType: "text" },
     "text/markdown": { extension: ".md", fileType: "text" },
+    "image/png": { extension: ".png", fileType: "image" },
+    "image/jpeg": { extension: ".jpg", fileType: "image" },
 };
 
 // C2 signed uploads can check this manifest before issuing a URL. The Python
@@ -47,6 +49,12 @@ export function validateUploadBytes(file) {
         const signature = file.buffer.subarray(0, 4).toString("hex");
         if (!["504b0304", "504b0506", "504b0708"].includes(signature)) {
             throw new ApiError(422, "Office file signature does not match file type");
+        }
+    } else if (type.fileType === "image") {
+        const png = file.buffer.subarray(0, 8).toString("hex") === "89504e470d0a1a0a";
+        const jpeg = file.buffer.subarray(0, 3).toString("hex") === "ffd8ff";
+        if ((file.mimetype === "image/png" && !png) || (file.mimetype === "image/jpeg" && !jpeg)) {
+            throw new ApiError(422, "Image signature does not match file type");
         }
     } else {
         try {

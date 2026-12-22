@@ -22,10 +22,18 @@ def extract_docx(file_bytes: bytes) -> str:
 
         paragraphs = []
 
-        for para in document.paragraphs:
-            text = para.text.strip()
-            if text:
-                paragraphs.append(text)
+        for block in document.iter_inner_content():
+            if hasattr(block, "rows"):
+                rows = [[cell.text.replace("\n", " ").replace("|", "\\|").strip()
+                         for cell in row.cells] for row in block.rows]
+                if rows:
+                    paragraphs.append("| " + " | ".join(rows[0]) + " |")
+                    paragraphs.append("| " + " | ".join(["---"] * len(rows[0])) + " |")
+                    paragraphs.extend("| " + " | ".join(row) + " |" for row in rows[1:])
+            else:
+                text = block.text.strip()
+                if text:
+                    paragraphs.append(text)
 
         if not paragraphs:
             logger.warning("DOCX extraction completed but no text found.")

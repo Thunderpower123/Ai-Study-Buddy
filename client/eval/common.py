@@ -1,6 +1,7 @@
 """Shared eval setup. Eval-only patches live here; no app code is changed."""
 import json
 import logging
+import os
 import subprocess
 from pathlib import Path
 
@@ -22,6 +23,9 @@ def write_json(path, data):
 
 
 def git_state():
+    if os.environ.get("EVAL_NO_GIT") == "1":
+        return {"commit": "no-git", "dirty": None}
+
     def run(*args):
         return subprocess.run(["git", *args], cwd=EVAL_DIR, capture_output=True, text=True).stdout.strip()
 

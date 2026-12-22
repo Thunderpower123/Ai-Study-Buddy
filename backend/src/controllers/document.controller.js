@@ -2,6 +2,7 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { Document } from "../models/document.models.js";
+import { IngestJob } from "../models/ingest-job.models.js";
 import { Session } from "../models/session.models.js";
 import { ingestDocument } from "../services/ingest.service.js";
 import axios from "axios";
@@ -118,7 +119,7 @@ export const listDocuments = asyncHandler(async (req, res) => {
     if (!session) throw new ApiError(403, "Unauthorized session");
 
     const docs = await Document.find({ sessionId })
-        .select("filename fileType fileSize status totalChunks pageCount error createdAt");
+        .select("filename fileType fileSize status totalChunks pageCount error visionStats createdAt");
 
     return res.status(200).json(new ApiResponse(200, docs));
 });
@@ -132,6 +133,9 @@ export const deleteDocument = asyncHandler(async (req, res) => {
     // Ownership check — verify the document's session belongs to this user
     const session = await Session.findOne({ _id: doc.sessionId, userId: req.user._id });
     if (!session) throw new ApiError(403, "Unauthorized");
+
+    await IngestJob.updateOne({ documentId: doc._id, status: { $in: ["pending", "processing"] } },
+        { $set: { status: "cancelled", leaseUntil: null } });
 
     // Pending uploads have no vectors. Other states may have partial vectors.
     if (doc.status !== "uploading") {

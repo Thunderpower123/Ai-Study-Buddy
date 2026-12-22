@@ -3,6 +3,7 @@ import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { Session } from "../models/session.models.js";
 import { Document } from "../models/document.models.js";
+import { IngestJob } from "../models/ingest-job.models.js";
 import { Message } from "../models/message.models.js";
 import axios from "axios";
 import { objectStorage } from "../services/object-storage.service.js";
@@ -41,6 +42,12 @@ export const deleteSession = asyncHandler(async (req, res) => {
     const session = await Session.findOne({ _id: sessionId, userId: req.user._id });
     if (!session) throw new ApiError(404, "Session not found");
 
+    const documents = await Document.find({ sessionId }).select("_id storageKey storageProvider cloudinaryPublicId").lean();
+    const documentIds = documents.map(document => document._id).filter(Boolean);
+    if (documentIds.length) await IngestJob.updateMany({
+        documentId: { $in: documentIds }, status: { $in: ["pending", "processing"] },
+    }, { $set: { status: "cancelled", leaseUntil: null } });
+
     // Step 1: Delete Pinecone namespace FIRST.
     // F9: if this fails we ABORT with 502 and touch nothing in MongoDB, so the user can simply
     // retry. (The Python route returns a real error status, so axios throws here. A namespace
@@ -64,7 +71,6 @@ export const deleteSession = asyncHandler(async (req, res) => {
 
     // C2: remove each original only after ownership and vector cleanup. A
     // storage failure keeps the Mongo rows so deletion can be retried.
-    const documents = await Document.find({ sessionId }).select("storageKey storageProvider cloudinaryPublicId").lean();
     try {
         for (const document of documents) {
             const originalId = document.storageKey || document.cloudinaryPublicId;

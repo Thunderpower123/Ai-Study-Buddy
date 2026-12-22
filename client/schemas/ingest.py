@@ -38,6 +38,9 @@ class IngestRequest(BaseModel):
     documentId: str
     owner: str | None = None  # Opaque HMAC token; Node never sends the raw user ID.
 
+    knownHashes: list[str] = []  # SHA-256 of ready files in the same session (C3).
+    visionConsent: bool = False  # Explicit per-upload consent to send scanned pages to OpenAI.
+
     @model_validator(mode="after")
     def exactly_one_source(self):
         if bool(self.file_b64) == bool(self.downloadUrl):
@@ -58,3 +61,4 @@ class IngestResponse(BaseModel):
     chunks_stored: int
     page_count: int | None = None
     content_hash: str | None = None
+    vision_stats: dict | None = None

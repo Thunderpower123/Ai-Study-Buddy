@@ -61,8 +61,12 @@ function r2Client() {
 
 // Cloudinary raw public IDs include an extension. Neither the original filename
 // nor a MongoDB identifier is included in the public ID.
-export const newStorageKey = (fileType) =>
-    `ai-study-buddy/originals/${randomUUID()}.${fileType === "text" ? "txt" : fileType}`;
+export const newStorageKey = (fileType, mimetype) => {
+    const extension = fileType === "text" ? "txt"
+        : fileType === "image" ? (mimetype === "image/png" ? "png" : "jpg")
+        : fileType;
+    return `ai-study-buddy/originals/${randomUUID()}.${extension}`;
+};
 
 export async function presignUpload(key, contentType, provider = currentProvider()) {
     if (provider === "r2") {

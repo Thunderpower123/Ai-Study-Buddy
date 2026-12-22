@@ -34,6 +34,14 @@ def mmr_select(query_vec, candidates, lambda_param=0.5, top_k=5):
     selected = []
     selected_indices = set()  # track by index to avoid identity comparison bugs on dicts
 
+    # Keep the two strongest matches to the actual question. A second passage
+    # can contain the precise formula while being semantically similar to the
+    # first; diversity alone should not discard it (q53 in the eval set).
+    seed_count = min(2, top_k, len(candidates))
+    for i in sorted(range(len(candidates)), key=lambda i: relevances[i], reverse=True)[:seed_count]:
+        selected_indices.add(i)
+        selected.append({**candidates[i], "relevance": relevances[i]})
+
     while len(selected) < min(top_k, len(candidates)):
         best_score = -float("inf")
         best_idx = -1

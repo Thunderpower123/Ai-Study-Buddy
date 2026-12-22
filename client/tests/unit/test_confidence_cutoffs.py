@@ -17,13 +17,13 @@ def rt(monkeypatch):
 
 
 def test_cutoffs_are_the_calibrated_values(rt):
-    # medium 0.434: best Youden J on the calibration half. high: no cutoff reached 90% good with >= 5
-    # questions, so it is not calibrated and keeps the old 0.8 (decision log, Day 6).
-    assert (rt.CONFIDENCE_MEDIUM, rt.CONFIDENCE_HIGH) == (0.434, 0.8)
+    # The evaluation supports medium at 0.434, but no high cutoff.
+    assert rt.CONFIDENCE_MEDIUM == 0.434
+    assert not hasattr(rt, "CONFIDENCE_HIGH")
 
 
 def test_label_boundaries(rt):
-    assert rt.confidence_label(0.80) == "high"
+    assert rt.confidence_label(0.80) == "medium"
     assert rt.confidence_label(0.79) == "medium"
     assert rt.confidence_label(0.434) == "medium"
     assert rt.confidence_label(0.433) == "low"

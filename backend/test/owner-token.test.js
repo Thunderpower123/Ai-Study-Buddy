@@ -32,16 +32,17 @@ test("C1 resolves source filenames in MongoDB after vector retrieval", async () 
     mock.method(globalThis, "fetch", async () => ({
       ok: true,
       json: async () => ({ success: true, answer: "answer", sources: [
-        { sourceKey: "random-key", filename: "", section: "Page 2" },
+        { sourceKey: "random-key", filename: "", section: "Page 2", pageStart: 2 },
       ] }),
     }));
     mock.method(Document, "find", () => ({
-      select: () => ({ lean: async () => [{ vectorKey: "random-key", filename: "notes.pdf" }] }),
+      select: () => ({ lean: async () => [{ _id: "doc-1", vectorKey: "random-key", filename: "notes.pdf" }] }),
     }));
     const result = await ragService.query({ question: "q", sessionId: "s1", userId: "u1" });
-    assert.deepEqual(result.sources, [{ filename: "notes.pdf", section: "Page 2" }]);
+    assert.deepEqual(result.sources, [{ filename: "notes.pdf", section: "Page 2", documentId: "doc-1", pageStart: 2 }]);
   } finally {
     if (old === undefined) delete process.env.OWNER_TOKEN_SECRET;
     else process.env.OWNER_TOKEN_SECRET = old;
   }
 });
+

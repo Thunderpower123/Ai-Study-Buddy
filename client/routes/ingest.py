@@ -49,7 +49,9 @@ async def ingest(request: Request, body: IngestRequest):
         page_count=result["page_count"],
         content_hash=result["content_hash"],
         vision_stats=result["vision_stats"],
+        summary=result["summary"],
     )
 
     # ── STUB (delete these 3 lines once you switch to real above) ────────────
     # return IngestResponse(success=True, chunks_stored=0)
+

@@ -14,3 +14,4 @@ pinecone==8.1.0
 upstash-redis==1.7.0
 httpx==0.28.1
 numpy==2.4.3
+tiktoken==0.12.0

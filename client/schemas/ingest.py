@@ -62,3 +62,5 @@ class IngestResponse(BaseModel):
     page_count: int | None = None
     content_hash: str | None = None
     vision_stats: dict | None = None
+    summary: str | None = None
+

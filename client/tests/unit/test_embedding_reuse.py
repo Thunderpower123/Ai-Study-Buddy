@@ -65,10 +65,11 @@ def test_normal_question_embeds_each_variant_exactly_once(rt, monkeypatch):
 def test_selected_chunks_unchanged_by_reuse(rt, monkeypatch):
     calls = []
     _stub(rt, monkeypatch, ["what is x?", "define x", "explain x"], calls)
+    monkeypatch.setattr(rt, "RELEVANCE_MARGIN", 2.0)  # this test is about MMR order; the cutoff has its own test
     context, sources, _, _ = asyncio.run(rt.retrieve_chunks("what is x?", "s1", []))
     # MMR order for query [1,0], lambda 0.5: A, then B (less redundant than... verified by hand), then C
-    assert context == "chunk A\n\n---\n\nchunk B\n\n---\n\nchunk C"
-    assert [s["section"] for s in sources] == ["Chunk 0", "Chunk 1", "Chunk 2"]
+    assert context == "[1] chunk A\n\n---\n\n[2] chunk B\n\n---\n\n[3] chunk C"
+    assert [s["section"] for s in sources] == ["Document", "Document", "Document"]
 
 
 def test_meta_command_embeds_each_variant_once(rt, monkeypatch):
@@ -82,3 +83,5 @@ def test_meta_command_embeds_each_variant_once(rt, monkeypatch):
     asyncio.run(rt.retrieve_chunks("summarise this", "s1", []))
     assert len(calls) == 4  # original + 3 sweep queries; before F15: 5
     assert calls[0] == "summarise this"
+
+

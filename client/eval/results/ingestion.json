@@ -5,7 +5,7 @@
   "docs": {
     "dbms": {
       "file": "DBMS_Full_Notes.pdf",
-      "chunks": 33,
+      "chunks": 244,
       "evidence_total": 20,
       "evidence_found": 20,
       "questions_with_lost_evidence": [],
@@ -13,7 +13,7 @@
     },
     "mach": {
       "file": "Machines-II Synchronous Machines, PMSM, BLDC and Stepper Motor (Typed Notes with Explanations).pdf",
-      "chunks": 32,
+      "chunks": 269,
       "evidence_total": 17,
       "evidence_found": 17,
       "questions_with_lost_evidence": [],
@@ -21,7 +21,7 @@
     },
     "ppt": {
       "file": "MOTIVATION.pptx",
-      "chunks": 1,
+      "chunks": 21,
       "evidence_total": 7,
       "evidence_found": 7,
       "questions_with_lost_evidence": [],
@@ -29,7 +29,7 @@
     },
     "illum": {
       "file": "Illumination_Engineering_COMPLETE_Notes.docx",
-      "chunks": 14,
+      "chunks": 185,
       "evidence_total": 15,
       "evidence_found": 15,
       "questions_with_lost_evidence": [],
@@ -37,7 +37,7 @@
     },
     "scan": {
       "file": "power_ch1_scanned.pdf",
-      "chunks": 18,
+      "chunks": 116,
       "evidence_total": 5,
       "evidence_found": 5,
       "questions_with_lost_evidence": [],

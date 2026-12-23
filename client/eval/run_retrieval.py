@@ -54,9 +54,10 @@ def candidate_rows(doc_file, evidence):
     return rows
 
 
-async def search_and_record(session_id, query_vector, top_k=5, score_threshold=0.5, owner=None):
+async def search_and_record(session_id, query_vector, top_k=5, score_threshold=0.5, owner=None, **scope):
     """Fetch without a threshold to see every score, then apply the app's threshold unchanged."""
     args = {"owner": owner} if owner else {}
+    args.update(scope)
     results = await _search(session_id, query_vector, top_k=top_k, score_threshold=-1.0, **args)
     # New vectors carry opaque source keys. Resolve eval filenames locally so
     # the unchanged gold scoring still compares evidence to its source file.
@@ -72,6 +73,13 @@ def mmr_and_record(query_vector, candidates, top_k):
     return captured["selected"]
 
 
+def resolve_selected_files(rows, documents):
+    """Resolve fetched neighbor source keys to corpus filenames for gold scoring."""
+    return [{**row, "filename": row.get("filename") or
+             documents.get(row.get("sourceKey", "").removeprefix("eval-"), "")}
+            for row in rows]
+
+
 async def retrieve(question, history):
     captured.clear()
     context, sources, confidence, meta = await rag.retrieve.retrieve_chunks(question, SESSION_ID, history, owner="eval")
@@ -80,7 +88,7 @@ async def retrieve(question, history):
         selected = [{"text": t, "filename": s["filename"] or
                      eval_docs.get(s.get("sourceKey", "").removeprefix("eval-"), "")}
                     for t, s in zip(context.split("\n\n---\n\n"), sources)] if context else []
-    return context, selected, confidence, meta
+    return context, resolve_selected_files(selected, eval_docs), confidence, meta
 
 
 async def with_retries(errors, call):
@@ -136,6 +144,8 @@ async def run_once(gold, intents, errors, cache, pause, scores):
             doc_file = gold["docs"].get(item.get("doc"))
             record.update(confidence=confidence, meta=meta, seconds=round(seconds, 2), selected=[
                 {"file": c.get("filename"), "chunk": c.get("chunk_index"), "score": round(c.get("score", 0), 4),
+                 "pageStart": c.get("pageStart"), "pageEnd": c.get("pageEnd"),
+                 "sectionPath": c.get("sectionPath"), "chunkType": c.get("chunkType"),
                  "relevance": round(c["relevance"], 4) if "relevance" in c else None}
                 for c in selected])
             if meta is None:  # meta-command sweeps are not comparable to questions

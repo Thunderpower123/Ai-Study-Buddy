@@ -31,6 +31,7 @@ def is_document_overview(question: str) -> bool:
         rf"(?:tell me|explain) (?:what )?{document} (?:is )?about",
         rf"(?:give me )?(?:an? )?(?:overview|summary) of {document}",
         rf"summari[sz]e {document}",
+        r"summari[sz]e (?:(?:the|my|our) )?(?:[a-z0-9-]+ ){1,5}(?:presentation|slides|pdf|file|document|notes)",
     )
     return any(re.fullmatch(pattern, plain) for pattern in patterns)
 
@@ -111,6 +112,8 @@ Rules:
 - You may add minimal explanation ONLY to clarify concepts from the notes.
 - Do NOT introduce new concepts not in the notes.
 - Be concise, accurate, and structured.
+- Put the matching numbered citation [n] after every claim drawn from the notes.
+- If sources disagree, show the differing claims with their citations and say the notes conflict.
 
 Structure your answer as:
 
@@ -138,6 +141,8 @@ Rules:
 - Clearly label what comes from notes vs general knowledge.
 - Use phrases like "Your notes mention..." and "Beyond your notes..." / "In general..."
 - Use examples, intuition, and simple language.
+- Put the matching numbered citation [n] after claims drawn from the notes; do not cite general knowledge.
+- If sources disagree, show the differing claims with their citations and say the notes conflict.
 
 Structure your answer as:
 
@@ -358,6 +363,13 @@ NOTES:
 """.strip()
 
 
+# Study actions and detail answers cite like ordinary answers (C24).
+CITATION_RULE = (
+    "Citations: put the matching numbered citation [n] after every point or answer-key entry "
+    "drawn from the notes. Do not cite anything that is not in the notes. "
+    "If sources disagree, show both claims with their citations."
+)
+
 # ─────────────────────────────────────────────────────────────────────────────
 # MODE → NODE-SAFE MODE MAPPING — unchanged from v1
 # ─────────────────────────────────────────────────────────────────────────────
@@ -504,6 +516,9 @@ async def build_prompt(
             context=context, profile_section=profile_section
         )
 
+    if mode not in ("grounded", "extended"):  # those two templates carry their own rule
+        system_prompt = system_prompt.replace("\nNOTES:\n", f"\n{CITATION_RULE}\n\nNOTES:\n", 1)
+
     system_prompt = re.sub(r'\n{3,}', '\n\n', system_prompt).strip()
 
     messages = [{"role": "system", "content": system_prompt}]
@@ -516,3 +531,4 @@ async def build_prompt(
     messages.append({"role": "user", "content": question})
 
     return messages, mode
+

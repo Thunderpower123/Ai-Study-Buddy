@@ -1,3 +1,4 @@
+import re
 from typing import List
 
 from fastapi import HTTPException
@@ -12,6 +13,9 @@ from schemas.query import QueryRequest, QueryResponse, Source
 from utils.logging import get_logger
 
 logger = get_logger(__name__)
+
+# An answer that is nothing but the grounded refusal has no sources to show.
+_REFUSAL = re.compile(r"(?:from your notes:\s*)?i could not find (?:that|this) in your notes\.?", re.I)
 
 
 async def run_chat(body: QueryRequest) -> QueryResponse:
@@ -55,7 +59,7 @@ async def run_chat(body: QueryRequest) -> QueryResponse:
 
         if route == "general_question" and mode_hint == "general":
             answer = await get_chat_response([
-                {"role": "system", "content": "You are a study assistant. Answer from general knowledge. "
+                {"role": "system", "content": "You are AI Study Buddy, a study assistant. Answer from general knowledge. "
                  "Do not claim that the answer comes from uploaded documents."},
                 {"role": "user", "content": question},
             ], mode="extended")
@@ -67,6 +71,10 @@ async def run_chat(body: QueryRequest) -> QueryResponse:
         # Step 2: Retrieve chunks
         # retrieve_chunks also returns meta so we don't call detect_meta_command twice
         retrieval_args = {"owner": body.owner} if body.owner else {}
+        if isinstance(body.scopeDocumentKeys, list) and body.scopeDocumentKeys:
+            retrieval_args["source_keys"] = body.scopeDocumentKeys
+        if isinstance(body.scopeChapter, str) and body.scopeChapter:
+            retrieval_args["chapter_key"] = body.scopeChapter
         retrieval_question = f"Summarize this document: {question}" if route == "document_overview" else question
         context, sources_raw, confidence, meta = await retrieve_chunks(
             retrieval_question, session_id, chat_history, **retrieval_args
@@ -143,9 +151,14 @@ async def run_chat(body: QueryRequest) -> QueryResponse:
                 filename=s.get("filename", ""),
                 section=s.get("section", ""),
                 sourceKey=s.get("sourceKey", ""),
+                pageStart=s.get("pageStart"),
+                pageEnd=s.get("pageEnd"),
+                citation=s.get("citation"),
             )
             for s in sources_raw
         ]
+        if _REFUSAL.fullmatch(answer.strip()):
+            sources = []
 
         # Step 8: Map internal mode → Node-safe mode
         # message.models.js only accepts enum ["grounded", "extended"]
@@ -165,3 +178,7 @@ async def run_chat(body: QueryRequest) -> QueryResponse:
         # The detail is generic on purpose; the cause is only in the log.
         logger.error(f"Chat pipeline failed: {e}")
         raise HTTPException(status_code=502, detail="Answer generation failed")
+
+
+
+

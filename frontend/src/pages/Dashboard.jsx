@@ -3,7 +3,9 @@ import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../utils/AuthContext";
 import Navbar from "../components/dashboard/Navbar";
-import { documentStatus, hasActiveIngestion } from "../utils/documentStatus";
+import CitedAnswer from "../components/CitedAnswer";
+import ScopePicker from "../components/ScopePicker";
+import { documentStatus, hasActiveIngestion, visionUsageText } from "../utils/documentStatus";
 import {
   getAllSessions, createSession, deleteSession,
   sendMessage, getChatHistory,
@@ -80,6 +82,8 @@ export default function Dashboard() {
   const [active,        setActive]        = useState(null);
   const [msgs,          setMsgs]          = useState([]);
   const [docs,          setDocs]          = useState([]);
+  const [selectedDocIds, setSelectedDocIds] = useState([]);
+  const [scopeChapter, setScopeChapter] = useState("");
   const [input,         setInput]         = useState("");
   const [mode,          setMode]          = useState("grounded");
   const [sending,       setSending]       = useState(false);
@@ -126,6 +130,7 @@ export default function Dashboard() {
 
   const openSession = async (s) => {
     setActive(s); setMode(s.lastMode || "grounded");
+    setSelectedDocIds([]); setScopeChapter("");
     setMobOpen(false);
     try {
       const [h, d] = await Promise.all([getChatHistory(s._id), listDocuments(s._id)]);
@@ -162,7 +167,7 @@ export default function Dashboard() {
     setMsgs(p => [...p, { role:"user", content }]);
     setSending(true);
     try {
-      const { data } = await sendMessage(active._id, { content, mode });
+      const { data } = await sendMessage(active._id, { content, mode, documentIds: selectedDocIds, chapter: scopeChapter });
       const payload = data.data ?? data;
       setMsgs(p => [...p, {
         role:"assistant", content:payload.answer,
@@ -356,6 +361,7 @@ export default function Dashboard() {
                               title={documentStatus(d).detail || documentStatus(d).label}>
                               {documentStatus(d).label}{documentStatus(d).detail ? `: ${documentStatus(d).detail}` : ""}
                             </span>
+                            {visionUsageText(d) && <span className="doc-chip-vision">{visionUsageText(d)}</span>}
                             <button className="doc-chip-del" onClick={(e) => { e.stopPropagation(); delDoc(d._id); }}><IcoX /></button>
                           </div>
                         ))}
@@ -380,7 +386,8 @@ export default function Dashboard() {
                           title={documentStatus(d).detail || documentStatus(d).label}>
                           {documentStatus(d).label}{documentStatus(d).detail ? `: ${documentStatus(d).detail}` : ""}
                         </span>
-                        <button className="doc-chip-del" onClick={() => delDoc(d._id)}><IcoX /></button>
+                        {visionUsageText(d) && <span className="doc-chip-vision">{visionUsageText(d)}</span>}
+                            <button className="doc-chip-del" onClick={() => delDoc(d._id)}><IcoX /></button>
                       </div>
                     ))}
                   </div>
@@ -390,13 +397,7 @@ export default function Dashboard() {
                   <div key={i} className={`msg-row ${m.role}`} style={{ animationDelay:`${i * 0.02}s` }}>
                     {m.role === "assistant" && <div className="msg-av">AI</div>}
                     <div className={`msg-bub ${m.isError ? "err" : ""}`}>
-                      <p>{m.content}</p>
-                      {m.sources?.length > 0 && (
-                        <div className="msg-sources">
-                          <span className="src-lbl">Sources</span>
-                          {m.sources.map((s, si) => <span key={si} className="src-chip">{s.filename} · {s.section}</span>)}
-                        </div>
-                      )}
+                      {m.role === "assistant" ? <CitedAnswer answer={m.content} sources={m.sources} /> : <p>{m.content}</p>}
                       {m.confidence && (
                         <div className="msg-conf">
                           <span className="conf-dot" style={{ background: m.confidence === "high" ? "var(--ok)" : m.confidence === "medium" ? "var(--warn)" : "var(--err)" }} />
@@ -425,6 +426,8 @@ export default function Dashboard() {
 
               {/* Input */}
               <div className="chat-input-wrap">
+                <ScopePicker docs={docs} selected={selectedDocIds} onSelected={setSelectedDocIds}
+                  chapter={scopeChapter} onChapter={setScopeChapter} />
                 <div className="chat-input-box">
                   <textarea ref={taRef} className="chat-ta"
                     value={input} onChange={e => setInput(e.target.value)} onKeyDown={onKey}
@@ -446,3 +449,5 @@ export default function Dashboard() {
     </div>
   );
 }
+
+

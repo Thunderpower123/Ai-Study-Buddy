@@ -70,6 +70,7 @@ export async function processNextIngestJob() {
         status: "ready", totalChunks: result.chunks, pageCount: result.pageCount,
         contentHash: result.contentHash, error: null,
         visionStats: result.visionStats || null,
+        summary: result.summary || null,
       } });
       await IngestJob.updateOne({ _id: job._id, status: "processing" }, { $set: { status: "done", leaseUntil: null } });
     } catch (error) {
@@ -93,3 +94,4 @@ export function startIngestWorker() {
   timer.unref();
   return () => clearInterval(timer);
 }
+

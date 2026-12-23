@@ -43,6 +43,7 @@ export const ingestDocument = async ({ fileBuffer, downloadUrl, filename, mimety
             pageCount: response.data.page_count,
             contentHash: response.data.content_hash,
             visionStats: response.data.vision_stats,
+            summary: response.data.summary,
         };
 
     } catch (error) {
@@ -67,3 +68,4 @@ export const ingestDocument = async ({ fileBuffer, downloadUrl, filename, mimety
         throw new ApiError(500, `Ingest service error: ${error.message}`);
     }
 };
+

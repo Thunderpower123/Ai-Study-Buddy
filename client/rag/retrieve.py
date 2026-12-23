@@ -1,10 +1,14 @@
+import asyncio
 import os
 import re
+import tiktoken
 from typing import Tuple, List, Dict, Optional
 
 from llm.openai_client import get_embedding
 from rag.vector_store import search_vectors
 from rag.mmr import mmr_select
+from rag.scope import chapter_from_question
+from rag.long_context import choose_scope_rows, fetch_scope_rows
 
 from chatbot.query_rewriter import rewrite_query
 from chatbot.query_expander import expand_query
@@ -24,6 +28,98 @@ NORMAL_SCORE_THRESHOLD = float(os.getenv("RETRIEVAL_SCORE_THRESHOLD", "0.41"))
 # medium 0.434 maximised Youden's J on the calibration half. No high cutoff reached the
 # predeclared 90% good rate with at least 5 questions, so no high label is emitted.
 CONFIDENCE_MEDIUM = 0.434
+
+# Upper bound on neighbor text added to one answer's context.
+NEIGHBOR_TOKEN_BUDGET = 1200
+
+# Fact questions drop passages this far below the best relevance (chosen on the calibration half).
+RELEVANCE_MARGIN = 0.10
+MIN_PASSAGES = 2
+
+
+def source_section(row: Dict) -> str:
+    """Human-readable location from indexed page/slide metadata."""
+    path = row.get("sectionPath") or ""
+    if re.fullmatch(r"Slide [0-9]+", path):
+        return path
+    start, end = row.get("pageStart"), row.get("pageEnd")
+    if start is not None:
+        return f"Pages {start}–{end}" if end is not None and end != start else f"Page {start}"
+    return path or "Document"
+
+
+async def expand_adjacent_formula_chunks(session_id: str, selected: List[Dict], owner: str | None,
+                                         already: List[Dict] | None = None) -> List[Dict]:
+    """Include nearby same-page elements around selected formula evidence."""
+    from rag.vector_store import index
+    ids = []
+    for row in selected:
+        key, number = row.get("sourceKey"), row.get("chunk_index")
+        if key and isinstance(number, int) and number >= 0:
+            ids.extend(f"{key}-chunk-{number + offset}" for offset in (-2, -1, 1, 2) if number + offset >= 0)
+    if not ids:
+        return selected
+    try:
+        response = await asyncio.to_thread(index.fetch, ids=list(dict.fromkeys(ids)), namespace=session_id)
+    except Exception as exc:
+        logger.warning("Formula neighbor fetch failed: %s", type(exc).__name__)
+        return selected
+    # `already` is the whole selection, so a passage cited elsewhere is not attached again.
+    seen = {(row.get("sourceKey"), row.get("chunk_index")) for row in (already or selected)}
+    encoding = tiktoken.get_encoding("cl100k_base")
+    remaining = NEIGHBOR_TOKEN_BUDGET
+    for parent in selected:
+        key, number = parent.get("sourceKey"), parent.get("chunk_index")
+        if not key or not isinstance(number, int):
+            continue
+        nearby = []
+        for offset in (-2, -1, 1, 2):
+            if number + offset < 0:
+                continue
+            vector = response.vectors.get(f"{key}-chunk-{number + offset}")
+            metadata = (vector.metadata or {}) if vector else {}
+            identity = (metadata.get("sourceKey"), metadata.get("chunk_index"))
+            if not metadata.get("text") or identity in seen or identity[0] != key:
+                continue
+            if metadata.get("chunkType") == "summary":  # generated text must not be cited as the source
+                continue
+            if owner and metadata.get("owner") != owner:
+                continue
+            if metadata.get("pageStart") != parent.get("pageStart"):
+                continue
+            if metadata.get("sectionPath") != parent.get("sectionPath"):
+                continue
+            body = metadata["text"].split("\n\n", 1)[-1]
+            cost = len(encoding.encode(body))
+            if cost > remaining:
+                continue
+            remaining -= cost
+            nearby.append(body)
+            seen.add(identity)
+        if nearby:
+            parent["text"] = "\n\n".join([parent["text"], *nearby])
+    return selected
+
+
+def preserve_meta_coverage(meta: str | None, selected: List[Dict],
+                           first_query_rows: List[Dict], limit: int) -> List[Dict]:
+    """Keep topical notes comprehensive and retain the strongest summary evidence."""
+    if meta == "notes" and first_query_rows:
+        return first_query_rows[:20]
+    if meta == "summarise" and first_query_rows:
+        merged = []
+        seen = set()
+        for row in [*first_query_rows[:4], *selected]:
+            identity = (row.get("sourceKey"), row.get("chunk_index"))
+            if identity not in seen:
+                seen.add(identity)
+                merged.append(row)
+        return merged[:limit]
+    return selected
+
+
+def is_formula_context_question(question: str) -> bool:
+    return bool(re.search(r"\b(formula|expression|magnitude|load angle|step angle)\b", question.lower()))
 
 
 def confidence_label(avg_relevance: float) -> str:
@@ -60,6 +156,13 @@ def _exact_term_candidates(question: str, rows: List[Dict]) -> List[Dict]:
         ):
             accepted.append(row)
     return accepted[:3]
+
+
+def _acronyms(question: str) -> List[str]:
+    if question.isupper() and len(question.split()) > 1:
+        return []
+    return [w for w in dict.fromkeys(re.findall(r"\b[A-Z]{3,6}\b", question))
+            if w not in {"PDF", "PPT", "PPTX", "DOCX", "TXT"}]
 
 
 def _has_exact_anchor(question: str) -> bool:
@@ -148,6 +251,8 @@ async def retrieve_chunks(
     session_id: str,
     chat_history: List[Dict] = None,
     owner: str | None = None,
+    source_keys: List[str] | None = None,
+    chapter_key: str | None = None,
 ) -> Tuple[str, List[Dict], str, Optional[str]]:
     """
     Full retrieval pipeline.
@@ -158,12 +263,30 @@ async def retrieve_chunks(
     detect_meta_command call and a second embedding API call.
     """
     try:
+        chapter_key = chapter_key or chapter_from_question(question)
         # Step 0: Detect intent once — result passed to config + expansion
         # A broad request such as "what is this PDF about?" contains no useful
         # subject term. Sweep the session like a summary request instead of
         # applying the calibrated threshold for specific questions.
         meta = "summarise" if is_document_overview(question) else await detect_meta_command(question)
         is_detail = detect_detail_mode(question)
+
+        # C23: a selected file/chapter can be read in full for broad tasks.
+        # Larger scopes use all section summaries rather than 15 arbitrary hits.
+        if meta is not None and (source_keys or chapter_key):
+            scoped_rows = await fetch_scope_rows(session_id, source_keys, owner, chapter_key)
+            chosen = choose_scope_rows(scoped_rows)
+            if chosen:
+                context = "\n\n---\n\n".join(
+                    f"[{i}] {row['text']}" for i, row in enumerate(chosen, 1))
+                sources = [{"sourceKey": row.get("sourceKey", ""),
+                            "filename": row.get("filename", ""),
+                            "section": source_section(row),
+                            "pageStart": row.get("pageStart"),
+                            "pageEnd": row.get("pageEnd"),
+                            "citation": i}
+                           for i, row in enumerate(chosen, 1)]
+                return context, sources, None, meta
 
         config = _get_retrieval_config(meta, is_detail)
         top_k = config["top_k"]
@@ -193,6 +316,7 @@ async def retrieve_chunks(
 
         # Step 3: Embed + search each query variant
         all_results = []
+        first_query_rows = []
         # F15: variant text -> vector, kept so Step 5 (MMR) does not embed the
         # rewritten question a second time.
         query_vectors: Dict[str, list] = {}
@@ -205,28 +329,49 @@ async def retrieve_chunks(
                 continue
 
             search_args = {"owner": owner} if owner else {}
+            if meta is None or meta == "notes":
+                search_args["content_only"] = True
+            if source_keys:
+                search_args["source_keys"] = source_keys
+            if chapter_key:
+                search_args["chapter_key"] = chapter_key
             results = await search_vectors(
                 session_id, query_vector, top_k=top_k,
                 score_threshold=score_threshold, **search_args
             )
             logger.info(f"  → {len(results)} results")
             all_results.extend(results)
+            if q == queries[0] and not first_query_rows:
+                first_query_rows = results
 
+        anchor_rows = []
+        acronym_rows: Dict[str, Dict] = {}
+        acronyms = _acronyms(question)
+        if meta is None and not is_detail and (acronyms or _has_exact_anchor(question)):
+            original_vector = query_vectors.get(question) or await get_embedding(question)
+            if original_vector:
+                search_args = {"owner": owner} if owner else {}
+                search_args["content_only"] = True
+                if source_keys:
+                    search_args["source_keys"] = source_keys
+                if chapter_key:
+                    search_args["chapter_key"] = chapter_key
+                broad = await search_vectors(session_id, original_vector, top_k=30,
+                                             score_threshold=0.0, **search_args)
+                anchor_rows = _exact_term_candidates(question, broad) if _has_exact_anchor(question) else []
+                all_results.extend(anchor_rows)
+                for word in acronyms:
+                    if any(re.search(rf"\b{word}\b", r.get("text", "")) for r in all_results):
+                        continue  # already covered by ordinary retrieval
+                    hit = next((r for r in broad if re.search(rf"\b{word}\b", r.get("text", ""))), None)
+                    if hit:
+                        acronym_rows[word] = hit
+                        all_results.append(hit)
+                if anchor_rows:
+                    logger.info("Exact-term candidates selected %s chunks", len(anchor_rows))
         if not all_results:
-            if meta is None and not is_detail and _has_exact_anchor(question):
-                original_vector = query_vectors.get(question) or await get_embedding(question)
-                if original_vector:
-                    search_args = {"owner": owner} if owner else {}
-                    broad = await search_vectors(session_id, original_vector, top_k=30,
-                                                 score_threshold=0.0, **search_args)
-                    all_results = _exact_term_candidates(question, broad)
-                    if all_results:
-                        rewritten_question = question
-                        query_vectors[question] = original_vector
-                        logger.info("Exact-term fallback selected %s chunks", len(all_results))
-            if not all_results:
-                logger.info("No relevant chunks found after all query variants.")
-                return "", [], "low", meta
+            logger.info("No relevant chunks found after all query variants.")
+            return "", [], "low", meta
 
         # Step 4: Deduplicate by text content
         unique_texts = set()
@@ -263,8 +408,34 @@ async def retrieve_chunks(
             selected = mmr_select(query_vector, mmr_candidates, top_k=mmr_top_k)
             logger.info(f"MMR selected {len(selected)} diverse chunks")
 
+        if meta in ("notes", "summarise"):
+            selected[:] = preserve_meta_coverage(meta, selected, first_query_rows, mmr_top_k)
+            relevance_from_question_vector = False
+
+        if meta is None and not is_detail and relevance_from_question_vector:
+            cutoff = max(r["relevance"] for r in selected) - RELEVANCE_MARGIN
+            selected[:] = [r for i, r in enumerate(selected) if i < MIN_PASSAGES or r["relevance"] >= cutoff]
+
+        # Preserve precise literal anchors even when an unrelated vector scores higher.
+        selected_ids = {(row.get("sourceKey"), row.get("chunk_index")) for row in selected}
+        for row in anchor_rows:
+            identity = (row.get("sourceKey"), row.get("chunk_index"))
+            if identity not in selected_ids:
+                row["relevance"] = row.get("score", 0)
+                selected.append(row)
+                selected_ids.add(identity)
+        for word, row in acronym_rows.items():
+            if not any(re.search(rf"\b{word}\b", r.get("text", "")) for r in selected):
+                row["relevance"] = row.get("score", 0)
+                selected.append(row)
+        if meta is None:
+            if is_formula_context_question(question):
+                selected = await expand_adjacent_formula_chunks(session_id, selected, owner)
+            else:
+                await expand_adjacent_formula_chunks(session_id, selected[:2], owner, already=selected)
+
         # Step 6: Build context string
-        context_chunks = [r.get("text", "").strip() for r in selected if r.get("text")]
+        context_chunks = [f"[{i}] {r.get('text', '').strip()}" for i, r in enumerate(selected, 1) if r.get("text")]
         context = "\n\n---\n\n".join(context_chunks)
 
         # Step 7: Build sources list
@@ -272,9 +443,12 @@ async def retrieve_chunks(
             {
                 "sourceKey": r.get("sourceKey", ""),
                 "filename": r.get("filename", ""),  # Legacy index only; new writes omit names.
-                "section": f"Chunk {r.get('chunk_index', -1)}"
+                "section": source_section(r),
+                "pageStart": r.get("pageStart"),
+                "pageEnd": r.get("pageEnd"),
+                "citation": i,
             }
-            for r in selected
+            for i, r in enumerate(selected, 1)
         ]
 
         # Step 8: Confidence from average similarity to the question vector (F24).
@@ -300,3 +474,9 @@ async def retrieve_chunks(
         if isinstance(e, DependencyError):
             raise
         raise DependencyError("Retrieval failed") from e
+
+
+
+
+
+

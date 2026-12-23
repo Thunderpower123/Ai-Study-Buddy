@@ -17,6 +17,9 @@ class Source(BaseModel):
     filename: str    # Empty from Python for new vectors; Node fills from MongoDB.
     section: str     # e.g. "Page 12" or "Slide 4"
     sourceKey: Optional[str] = None  # Opaque key resolved to a filename by Node.
+    pageStart: Optional[int] = None
+    pageEnd: Optional[int] = None
+    citation: Optional[int] = None
 
 
 class UserProfile(BaseModel):
@@ -74,6 +77,8 @@ class QueryRequest(BaseModel):
     # F7: the last few messages from MongoDB (excluding this question). Used only when Redis
     # has no history for the session, e.g. after the 1-hour TTL.
     history: Optional[List[HistoryMessage]] = None
+    scopeDocumentKeys: Optional[List[str]] = None
+    scopeChapter: Optional[str] = None
 
     def get_history(self) -> List[dict]:
         return [{"role": m.role, "content": m.content} for m in (self.history or [])]
@@ -110,3 +115,6 @@ class QueryResponse(BaseModel):
     mode: str
     sources: List[Source]
     confidence: Optional[str] = None
+
+
+

@@ -19,7 +19,10 @@ def _kind(line: str) -> str:
         return "figure_caption"
     if _FORMULA.search(line) and len(line) < 250:
         return "formula"
-    if len(line) < 110 and (line.isupper() or re.match(r"^\d+(?:\.\d+)*\s+[A-Z]", line)):
+    # "200 Wh/kg" and "300°C" are values, not headings: a plain number needs a real title word,
+    # and an all-caps heading needs at least three capital letters.
+    if len(line) < 110 and ((line.isupper() and len(re.findall(r"[A-Z]", line)) >= 3)
+                            or re.match(r"^(?:\d+(?:\.\d+)+\s+[A-Z]|\d{1,2}\s+(?:[A-Z][a-z]{2,}|[A-Z]{3,}))", line)):
         return "heading"
     return "paragraph"
 

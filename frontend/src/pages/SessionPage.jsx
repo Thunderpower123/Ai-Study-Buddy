@@ -6,6 +6,9 @@ import { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useAuth } from "../utils/AuthContext";
 import Navbar from "../components/dashboard/Navbar";
+import CitedAnswer from "../components/CitedAnswer";
+import ScopePicker from "../components/ScopePicker";
+import { visionUsageText } from "../utils/documentStatus";
 import {
   getSession, getChatHistory, listDocuments,
   sendMessage, getUploadLimits, requestUploadUrl, putOriginal, completeUpload, deleteDocument,
@@ -51,6 +54,8 @@ export default function SessionPage() {
   const [session,   setSession]   = useState(null);
   const [msgs,      setMsgs]      = useState([]);
   const [docs,      setDocs]      = useState([]);
+  const [selectedDocIds, setSelectedDocIds] = useState([]);
+  const [scopeChapter, setScopeChapter] = useState("");
   const [input,     setInput]     = useState("");
   const [mode,      setMode]      = useState("grounded");
   const [sending,   setSending]   = useState(false);
@@ -108,7 +113,7 @@ export default function SessionPage() {
     setMsgs(p => [...p, { role: "user", content }]);
     setSending(true);
     try {
-      const { data } = await sendMessage(id, { content, mode });
+      const { data } = await sendMessage(id, { content, mode, documentIds: selectedDocIds, chapter: scopeChapter });
       // Backend wraps in ApiResponse → payload is in data.data
       const payload = data?.data ?? data;
       setMsgs(p => [...p, {
@@ -256,12 +261,7 @@ export default function SessionPage() {
                        d.status === "processing" ? "Processing" :
                        `${d.totalChunks || 0} chunks indexed`}
                     </span>
-                    {d.visionStats && <span className="sp-doc-meta">
-                      Vision: {d.visionStats.pages_vision}/{d.visionStats.pages_scanned} scanned pages;
-                      estimated ${Number(d.visionStats.estimated_cost_usd || 0).toFixed(4)}
-                      {d.visionStats.pages_skipped_budget > 0 ? `; ${d.visionStats.pages_skipped_budget} skipped at budget limit` : ""}
-                      {d.visionStats.pages_vision > 0 ? "; review handwritten equations" : ""}
-                    </span>}
+                    {visionUsageText(d) && <span className="sp-doc-meta">{visionUsageText(d)}</span>}
                   </div>
                   <button className="sp-doc-del" onClick={() => delDoc(d._id)}>
                     <XIcon />
@@ -304,15 +304,7 @@ export default function SessionPage() {
               <div key={i} className={`sp-msg ${m.role}`} style={{ animationDelay: `${i * 0.02}s` }}>
                 {m.role === "assistant" && <div className="sp-avatar">AI</div>}
                 <div className={`sp-bubble ${m.isError ? "err" : ""}`}>
-                  <p>{m.content}</p>
-                  {m.sources?.length > 0 && (
-                    <div className="sp-sources">
-                      <span className="sp-src-label">Sources</span>
-                      {m.sources.map((s, si) => (
-                        <span key={si} className="sp-src">{s.filename} · p.{s.page}</span>
-                      ))}
-                    </div>
-                  )}
+                  {m.role === "assistant" ? <CitedAnswer answer={m.content} sources={m.sources} /> : <p>{m.content}</p>}
                   {m.confidence && (
                     <div className="sp-conf">
                       <span className="sp-conf-dot" style={{
@@ -341,6 +333,8 @@ export default function SessionPage() {
 
           {/* Input */}
           <div className="sp-input-area">
+            <ScopePicker docs={docs} selected={selectedDocIds} onSelected={setSelectedDocIds}
+              chapter={scopeChapter} onChapter={setScopeChapter} />
             <div className="sp-input-box">
               <textarea
                 ref={taRef}
@@ -381,3 +375,5 @@ export default function SessionPage() {
     </div>
   );
 }
+
+

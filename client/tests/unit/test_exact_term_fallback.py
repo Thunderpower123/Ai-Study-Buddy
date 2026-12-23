@@ -60,3 +60,20 @@ def test_fallback_rejects_unrelated_low_score_chunk(rt, monkeypatch):
     monkeypatch.setattr(rt, "search_vectors", search)
     context, _, _, _ = asyncio.run(rt.retrieve_chunks("What is the distribution factor kd?", "s1", []))
     assert context == ""
+
+
+def test_exact_anchor_runs_when_unrelated_high_score_result_exists(rt, monkeypatch):
+    question = "What is the expression for the distribution factor kd?"
+    exact = "Distribution factor: kd = sin(mβ/2) / (m sin(β/2))"
+    async def search(*_args, **kwargs):
+        if kwargs["score_threshold"] > 0:
+            return [{"text": "Unrelated illumination concept", "score": .42,
+                     "vector": [1.0, 0.0], "chunk_index": 2, "sourceKey": "other"}]
+        return [{"text": exact, "score": .38, "vector": [1.0, 0.0],
+                 "chunk_index": 173, "sourceKey": "doc"}]
+    monkeypatch.setattr(rt, "search_vectors", search)
+    async def no_neighbors(*args):
+        return args[1]
+    monkeypatch.setattr(rt, "expand_adjacent_formula_chunks", no_neighbors)
+    context, _, _, _ = asyncio.run(rt.retrieve_chunks(question, "s1", [], owner="owner"))
+    assert exact in context

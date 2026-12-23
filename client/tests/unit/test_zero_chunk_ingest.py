@@ -35,7 +35,7 @@ def test_no_extracted_text_raises(mods, monkeypatch):
 def test_no_chunks_raises(mods, monkeypatch):
     ing, _, err = mods
     monkeypatch.setattr(ing, "extract_text", lambda b: "some text")
-    monkeypatch.setattr(ing, "chunk_text", lambda t: [])
+    monkeypatch.setattr(ing, "chunk_elements", lambda elements, filename: [])
     with pytest.raises(err.EmptyDocumentError):
         asyncio.run(ing.run_ingest(_body()))
 
@@ -47,7 +47,10 @@ def test_all_embeddings_empty_raises(mods, monkeypatch):
         return [None for _ in chunks]
 
     monkeypatch.setattr(ing, "extract_text", lambda b: "some text")
-    monkeypatch.setattr(ing, "chunk_text", lambda t: ["a", "b"])
+    monkeypatch.setattr(ing, "chunk_elements", lambda elements, filename: [{"text": "a"}, {"text": "b"}])
+    async def summary(records, filename):
+        return [], "Document summary"
+    monkeypatch.setattr(ing, "build_summary_tree", summary)
     monkeypatch.setattr(ing, "embed_chunks", all_none)
     with pytest.raises(err.EmptyDocumentError):
         asyncio.run(ing.run_ingest(_body()))
@@ -65,3 +68,5 @@ def test_route_maps_empty_document_to_422_with_reason(mods, monkeypatch):
         asyncio.run(route.ingest(MagicMock(), _body()))
     assert exc.value.status_code == 422
     assert "No readable text" in exc.value.detail
+
+

@@ -177,3 +177,17 @@ export const deleteDocument = asyncHandler(async (req, res) => {
 
     return res.status(200).json(new ApiResponse(200, {}, "Document deleted"));
 });
+
+// C24: resolve a citation only after checking document ownership; never expose storage keys.
+export const openOriginal = asyncHandler(async (req, res) => {
+    if (!/^[0-9a-f]{24}$/i.test(req.params.id)) throw new ApiError(400, "Invalid document ID");
+    const page = req.query.page === undefined ? null : Number(req.query.page);
+    if (page !== null && (!Number.isInteger(page) || page < 1 || page > 600)) {
+        throw new ApiError(400, "Invalid page number");
+    }
+    const doc = await Document.findOne({ _id: req.params.id, userId: req.user._id, status: "ready" });
+    if (!doc || !doc.storageKey) throw new ApiError(404, "Document not found");
+    const signedUrl = await objectStorage.presignDownload(doc.storageKey, doc.storageProvider);
+    const fragment = doc.fileType === "pdf" && page !== null ? `#page=${page}` : "";
+    return res.redirect(302, `${signedUrl}${fragment}`);
+});

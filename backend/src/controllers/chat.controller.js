@@ -13,7 +13,14 @@ import { ApiResponse } from "../utils/ApiResponse.js";
 const HISTORY_FOR_PYTHON = 6; // the prompt uses the last 6 messages
 export const sendMessage = asyncHandler(async (req, res) => {
   const { sessionId } = req.params;
-  const { content, mode } = req.body;
+  const { content, mode, documentIds, chapter } = req.body;
+  if (documentIds !== undefined && (!Array.isArray(documentIds) || documentIds.length > 5 ||
+      documentIds.some(id => !mongoose.isValidObjectId(id)))) {
+    throw new ApiError(400, "Invalid document scope");
+  }
+  if (chapter !== undefined && chapter !== "" && !/^[0-9]{1,3}$/.test(String(chapter))) {
+    throw new ApiError(400, "Invalid chapter scope");
+  }
   const userId = req.user._id;
 
   if (!content) {
@@ -68,7 +75,8 @@ export const sendMessage = asyncHandler(async (req, res) => {
       sessionId,
       userId,
       mode: mode || "grounded",
-      history
+      history,
+      documentIds: documentIds || [], chapter: chapter || null
     });
   } catch (err) {
     console.error("RAG query failed:", err.message);
@@ -137,3 +145,5 @@ export const getChatHistory = asyncHandler(async (req, res) => {
     nextCursor,
   });
 });
+
+

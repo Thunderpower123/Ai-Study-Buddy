@@ -1,0 +1,23 @@
+{
+  "ppt_content_chunks": 21,
+  "ppt_whole_selected": 21,
+  "ppt_whole_complete": true,
+  "dbms_content_chunks": 203,
+  "dbms_selected": 203,
+  "dbms_selection_types": [
+    "content"
+  ],
+  "mach_content_chunks": 516,
+  "mach_selected": 86,
+  "mach_selection_types": [
+    "section"
+  ],
+  "chapter_key": "1",
+  "chapter_rows": 12,
+  "chapter_filter_valid": true,
+  "wrong_owner_rows": 0,
+  "scoped_hits": 8,
+  "scoped_filter_valid": true,
+  "citation_gold_with_indexed_evidence": 48,
+  "citation_page_matches": 48
+}

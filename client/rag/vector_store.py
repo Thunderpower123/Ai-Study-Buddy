@@ -82,6 +82,7 @@ async def upsert_vectors(
     chunks: List[str],
     vectors: List[List[float]],
     owner: str | None = None,
+    locations: List[Dict] | None = None,
 ) -> int:
     """
     Upserts vectors into Pinecone in batches of 100.
@@ -98,7 +99,9 @@ async def upsert_vectors(
         batch_size = 100
         total = len(vectors)
         upserted = 0
-        locations = _chunk_locations(chunks)
+        locations = locations if locations is not None else _chunk_locations(chunks)
+        if len(locations) != len(chunks):
+            raise ValueError("Locations/chunks length mismatch")
 
         for start in range(0, total, batch_size):
             end = start + batch_size
@@ -185,6 +188,9 @@ async def search_vectors(
     top_k: int = 5,
     score_threshold: float = DEFAULT_SCORE_THRESHOLD,
     owner: str | None = None,
+    source_keys: List[str] | None = None,
+    chapter_key: str | None = None,
+    content_only: bool = False,
 ) -> List[Dict]:
     """
     Searches Pinecone for similar vectors.
@@ -212,8 +218,17 @@ async def search_vectors(
             "include_values": True,
             "namespace": session_id,
         }
+        filters = []
         if owner:
-            query_args["filter"] = {"owner": {"$eq": owner}}
+            filters.append({"owner": {"$eq": owner}})
+        if source_keys:
+            filters.append({"sourceKey": {"$in": source_keys}})
+        if chapter_key:
+            filters.append({"chapterKey": {"$eq": chapter_key}})
+        if content_only:
+            filters.append({"chunkType": {"$ne": "summary"}})
+        if filters:
+            query_args["filter"] = filters[0] if len(filters) == 1 else {"$and": filters}
         response = await asyncio.to_thread(index.query, **query_args)
 
         results = []
@@ -232,6 +247,11 @@ async def search_vectors(
                 "filename": metadata.get("filename", ""),  # Legacy vectors only; new writes omit it.
                 "score": score,
                 "chunk_index": metadata.get("chunk_index", -1),
+                "pageStart": metadata.get("pageStart"),
+                "pageEnd": metadata.get("pageEnd"),
+                "sectionPath": metadata.get("sectionPath", ""),
+                "chunkType": metadata.get("chunkType", "text"),
+                "chapterKey": metadata.get("chapterKey"),
                 "vector": match.values if match.values else []
             })
 
@@ -241,3 +261,6 @@ async def search_vectors(
     except Exception as e:
         logger.error(f"Error during vector search: {e}")
         raise DependencyError("Vector search failed") from e  # F3: not "no matches"
+
+
+

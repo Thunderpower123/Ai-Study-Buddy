@@ -71,6 +71,9 @@ def test_ingest_never_calls_vision_without_consent(monkeypatch):
 
     monkeypatch.setattr(ingest, "extract_pdf", lambda _: "--- Page 1 ---\nReadable document text")
     monkeypatch.setattr(ingest, "enhance_scanned_pdf", vision)
+    async def summary(records, filename):
+        return [], "Document summary"
+    monkeypatch.setattr(ingest, "build_summary_tree", summary)
     monkeypatch.setattr(ingest, "embed_chunks", embed)
     monkeypatch.setattr(ingest, "upsert_vectors", upsert)
     fields = dict(file_b64=payload, filename="a.pdf", mimetype="application/pdf",
@@ -97,3 +100,4 @@ def test_image_vision_keeps_page_number_and_budget(monkeypatch):
     ))
     assert "--- Page 1 ---\nω = 2πf" in text
     assert stats["pages_vision"] == 1
+

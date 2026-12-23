@@ -18,6 +18,9 @@ const messageSchema = new mongoose.Schema({
         {
             filename: String,
             section: String,
+            documentId: String,
+            pageStart: Number,
+            citation: Number,
         },
     ],
     confidence: {
@@ -38,3 +41,5 @@ const messageSchema = new mongoose.Schema({
 messageSchema.index({ sessionId: 1, _id: 1 });
 
 export const Message = mongoose.model("Message", messageSchema);
+
+

@@ -1,0 +1,4 @@
+.scope-picker { display: flex; gap: .4rem .7rem; align-items: center; flex-wrap: wrap; padding: .4rem .6rem; font-size: .82rem; }
+.scope-picker label { display: inline-flex; align-items: center; gap: .25rem; max-width: 12rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.scope-picker input[type="checkbox"] { accent-color: var(--accent, #7c8cff); }
+.scope-picker .scope-chapter { width: 4rem; border: 1px solid var(--bd, #888); border-radius: 4px; background: transparent; color: inherit; padding: .2rem; }

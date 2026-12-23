@@ -88,3 +88,43 @@ def test_document_overview_uses_broad_owner_filtered_search(monkeypatch):
     assert meta == "summarise" and "helps students" in context
     assert sources[0]["sourceKey"] == "source-1"
     assert calls and all(call["owner"] == "opaque" and call["score_threshold"] == 0.0 for call in calls)
+
+
+def test_named_presentation_summary_is_an_overview():
+    from chatbot.prompt_builder import is_document_overview
+    assert is_document_overview("Summarise the motivation presentation.")
+
+
+def test_topic_notes_search_content_chunks_before_top_k(monkeypatch):
+    import pinecone
+    monkeypatch.setattr(pinecone, "Pinecone", MagicMock())
+    retrieve = importlib.import_module("rag.retrieve")
+    calls = []
+    async def meta(_):
+        return "notes"
+    async def embedding(_):
+        return [1.0, 0.0]
+    async def search(*args, **kwargs):
+        calls.append(kwargs)
+        return [{"text": "Stepper motors rotate in steps", "sourceKey": "doc",
+                 "chunk_index": 0, "score": .6, "vector": [1.0, 0.0]}]
+    monkeypatch.setattr(retrieve, "detect_meta_command", meta)
+    monkeypatch.setattr(retrieve, "get_embedding", embedding)
+    monkeypatch.setattr(retrieve, "search_vectors", search)
+    monkeypatch.setattr(retrieve, "mmr_select", lambda _q, rows, top_k: [dict(rows[0], relevance=.6)])
+    asyncio.run(retrieve.retrieve_chunks("Make notes on stepper motors.", "s1", owner="owner"))
+    assert calls and all(call.get("content_only") is True for call in calls)
+
+
+def test_meta_selection_keeps_topical_notes_and_summary_head(monkeypatch):
+    import pinecone
+    monkeypatch.setattr(pinecone, "Pinecone", MagicMock())
+    from rag.retrieve import preserve_meta_coverage
+    rows = [{"sourceKey": "doc", "chunk_index": n, "text": f"Part {n}", "score": 1-n/100}
+            for n in range(20)]
+    selected = rows[:2] + rows[5:18]
+    notes = preserve_meta_coverage("notes", selected, rows, 15)
+    summary = preserve_meta_coverage("summarise", selected, rows, 15)
+    assert 18 in [row["chunk_index"] for row in notes]
+    assert 3 in [row["chunk_index"] for row in summary]
+    assert len(summary) <= 15

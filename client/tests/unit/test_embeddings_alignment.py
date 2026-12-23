@@ -75,7 +75,10 @@ def test_ingest_stores_every_vector_on_the_right_text(modules, monkeypatch):
         return len(kw["chunks"])
 
     monkeypatch.setattr(ing, "extract_text", lambda b: "ignored")
-    monkeypatch.setattr(ing, "chunk_text", lambda t: list(CHUNKS))
+    monkeypatch.setattr(ing, "chunk_elements", lambda elements, filename: [{"text": c} for c in CHUNKS])
+    async def summary(records, filename):
+        return [], "Document summary"
+    monkeypatch.setattr(ing, "build_summary_tree", summary)
     monkeypatch.setattr(ing, "upsert_vectors", fake_upsert)
 
     body = MagicMock(
@@ -84,6 +87,8 @@ def test_ingest_stores_every_vector_on_the_right_text(modules, monkeypatch):
     )
     stored = asyncio.run(ing.run_ingest(body))
 
-    assert stored == 2
-    assert captured["chunks"] == ["alpha text", "gamma text"]
-    assert captured["vectors"] == [_vec("alpha text"), _vec("gamma text")]
+    assert stored == 3
+    assert captured["chunks"][:2] == ["alpha text", "gamma text"]
+    assert captured["vectors"][:2] == [_vec("alpha text"), _vec("gamma text")]
+
+

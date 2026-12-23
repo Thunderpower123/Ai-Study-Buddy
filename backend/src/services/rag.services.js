@@ -20,12 +20,20 @@ const SERVICE_KEY = process.env.SERVICE_KEY;
  * @param {Array}  params.history   - F7: last messages from MongoDB [{role, content}], used by Python only when its Redis cache is empty
  * @returns {{ answer, sources, confidence, mode }}
  */
-const query = async ({ question, sessionId, userId, mode = "grounded", history = [] }) => {
+const query = async ({ question, sessionId, userId, mode = "grounded", history = [], documentIds = [], chapter = null }) => {
   // Fetch the user's academic profile to inject into the prompt
   const [userProfile, studentDetails] = await Promise.all([
     UserProfile.findOne({ userId }),
     StudentDetails.findOne({ userId }),
   ]);
+
+  let scopeDocumentKeys = [];
+  if (documentIds.length) {
+    const scoped = await Document.find({ sessionId, userId, _id: { $in: documentIds }, status: "ready" })
+      .select("vectorKey").lean();
+    if (scoped.length !== new Set(documentIds.map(String)).size) throw new Error("Document scope is not available");
+    scopeDocumentKeys = scoped.map(doc => doc.vectorKey);
+  }
 
   // Build a profile object to send to Python
   const profile = {
@@ -58,6 +66,7 @@ const query = async ({ question, sessionId, userId, mode = "grounded", history =
         owner: ownerTokenFor(userId),
         user_profile: profile,
         history,
+        scopeDocumentKeys, scopeChapter: chapter,
         // Python's QueryRequest accepts "grounded" or "general".
         // The frontend toggle sends "grounded" | "extended" — map "extended" → "general"
         // so Python's prompt_builder receives the correct mode hint.
@@ -93,12 +102,15 @@ const query = async ({ question, sessionId, userId, mode = "grounded", history =
   if (sourceKeys.length) {
     const docs = await Document.find({
       sessionId, userId, vectorKey: { $in: sourceKeys },
-    }).select("vectorKey filename").lean();
-    names = new Map(docs.map(doc => [doc.vectorKey, doc.filename]));
+    }).select("_id vectorKey filename").lean();
+    names = new Map(docs.map(doc => [doc.vectorKey, doc]));
   }
   const sources = (data.sources || []).map(source => ({
-    filename: names.get(source.sourceKey) || source.filename || "",
+    filename: names.get(source.sourceKey)?.filename || source.filename || "",
     section: source.section || "",
+    ...(names.get(source.sourceKey)?._id ? { documentId: String(names.get(source.sourceKey)._id) } : {}),
+    ...(source.pageStart != null ? { pageStart: source.pageStart } : {}),
+    ...(source.citation != null ? { citation: source.citation } : {}),
   }));
 
   // Normalise response shape — Python client returns snake_case
@@ -111,3 +123,6 @@ const query = async ({ question, sessionId, userId, mode = "grounded", history =
 };
 
 export const ragService = { query };
+
+
+

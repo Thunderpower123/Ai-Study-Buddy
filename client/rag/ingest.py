@@ -11,7 +11,9 @@ from extractor.docx_extractor import extract_docx
 from extractor.text_extractor import extract_text
 from extractor.image_extractor import extract_image
 from extractor.vision_fallback import enhance_scanned_pdf, enhance_scanned_image
-from extractor.chunker import chunk_text
+from extractor.chunker import chunk_elements
+from extractor.layout_elements import elements_from_text
+from rag.summaries import build_summary_tree
 
 from rag.embeddings import embed_chunks
 from rag.vector_store import upsert_vectors
@@ -123,13 +125,20 @@ async def run_ingest(body: IngestRequest, include_metadata: bool = False) -> int
         # would consume Groq quota for every upload.
 
         # Step 4: Chunk text
-        chunks = chunk_text(text)
+        chunk_records = chunk_elements(elements_from_text(text), body.filename)
+        chunks = [record["text"] for record in chunk_records]
 
         if not chunks:
             logger.warning("Chunking produced no chunks.")
             raise EmptyDocumentError(EMPTY_DOCUMENT_REASON)
 
         logger.info(f"Chunking complete: {len(chunks)} chunks created.")
+
+        section_summaries, document_summary = await build_summary_tree(chunk_records, body.filename)
+        all_records = [*chunk_records, *section_summaries,
+                       {"text": f"{body.filename} › Document summary\n\n{document_summary}",
+                        "chunkType": "summary", "summaryLevel": "document", "sectionPath": ""}]
+        chunks = [record["text"] for record in all_records]
 
         # Step 5: Generate embeddings (F1)
         # embed_chunks returns a list aligned to `chunks`: None marks an empty
@@ -142,13 +151,14 @@ async def run_ingest(body: IngestRequest, include_metadata: bool = False) -> int
                 f"Embedding/chunk length mismatch: {len(raw_vectors)} vectors for {len(chunks)} chunks"
             )
 
-        aligned = [(c, v) for c, v in zip(chunks, raw_vectors) if v]
+        aligned = [(record, v) for record, v in zip(all_records, raw_vectors) if v]
 
         if not aligned:
             logger.warning("All embeddings were empty after filtering.")
             raise EmptyDocumentError(EMPTY_DOCUMENT_REASON)
 
-        aligned_chunks = [c for c, _ in aligned]
+        aligned_chunks = [record["text"] for record, _ in aligned]
+        aligned_locations = [{k: v for k, v in record.items() if k != "text"} for record, _ in aligned]
         vectors = [v for _, v in aligned]
 
         dropped = len(chunks) - len(aligned_chunks)
@@ -164,6 +174,7 @@ async def run_ingest(body: IngestRequest, include_metadata: bool = False) -> int
             owner=body.owner,
             filename=body.filename,
             chunks=aligned_chunks,
+            locations=aligned_locations,
             vectors=vectors
         )
 
@@ -177,9 +188,12 @@ async def run_ingest(body: IngestRequest, include_metadata: bool = False) -> int
                 "page_count": page_count,
                 "content_hash": hashlib.sha256(file_bytes).hexdigest(),
                 "vision_stats": vision_stats,
+                "summary": document_summary,
             }
         return stored_count
 
     except Exception as e:
         logger.error(f"Ingest pipeline failed: {e}")
         raise
+
+

@@ -29,6 +29,12 @@ export const googleLogin    = (credential) => API.post("/users/google", { idToke
 export const logoutUser     = ()           => API.post("/users/logout");
 export const getCurrentUser = ()           => API.get("/users/me");
 export const changePassword = (data)       => API.put("/users/change-password", data);
+// Body is { password } or { idToken }
+export const deleteAccount  = (proof)      => API.delete("/users/account", { data: proof });
+export const verifyEmail        = (token)  => API.post("/users/verify-email", { token });
+export const resendVerification = (email)  => API.post("/users/resend-verification", { email });
+export const forgotPassword     = (email)  => API.post("/users/forgot-password", { email });
+export const resetPassword      = (token, password) => API.post("/users/reset-password", { token, password });
 
 // ── Student Details (first-time onboarding) ──────────────────────────────
 export const saveStudentDetails = (data) => API.post("/student-details", data);

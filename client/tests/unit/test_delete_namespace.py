@@ -64,6 +64,13 @@ def test_route_succeeds_when_delete_works(route, monkeypatch):
     async def ok(_):
         return None
 
+    cleared = []
+
+    async def clear(session_id):
+        cleared.append(session_id)
+
     monkeypatch.setattr(route, "delete_namespace", ok)
+    monkeypatch.setattr(route, "delete_chat_history", clear)
     result = asyncio.run(route.delete_namespace_route(MagicMock(), MagicMock(sessionId="s1")))
     assert result.success is True
+    assert cleared == ["s1"]

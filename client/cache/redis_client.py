@@ -59,6 +59,14 @@ async def get_chat_history(session_id: str) -> List[Dict]:
         return []
 
 
+async def delete_chat_history(session_id: str) -> None:
+    """Removes a session's cached chat. A failure is only logged: the key expires within the TTL."""
+    try:
+        await asyncio.to_thread(redis.delete, _build_key(session_id))
+    except Exception as e:
+        logger.error(f"Error deleting chat history for session={session_id}: {e}")
+
+
 async def append_chat_turn(
     session_id: str,
     question: str,

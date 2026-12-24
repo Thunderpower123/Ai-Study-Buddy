@@ -2,6 +2,7 @@ from fastapi import APIRouter, HTTPException, Request
 from schemas.delete import DeleteNamespaceRequest, DeleteNamespaceResponse
 from utils.auth import verify_service_key
 from rag.vector_store import delete_namespace
+from cache.redis_client import delete_chat_history
 from utils.logging import get_logger
 
 logger = get_logger(__name__)
@@ -24,6 +25,7 @@ async def delete_namespace_route(request: Request, body: DeleteNamespaceRequest)
 
     try:
         await delete_namespace(body.sessionId)
+        await delete_chat_history(body.sessionId)
         logger.info(f"Namespace deleted successfully: {body.sessionId}")
         return DeleteNamespaceResponse(
             success=True,

@@ -30,7 +30,7 @@ export default function Register({ onSwitchToLogin }) {
   const [isLoading,     setIsLoading]     = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error,         setError]         = useState('');
-  const [form, setForm] = useState({ name: '', email: '', age: '', password: '', confirmPassword: '' });
+  const [form, setForm] = useState({ name: '', email: '', password: '', confirmPassword: '' });
 
   const googleBtnRef = useRef(null);
 
@@ -79,7 +79,6 @@ export default function Register({ onSwitchToLogin }) {
       const res = await registerUser({
         name: form.name,
         email: form.email,
-        age: Number(form.age),
         password: form.password,
       });
       if (res.data?.success) {
@@ -114,15 +113,9 @@ export default function Register({ onSwitchToLogin }) {
           <input className="form-input" type="text" name="name" placeholder="e.g. John Doe" value={form.name} onChange={handleChange} required />
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 80px', gap: '16px' }}>
-          <div className="form-group">
-            <label className="form-label">Email Address</label>
-            <input className="form-input" type="email" name="email" placeholder="name@example.com" value={form.email} onChange={handleChange} required />
-          </div>
-          <div className="form-group">
-            <label className="form-label">Age</label>
-            <input className="form-input" type="number" name="age" placeholder="18+" min="1" value={form.age} onChange={handleChange} required />
-          </div>
+        <div className="form-group">
+          <label className="form-label">Email Address</label>
+          <input className="form-input" type="email" name="email" placeholder="name@example.com" value={form.email} onChange={handleChange} required />
         </div>
 
         <div className="form-group">

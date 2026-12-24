@@ -1,9 +1,9 @@
 // frontend/src/pages/Auth.jsx
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { GoogleLogin } from "@react-oauth/google";
 import { useAuth } from "../utils/AuthContext";
-import { loginUser, registerUser, googleLogin } from "../utils/api";
+import { loginUser, registerUser, googleLogin, resendVerification } from "../utils/api";
 import "../styles/theme.css";
 import "../styles/auth.css";
 
@@ -89,22 +89,34 @@ export default function AuthPage() {
   const [showPw2, setShowPw2] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error,   setError]   = useState("");
+  const [notice,     setNotice]     = useState("");
+  const [unverified, setUnverified] = useState("");
 
   const [loginForm, setLoginForm] = useState({ email: "", password: "" });
-  const [regForm,   setRegForm]   = useState({ name: "", email: "", age: "", password: "", confirm: "" });
+  const [regForm,   setRegForm]   = useState({ name: "", email: "", password: "", confirm: "" });
 
   const handleLogin = async (e) => {
     e.preventDefault();
     if (!loginForm.email || !loginForm.password) { setError("Please fill all fields."); return; }
-    setLoading(true); setError("");
+    setLoading(true); setError(""); setNotice(""); setUnverified("");
     try {
       const { data } = await loginUser(loginForm);
       const u = data.data ?? data.user ?? data;
       setUser(u);
-      navigate("/dashboard");
+      navigate(u.isProfileComplete ? "/dashboard" : "/student-details");
     } catch (e) {
+      if (e.response?.data?.code === "EMAIL_NOT_VERIFIED") setUnverified(loginForm.email);
       setError(e.response?.data?.message || "Invalid email or password.");
     } finally { setLoading(false); }
+  };
+
+  const handleResend = async () => {
+    try {
+      const { data } = await resendVerification(unverified);
+      setError(""); setUnverified(""); setNotice(data.message);
+    } catch (e) {
+      setError(e.response?.data?.message || "Could not send the email. Try again.");
+    }
   };
 
   const handleRegister = async (e) => {
@@ -114,10 +126,12 @@ export default function AuthPage() {
     if (regForm.password.length < 8) { setError("Password must be at least 8 characters."); return; }
     setLoading(true); setError("");
     try {
-      const { data } = await registerUser({ name: regForm.name, email: regForm.email, age: Number(regForm.age), password: regForm.password });
+      const { data } = await registerUser({ name: regForm.name, email: regForm.email, password: regForm.password });
       const u = data.data ?? data.user ?? data;
-      setUser(u);
-      navigate("/student-details");
+      // No session yet: the email has to be verified first
+      switchTab("login");
+      setLoginForm({ email: u.email, password: "" });
+      setNotice(data.message);
     } catch (e) {
       setError(e.response?.data?.message || "Registration failed. Try again.");
     } finally { setLoading(false); }
@@ -140,6 +154,8 @@ export default function AuthPage() {
     setSlideDir(t === "register" ? "slide-left" : "slide-right");
     setTab(t);
     setError("");
+    setNotice("");
+    setUnverified("");
   };
 
   return (
@@ -226,10 +242,13 @@ export default function AuthPage() {
                     </button>
                   </div>
                 </div>
+                {notice && <div role="status">{notice}</div>}
                 {error && <div className="auth-err">{error}</div>}
+                {unverified && <button type="button" className="auth-submit-btn" onClick={handleResend}>Resend verification email</button>}
                 <button type="submit" className="auth-submit-btn" disabled={loading}>
                   {loading ? <span className="spinner" /> : "Sign In →"}
                 </button>
+                <Link to="/forgot-password">Forgot password?</Link>
                 <div className="auth-divider">or</div>
                 <div className="auth-google-wrap">
                   <GoogleLogin onSuccess={handleGoogle} onError={() => setError("Google sign-in failed.")}
@@ -264,12 +283,6 @@ export default function AuthPage() {
                       value={regForm.email} onChange={e => setRegForm(p => ({...p, email: e.target.value}))}
                       autoComplete="email" required />
                   </div>
-                </div>
-                <div className="auth-field">
-                  <label>Age</label>
-                  <input className="auth-input no-ico" type="number" placeholder="20"
-                    value={regForm.age} onChange={e => setRegForm(p => ({...p, age: e.target.value}))}
-                    min="10" max="100" />
                 </div>
                 <div className="auth-field">
                   <label>Password</label>

@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 
 import Auth from "./pages/Auth";
+import { VerifyEmail, ForgotPassword, ResetPassword } from "./pages/AccountEmail";
 import Dashboard from "./pages/Dashboard";
 import StudentDetails from "./pages/StudentDetails";
 import Session from "./pages/SessionPage";
@@ -16,6 +17,9 @@ function App() {
 
       {/* public */}
       <Route path="/auth" element={<Auth />} />
+      <Route path="/verify-email" element={<VerifyEmail />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
 
       {/* protected */}
       <Route

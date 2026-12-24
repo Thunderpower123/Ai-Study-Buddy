@@ -2,8 +2,9 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../utils/AuthContext";
+import { GoogleLogin } from "@react-oauth/google";
 import Navbar from "../components/dashboard/Navbar";
-import { getProfile, updateProfile, changePassword } from "../utils/api";
+import { getProfile, updateProfile, changePassword, deleteAccount } from "../utils/api";
 import "../styles/theme.css";
 import "../styles/Profile.css";
 
@@ -143,7 +144,7 @@ const TABS = [
 
 export default function Profile() {
   const nav = useNavigate();
-  const { user, logout } = useAuth();
+  const { user, logout, setUser } = useAuth();
 
   const [tab,     setTab]     = useState("academic");
   const [loading, setLoading] = useState(true);
@@ -156,6 +157,9 @@ export default function Profile() {
     interests:[], domains:[], linkedinUrl:"", githubUrl:"",
   });
   const [pw, setPw] = useState({ current:"", next:"", confirm:"" });
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [deletePw, setDeletePw] = useState("");
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => { load(); }, []);
 
@@ -223,6 +227,18 @@ export default function Profile() {
       setPw({ current:"", next:"", confirm:"" });
     } catch(e) { toast(e.response?.data?.message || "Incorrect current password.", "err"); }
     finally { setSaving(false); }
+  };
+
+  const removeAccount = async (proof) => {
+    setDeleting(true);
+    try {
+      await deleteAccount(proof);
+      setUser(null);   // the server already cleared the cookies
+      nav("/auth");
+    } catch(e) {
+      toast(e.response?.data?.message || "Could not delete the account. Please try again.", "err");
+      setDeleting(false);
+    }
   };
 
   const initials = user?.name?.split(" ").map(n=>n[0]).join("").toUpperCase().slice(0,2) || "?";
@@ -394,6 +410,45 @@ export default function Profile() {
                     {saving ? <span className="spinner" /> : "Update Password"}
                   </button>
                 </div>
+              </div>
+
+              <div className="pf-section">
+                <h3 className="pf-section-title">Delete Account</h3>
+                <p className="pf-section-sub">
+                  Permanently removes your account, study sessions, uploaded files and chat history.
+                </p>
+                {!confirmingDelete ? (
+                  <div className="pf-actions">
+                    <button type="button" className="btn-primary" onClick={() => setConfirmingDelete(true)}>
+                      Delete my account
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <div className="pf-field">
+                      <label>Password</label>
+                      <input className="pf-input" type="password" value={deletePw} autoComplete="current-password"
+                        onChange={e => setDeletePw(e.target.value)} placeholder="Enter your password to confirm" />
+                    </div>
+                    {user?.googleId && !deleting && (
+                      <div className="pf-field">
+                        <label>Signed up with Google? Choosing your Google account deletes immediately</label>
+                        <GoogleLogin onSuccess={r => removeAccount({ idToken: r.credential })}
+                          onError={() => toast("Google confirmation failed.", "err")} />
+                      </div>
+                    )}
+                    <div className="pf-actions">
+                      <button type="button" className="pf-chip" disabled={deleting}
+                        onClick={() => { setConfirmingDelete(false); setDeletePw(""); }}>
+                        Cancel
+                      </button>
+                      <button type="button" className="btn-primary" disabled={deleting || !deletePw}
+                        onClick={() => removeAccount({ password: deletePw })}>
+                        {deleting ? <span className="spinner" /> : "Permanently delete"}
+                      </button>
+                    </div>
+                  </>
+                )}
               </div>
             </div>
           )}

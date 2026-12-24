@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import mongoose from "mongoose";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
@@ -16,9 +17,6 @@ const userSchema = new mongoose.Schema({
         required: true,
         trim: true
     },
-    age: {
-        type: Number
-    },
     password: {
         type: String,
         required: function () {
@@ -36,8 +34,9 @@ const userSchema = new mongoose.Schema({
     profilePicture: {
         type: String
     },
-    refreshToken: {
-        type: String
+    emailVerified: {
+        type: Boolean,
+        default: false
     },
     lastLogin: {
         type: Date
@@ -61,12 +60,13 @@ userSchema.methods.isPasswordCorrect = async function (password) {
 };
 
 // 🎟 access token
-userSchema.methods.generateAccessToken = function () {
+userSchema.methods.generateAccessToken = function (sid) {
     return jwt.sign(
         {
             _id: this._id,
             email: this.email,
-            name: this.name
+            name: this.name,
+            sid: String(sid)
         },
         process.env.ACCESS_TOKEN_SECRET,
         {
@@ -76,12 +76,14 @@ userSchema.methods.generateAccessToken = function () {
 };
 
 // 🔁 refresh token
-userSchema.methods.generateRefreshToken = function () {
+userSchema.methods.generateRefreshToken = function (sid) {
     return jwt.sign(
-        { _id: this._id },
+        // jwtid keeps two tokens issued in the same second different
+        { _id: this._id, sid: String(sid) },
         process.env.REFRESH_TOKEN_SECRET,
         {
-            expiresIn: process.env.REFRESH_TOKEN_EXPIRY
+            expiresIn: process.env.REFRESH_TOKEN_EXPIRY,
+            jwtid: crypto.randomUUID()
         }
     );
 };

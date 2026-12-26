@@ -6,6 +6,7 @@ import { UserProfile } from "../models/userprofile.models.js";
 import { StudentDetails } from "../models/studentdetails.models.js";
 import { Document } from "../models/document.models.js";
 import { ownerTokenFor } from "../utils/vectorTokens.js";
+import { ApiError } from "../utils/ApiError.js";
 
 const PYTHON_CLIENT_URL = process.env.PYTHON_CLIENT_URL || "http://localhost:8001";
 const SERVICE_KEY = process.env.SERVICE_KEY;
@@ -31,7 +32,7 @@ const query = async ({ question, sessionId, userId, mode = "grounded", history =
   if (documentIds.length) {
     const scoped = await Document.find({ sessionId, userId, _id: { $in: documentIds }, status: "ready" })
       .select("vectorKey").lean();
-    if (scoped.length !== new Set(documentIds.map(String)).size) throw new Error("Document scope is not available");
+    if (scoped.length !== new Set(documentIds.map(String)).size) throw new ApiError(400, "Document scope is not available");
     scopeDocumentKeys = scoped.map(doc => doc.vectorKey);
   }
 
@@ -53,6 +54,7 @@ const query = async ({ question, sessionId, userId, mode = "grounded", history =
   const timeout = setTimeout(() => controller.abort(), 120000); // 120s timeout — RAG pipeline (embed + search + GPT) can take 60-90s
 
   let response;
+  let data;
   try {
     response = await fetch(`${PYTHON_CLIENT_URL}/query`, {
       method: "POST",
@@ -74,13 +76,20 @@ const query = async ({ question, sessionId, userId, mode = "grounded", history =
       }),
       signal: controller.signal,
     });
+    if (response.ok) data = await response.json();
   } catch (err) {
     if (err.name === "AbortError") {
-      throw new Error("Python client /query timed out after 120s");
+      throw new ApiError(504, "Answer generation timed out. Please try again.");
     }
     throw err;
   } finally {
     clearTimeout(timeout);
+  }
+
+  if ([400, 429, 504].includes(response.status)) {
+    // C6: the quota message is written for users, so pass it through
+    const body = await response.json().catch(() => ({}));
+    throw new ApiError(response.status, typeof body.detail === "string" ? body.detail : "Request could not be completed.");
   }
 
   if (!response.ok) {
@@ -88,7 +97,6 @@ const query = async ({ question, sessionId, userId, mode = "grounded", history =
     throw new Error(`Python client /query failed (${response.status}): ${text}`);
   }
 
-  const data = await response.json();
 
   // F2: Python reports failure as success:false or an empty answer. Never pass it on as an answer.
   if (data.success === false || !data.answer) {

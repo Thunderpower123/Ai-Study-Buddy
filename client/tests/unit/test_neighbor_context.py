@@ -83,12 +83,12 @@ def test_acronym_adds_nothing_when_already_covered(env):
     assert "appears again" not in context
 
 
-def test_weak_passages_are_dropped_but_two_are_always_kept(env):
+def test_weak_passages_are_dropped_but_multipart_keeps_two(env):
     rt, _, monkeypatch = env
     scores = [0.60, 0.45, 0.44, 0.55]
     monkeypatch.setattr(rt, "mmr_select", lambda q, c, top_k: [
         {**r, "relevance": s} for r, s in zip(c, scores)])
     rows = [row(10, "first"), row(20, "second"), row(30, "weak"), row(40, "close")]
-    context = run(env, "Tell me about alpha", rows)
+    context = run(env, "Explain alpha and beta", rows)
     assert "first" in context and "second" in context and "close" in context
     assert "weak" not in context

@@ -1,4 +1,5 @@
-from pydantic import BaseModel, model_validator
+from schemas.base import ApiModel as BaseModel
+from pydantic import Field, model_validator
 
 
 class IngestRequest(BaseModel):
@@ -32,10 +33,10 @@ class IngestRequest(BaseModel):
     """
     file_b64: str | None = None  # Legacy tests; exposed Node route uses downloadUrl.
     downloadUrl: str | None = None  # Short-lived object-storage GET URL, never logged.
-    filename: str
+    filename: str = Field(min_length=1, max_length=255)
     mimetype: str
-    sessionId: str
-    documentId: str
+    sessionId: str = Field(min_length=1, max_length=128, pattern=r"\S")
+    documentId: str = Field(min_length=1, max_length=128, pattern=r"\S")
     owner: str | None = None  # Opaque HMAC token; Node never sends the raw user ID.
 
     knownHashes: list[str] = []  # SHA-256 of ready files in the same session (C3).

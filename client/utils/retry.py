@@ -1,57 +1,45 @@
 import asyncio
 import functools
+import random
 from typing import Callable, Any, Coroutine
+
+import httpx
+import openai
 
 from utils.logging import get_logger
 
 logger = get_logger(__name__)
 
 
+def is_retryable(exc: Exception) -> bool:
+    """Only transient failures: 429, 5xx, timeouts and dropped connections."""
+    if getattr(exc, "code", None) == "insufficient_quota":
+        return False
+    if isinstance(exc, (openai.APIConnectionError, httpx.TransportError, TimeoutError, ConnectionError)):
+        return True  # APITimeoutError is a subclass of APIConnectionError
+    status = getattr(exc, "status_code", None) or getattr(exc, "status", None)
+    return isinstance(status, int) and (status == 429 or status >= 500)
+
+
 def async_retry(retries: int = 3, delay: float = 1.0):
     """
-    Decorator for retrying async functions.
-
-    Args:
-        retries: Number of retry attempts (default: 3)
-        delay: Delay between retries in seconds (default: 1.0)
-
-    Behavior:
-        - Retries the async function if it raises an exception
-        - Waits `delay` seconds between attempts
-        - Logs each retry attempt
-        - On final failure, re-raises the last exception
-
-    Usage:
-        @async_retry(retries=3, delay=1)
-        async def call_openai(...):
-            ...
+    Retry an async function on transient errors only, with exponential
+    backoff and jitter. `retries` is the total number of attempts.
     """
 
     def decorator(func: Callable[..., Coroutine[Any, Any, Any]]):
         @functools.wraps(func)
         async def wrapper(*args, **kwargs):
-            last_exception = None
-
             for attempt in range(1, retries + 1):
                 try:
                     return await func(*args, **kwargs)
-
                 except Exception as e:
-                    last_exception = e
-
-                    if attempt < retries:
-                        logger.warning(
-                            f"Retry {attempt}/{retries} failed for {func.__name__}: {e}. "
-                            f"Retrying in {delay} seconds..."
-                        )
-                        await asyncio.sleep(delay)
-                    else:
-                        logger.error(
-                            f"Final attempt {attempt}/{retries} failed for {func.__name__}: {e}"
-                        )
-
-            # Re-raise the last exception after all retries fail
-            raise last_exception
+                    if attempt == retries or not is_retryable(e):
+                        logger.error(f"{func.__name__} failed on attempt {attempt}/{retries}: {type(e).__name__}")
+                        raise
+                    wait = delay * 2 ** (attempt - 1) + random.uniform(0, delay)
+                    logger.warning(f"{func.__name__} attempt {attempt}/{retries}: {type(e).__name__}. Retrying in {wait:.1f}s")
+                    await asyncio.sleep(wait)
 
         return wrapper
 

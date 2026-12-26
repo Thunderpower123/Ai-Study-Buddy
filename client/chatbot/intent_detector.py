@@ -34,10 +34,13 @@ Higher → fewer detections (risk false negatives, falls to grounded)
 """
 
 import asyncio
+from chatbot.task_intent import explicit_task, information_question, explicit_extension
 import numpy as np
 from typing import Optional, Dict, List, Tuple
 
 from llm.openai_client import get_embedding
+from cache.seed_store import load_vectors, save_vectors, seed_key
+from config.settings import settings
 from utils.logging import get_logger
 
 logger = get_logger(__name__)
@@ -172,8 +175,11 @@ async def _init_cache() -> None:
     flat_seeds.extend(EXTENDED_SEEDS)
     ext_end = len(flat_seeds)
 
-    embed_tasks = [get_embedding(seed) for seed in flat_seeds]
-    all_vectors = await asyncio.gather(*embed_tasks, return_exceptions=True)
+    key = seed_key(settings.OPENAI_EMBEDDING_MODEL, flat_seeds)
+    stored = await load_vectors(key, len(flat_seeds))
+    all_vectors = stored or await asyncio.gather(
+        *(get_embedding(seed) for seed in flat_seeds), return_exceptions=True
+    )
 
     total_successful = 0
 
@@ -205,6 +211,9 @@ async def _init_cache() -> None:
         return
 
     _CACHE_READY = True
+    # Store only a complete set, so a partial failure is never shared
+    if stored is None and total_successful == len(flat_seeds):
+        await save_vectors(key, all_vectors)
     logger.info(
         f"Intent cache ready: {sum(len(v) for v in _INTENT_SEED_CACHE.values())} "
         f"seed vectors across {len(_INTENT_SEED_CACHE)} intents + "
@@ -226,6 +235,11 @@ def _score_intent(query_vec: List[float], seed_vecs: List[List[float]]) -> float
 
 
 def _keyword_fallback(question: str) -> Optional[str]:
+    if information_question(question):
+        return None
+    task = explicit_task(question)
+    if task:
+        return task
     q = question.lower().strip()
     for intent, keywords in KEYWORD_FALLBACK.items():
         for kw in keywords:
@@ -241,6 +255,11 @@ async def detect_intent(question: str) -> Optional[str]:
     Returns: "notes" | "summarise" | "key_concepts" | "quiz" | "study_plan" | None
     None → no special intent → grounded/extended mode.
     """
+    task = explicit_task(question)
+    if task:
+        return task
+    if information_question(question):
+        return None
     try:
         await _init_cache()
 
@@ -290,6 +309,8 @@ async def detect_extended_mode_semantic(question: str) -> bool:
     Returns True if the student wants explanation beyond their notes.
     Fixes false positive: "how does X work" no longer triggers extended mode.
     """
+    if explicit_extension(question):
+        return True
     try:
         await _init_cache()
 
@@ -307,6 +328,10 @@ async def detect_extended_mode_semantic(question: str) -> bool:
     except Exception as e:
         logger.error(f"Extended mode detection failed: {e}")
         return False
+
+
+def cache_ready() -> bool:
+    return _CACHE_READY
 
 
 async def warmup_intent_cache() -> None:

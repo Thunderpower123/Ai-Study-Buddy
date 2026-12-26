@@ -5,12 +5,14 @@ import { Session } from "../models/session.models.js";
 import { Document } from "../models/document.models.js";
 import { routeMessage, fileStatusAnswer } from "../services/message-router.js";
 import { ragService } from "../services/rag.services.js";
+import { takeQuestion, refundQuestion } from "../services/quota.service.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 
 // 🔹 SEND MESSAGE
 const HISTORY_FOR_PYTHON = 6; // the prompt uses the last 6 messages
+const MAX_QUESTION_CHARS = 8000; // C6
 export const sendMessage = asyncHandler(async (req, res) => {
   const { sessionId } = req.params;
   const { content, mode, documentIds, chapter } = req.body;
@@ -23,8 +25,11 @@ export const sendMessage = asyncHandler(async (req, res) => {
   }
   const userId = req.user._id;
 
-  if (!content) {
+  if (typeof content !== "string" || !content.trim()) {
     throw new ApiError(400, "Message content is required");
+  }
+  if (content.length > MAX_QUESTION_CHARS) {
+    throw new ApiError(400, `Message is too long (maximum ${MAX_QUESTION_CHARS} characters)`);
   }
 
   // ✅ check session exists & belongs to user
@@ -44,6 +49,13 @@ export const sendMessage = asyncHandler(async (req, res) => {
   const prior = await Message.find({ sessionId }).sort({ _id: -1 }).limit(HISTORY_FOR_PYTHON);
   const history = prior.reverse().map((m) => ({ role: m.role, content: m.content }));
 
+  // C6: greetings and file-status replies call no model, so they are free
+  const route = routeMessage(content);
+  const charged = route !== "file_status" && route !== "greeting";
+  if (charged && !(await takeQuestion(userId)).allowed) {
+    throw new ApiError(429, "Daily question limit reached. It resets at midnight IST.");
+  }
+
   // ✅ 1. Save USER message
   const userMessage = await Message.create({
     sessionId,
@@ -62,7 +74,6 @@ export const sendMessage = asyncHandler(async (req, res) => {
   // so a retry doesn't leave a duplicate question in the history.
   let ragResponse;
   try {
-    const route = routeMessage(content);
     if (route === "file_status") {
       const docs = await Document.find({ sessionId, userId }).select("filename status").lean();
       ragResponse = { answer: fileStatusAnswer(docs), sources: [], confidence: null,
@@ -81,6 +92,8 @@ export const sendMessage = asyncHandler(async (req, res) => {
   } catch (err) {
     console.error("RAG query failed:", err.message);
     await Message.deleteOne({ _id: userMessage._id });
+    if (charged) await refundQuestion(userId);
+    if ([400, 429, 504].includes(err.statusCode)) throw err; // C6: keep the quota message
     throw new ApiError(502, "Could not generate an answer. Please try again.");
   }
 

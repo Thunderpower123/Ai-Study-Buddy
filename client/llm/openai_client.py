@@ -2,13 +2,16 @@ from openai import AsyncOpenAI
 from typing import List, Dict
 
 from config.settings import settings
+from cache.usage_limits import record_tokens
 from utils.logging import get_logger
 from utils.retry import async_retry
 
 logger = get_logger(__name__)
 
-# Single shared async client (module-level)
-client = AsyncOpenAI(api_key=settings.OPENAI_API_KEY)
+# Chat and query calls: our decorator is the only retry layer (C7)
+client = AsyncOpenAI(api_key=settings.OPENAI_API_KEY, max_retries=0, timeout=40.0)
+# Ingest work (summaries, vision) is not behind a user request timeout
+background_client = client.with_options(max_retries=2, timeout=90.0)
 
 # Modes that generate long structured output — quiz, summary, detailed notes, study plan, etc.
 # These need a much higher token ceiling or GPT cuts off mid-response.
@@ -38,7 +41,8 @@ async def get_embedding(text: str) -> List[float]:
 
         response = await client.embeddings.create(
             model=settings.OPENAI_EMBEDDING_MODEL,
-            input=cleaned
+            input=cleaned,
+            timeout=15.0
         )
         embedding = response.data[0].embedding
         logger.info(f"Embedding generated | model={settings.OPENAI_EMBEDDING_MODEL}")
@@ -71,7 +75,8 @@ async def get_embeddings_batch(texts: List[str]) -> List[List[float]]:
 
         response = await client.embeddings.create(
             model=settings.OPENAI_EMBEDDING_MODEL,
-            input=list(valid_texts)
+            input=list(valid_texts),
+            timeout=15.0
         )
 
         result: List[List[float]] = [[] for _ in texts]
@@ -86,7 +91,7 @@ async def get_embeddings_batch(texts: List[str]) -> List[List[float]]:
         raise
 
 
-@async_retry(retries=3, delay=1.0)
+@async_retry(retries=2, delay=1.0)
 async def get_chat_response(messages: List[Dict], mode: str = "grounded") -> str:
     """
     Generates a chat completion from OpenAI.
@@ -109,15 +114,31 @@ async def get_chat_response(messages: List[Dict], mode: str = "grounded") -> str
 
         logger.info(f"Chat request | model={settings.OPENAI_CHAT_MODEL} | mode={mode} | max_tokens={max_tokens}")
 
-        response = await client.chat.completions.create(
-            model=settings.OPENAI_CHAT_MODEL,
-            messages=messages,
-            max_completion_tokens=max_tokens,
-            reasoning_effort="none",
-            temperature=0.3
-        )
-
-        reply = response.choices[0].message.content.strip()
+        request_messages = list(messages)
+        if mode == "summarise":
+            request_messages.insert(0, {"role": "system", "content":
+                "Keep the entire summary under 900 words. Cover every major section briefly, "
+                "including the final sections. Use complete sentences and retain numbered citations."})
+        for attempt in range(2):
+            response = await client.chat.completions.create(
+                model=settings.OPENAI_CHAT_MODEL,
+                messages=request_messages,
+                max_completion_tokens=max_tokens,
+                reasoning_effort="none",
+                temperature=0.3
+            )
+            used = getattr(getattr(response, "usage", None), "total_tokens", None)
+            if isinstance(used, int):
+                await record_tokens(used)  # Count both drafts, including discarded truncated output.
+            choice = response.choices[0]
+            if choice.finish_reason != "length":
+                break
+            if attempt or mode not in LONG_OUTPUT_MODES:
+                raise ValueError("Model response exceeded its output limit; incomplete answer discarded")
+            request_messages.insert(0, {"role": "system", "content":
+                "The previous draft exceeded its output limit. Rewrite the complete requested answer "
+                "in under 450 words. Include every requested part briefly; keep citations and finish every sentence."})
+        reply = (choice.message.content or "").strip()
         logger.info("Chat response generated successfully.")
         return reply
 

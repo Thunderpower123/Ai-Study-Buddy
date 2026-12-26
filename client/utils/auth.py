@@ -1,3 +1,5 @@
+from hmac import compare_digest
+
 from fastapi import Request, HTTPException
 from config.settings import settings
 
@@ -19,5 +21,5 @@ def verify_service_key(request: Request):
     the request body (no schema changes needed to add auth).
     """
     key = request.headers.get("x-service-key")
-    if not key or key != settings.SERVICE_KEY:
+    if not key or not compare_digest(key.encode("utf-8"), settings.SERVICE_KEY.encode("utf-8")):
         raise HTTPException(status_code=401, detail="Unauthorized: invalid service key")

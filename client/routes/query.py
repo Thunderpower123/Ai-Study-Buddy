@@ -1,5 +1,7 @@
 from fastapi import APIRouter, Request, HTTPException
 import re
+import asyncio
+from config.settings import settings
 from schemas.query import QueryRequest, QueryResponse
 from utils.auth import verify_service_key
 from chatbot.chat_service import run_chat
@@ -31,8 +33,11 @@ async def query(request: Request, body: QueryRequest):
         raise HTTPException(status_code=400, detail="Owner token is required")
 
     # ── REAL PIPELINE (uncomment when OPENAI_API_KEY is configured) ──────────
-    result = await run_chat(body)
-    return result
+    try:
+        async with asyncio.timeout(settings.QUERY_DEADLINE_SECONDS):
+            return await run_chat(body)
+    except TimeoutError:
+        raise HTTPException(status_code=504, detail="Answer generation timed out. Please try again.") from None
 
     # ── STUB (delete these 7 lines once you switch to real above) ────────────
     # return QueryResponse(

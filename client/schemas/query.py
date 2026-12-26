@@ -1,11 +1,12 @@
-from pydantic import BaseModel
+from schemas.base import ApiModel as BaseModel
+from pydantic import Field, model_validator
 from typing import Literal, Optional, List
 
 
 class HistoryMessage(BaseModel):
     """One earlier chat message, sent by Node (from MongoDB) to rehydrate an expired cache."""
     role: Literal["user", "assistant"]
-    content: str
+    content: str = Field(min_length=1, max_length=64000)
 
 
 class Source(BaseModel):
@@ -65,20 +66,30 @@ class QueryRequest(BaseModel):
     """
     model_config = {"populate_by_name": True}
 
-    question: str
-    sessionId: Optional[str] = None
-    session_id: Optional[str] = None  # Node sends this
+    question: str = Field(min_length=1, max_length=8000, pattern=r"\S")
+    sessionId: Optional[str] = Field(default=None, min_length=1, max_length=128, pattern=r"\S")
+    session_id: Optional[str] = Field(default=None, min_length=1, max_length=128, pattern=r"\S")  # Node sends this
     owner: Optional[str] = None  # C1: opaque HMAC token from Node, never a raw user ID.
     userProfile: Optional[UserProfile] = None
     user_profile: Optional[UserProfile] = None  # Node sends this
     # mode hint from the frontend toggle: "grounded" | "general"
     # Python auto-detects mode from keywords but honours this when provided
-    mode: Optional[str] = None
+    mode: Optional[Literal["grounded", "general"]] = None
     # F7: the last few messages from MongoDB (excluding this question). Used only when Redis
     # has no history for the session, e.g. after the 1-hour TTL.
-    history: Optional[List[HistoryMessage]] = None
-    scopeDocumentKeys: Optional[List[str]] = None
+    history: Optional[List[HistoryMessage]] = Field(default=None, max_length=20)
+    scopeDocumentKeys: Optional[List[str]] = Field(default=None, max_length=5)
     scopeChapter: Optional[str] = None
+
+    @model_validator(mode="after")
+    def valid_aliases(self):
+        if not self.get_session_id():
+            raise ValueError("Session ID is required")
+        if self.sessionId and self.session_id and self.sessionId != self.session_id:
+            raise ValueError("Conflicting session IDs")
+        if self.userProfile and self.user_profile and self.userProfile != self.user_profile:
+            raise ValueError("Conflicting user profiles")
+        return self
 
     def get_history(self) -> List[dict]:
         return [{"role": m.role, "content": m.content} for m in (self.history or [])]

@@ -1,3 +1,4 @@
+import { normalizeMathDelimiters } from "../utils/markdownMath.js";
 import { useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -26,7 +27,7 @@ export default function CitedAnswer({ answer, sources = [] }) {
         rehypePlugins={[rehypeKatex, rehypeHighlight]}
         components={{ a: ({ href, children, ...props }) =>
           <a href={href} target="_blank" rel="noopener noreferrer" {...props}>{children}</a> }}>
-        {linkCitations(answer, sources, apiBase)}
+        {linkCitations(normalizeMathDelimiters(answer), sources, apiBase)}
       </ReactMarkdown>
     </div>
     {groups.size > 0 && <div className="cited-sources" aria-label="Sources">

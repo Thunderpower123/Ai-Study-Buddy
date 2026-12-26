@@ -8,6 +8,7 @@ import { useAuth } from "../utils/AuthContext";
 import Navbar from "../components/dashboard/Navbar";
 import CitedAnswer from "../components/CitedAnswer";
 import ScopePicker from "../components/ScopePicker";
+import { apiErrorMessage } from "../utils/apiError.js";
 import { visionUsageText } from "../utils/documentStatus";
 import {
   getSession, getChatHistory, listDocuments,
@@ -123,8 +124,9 @@ export default function SessionPage() {
         confidence: payload.confidence,
         mode: payload.mode,
       }]);
-    } catch {
-      setMsgs(p => [...p, { role: "assistant", content: "⚠️ Couldn't get a response. Try again.", isError: true }]);
+    } catch (error) {
+      setInput(content);
+      setMsgs(p => [...p.slice(0, -1), { role: "assistant", content: apiErrorMessage(error), isError: true }]);
     } finally { setSending(false); }
   };
 

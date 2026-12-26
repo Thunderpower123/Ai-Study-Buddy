@@ -65,12 +65,12 @@ export const rateLimitStore = {
     },
 };
 
-// by: "ip", "email" or "ip+email". Identifiers are hashed before they reach Redis.
+// by: "ip", "email", "ip+email" or "user" (after verifyJWT). Identifiers are hashed before they reach Redis.
 export function rateLimit({ name, limit, windowSec, by = "ip" }) {
     return async (req, res, next) => {
         const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
         if (by === "email" && !email) return next(); // the controller rejects the missing field
-        const who = by === "ip" ? req.ip : by === "email" ? email : `${req.ip}|${email}`;
+        const who = by === "user" ? String(req.user._id) : by === "ip" ? req.ip : by === "email" ? email : `${req.ip}|${email}`;
         const key = `tb:${name}:${crypto.createHash("sha256").update(String(who)).digest("hex").slice(0, 32)}`;
         const { allowed, retryAfter } = await rateLimitStore.take(key, limit, windowSec);
         if (allowed) return next();

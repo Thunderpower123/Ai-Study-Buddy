@@ -29,8 +29,11 @@ _embed = rag.retrieve.get_embedding
 async def embed_and_record(text):
     """The first embedding retrieve_chunks asks for is queries[0], the (rewritten) question itself (F15/F24).
     Keep that vector so candidate scores can be measured against the same vector the app now uses."""
+    # Query variants now embed concurrently: record request order, not completion order.
+    captured.setdefault("question_text", text)
     vector = await _embed(text)
-    captured.setdefault("question_vector", vector)
+    if text == captured["question_text"]:
+        captured["question_vector"] = vector
     return vector
 
 
@@ -82,13 +85,15 @@ def resolve_selected_files(rows, documents):
 
 async def retrieve(question, history):
     captured.clear()
-    context, sources, confidence, meta = await rag.retrieve.retrieve_chunks(question, SESSION_ID, history, owner="eval")
-    selected = captured.get("selected")
+    trace = {}
+    context, sources, confidence, meta = await rag.retrieve.retrieve_chunks(question, SESSION_ID, history, owner="eval", trace=trace)
+    selected = trace.get("selected")
     if selected is None:  # MMR was skipped
         selected = [{"text": t, "filename": s["filename"] or
                      eval_docs.get(s.get("sourceKey", "").removeprefix("eval-"), "")}
                     for t, s in zip(context.split("\n\n---\n\n"), sources)] if context else []
-    return context, resolve_selected_files(selected, eval_docs), confidence, meta
+    captured["final_selected"] = resolve_selected_files(selected, eval_docs)
+    return context, captured["final_selected"], confidence, meta
 
 
 async def with_retries(errors, call):
@@ -152,6 +157,16 @@ async def run_once(gold, intents, errors, cache, pause, scores):
                 record["candidates"] = candidate_rows(doc_file, evidence)
             if evidence:
                 record.update(item_metrics(evidence, doc_file, selected))
+                physical = []
+                seen = set()
+                for row in selected:
+                    for piece in [{**row, "text": row.get("base_text", row.get("text", ""))}, *row.get("neighbors", [])]:
+                        identity = (piece.get("sourceKey", piece.get("filename")), piece.get("chunk_index"))
+                        if identity in seen: continue
+                        seen.add(identity)
+                        physical.extend(resolve_selected_files([piece], eval_docs))
+                record["physical_passages"] = len(physical)
+                record["physical_metrics"] = item_metrics(evidence, doc_file, physical)
                 if meta is None:  # meta-command sweeps are not comparable to questions
                     unique = {}
                     for c in captured.get("candidates", []):
@@ -167,7 +182,7 @@ async def run_once(gold, intents, errors, cache, pause, scores):
                                 round(float(cosine_similarity(question_vector, c["vector"])), 4))
         records.append(record)
         print(f"  {item['id']} {item['category']:12} recall={record.get('recall', '-')}"
-              f"{'  ERROR' if error else ''}")
+              f"{'  ERROR' if error else ''}", flush=True)
         await asyncio.sleep(pause)
 
     rows = []

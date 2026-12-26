@@ -8,7 +8,7 @@ from llm import groq_client, openai_client
 
 
 def _completion(text="ok"):
-    return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=text))])
+    return SimpleNamespace(choices=[SimpleNamespace(finish_reason="stop", message=SimpleNamespace(content=text))])
 
 
 def test_groq_model_from_config_and_logged(monkeypatch):

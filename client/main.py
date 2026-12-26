@@ -1,15 +1,28 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from config.settings import settings
+from utils.security import SecurityHeadersMiddleware
 from routes.ingest import router as ingest_router
 from routes.query import router as query_router
 from routes.delete_namespace import router as delete_namespace_router
 from routes.delete_document import router as delete_document_router
-from chatbot.intent_detector import warmup_intent_cache
+from chatbot.intent_detector import cache_ready, warmup_intent_cache
+
+IS_PRODUCTION = settings.NODE_ENV.strip().lower() == "production"
+
+class SecureFastAPI(FastAPI):
+    def build_middleware_stack(self):
+        # Outside ServerErrorMiddleware so unhandled 500s also carry headers.
+        return SecurityHeadersMiddleware(super().build_middleware_stack(), production=IS_PRODUCTION)
+
 
 # Create the FastAPI app
 # title and version appear in the auto-generated docs at localhost:8001/docs
-app = FastAPI(
+app = SecureFastAPI(
     title="AI Study Buddy — Python Client",
     version="0.2.0",
+    docs_url=None if IS_PRODUCTION else "/docs",
+    redoc_url=None if IS_PRODUCTION else "/redoc",
+    openapi_url=None if IS_PRODUCTION else "/openapi.json",
     description="RAG pipeline service. Handles document ingestion and AI-powered querying."
 )
 
@@ -30,6 +43,16 @@ async def startup():
     Without this, the first query after server start pays the init cost (~2-3s).
     """
     await warmup_intent_cache()
+
+
+@app.get("/ready")
+async def ready():
+    """C8: 503 until the intent seeds are loaded. Each call retries a failed warmup."""
+    if not cache_ready():
+        await warmup_intent_cache()
+    if not cache_ready():
+        raise HTTPException(status_code=503, detail="Intent cache not ready")
+    return {"status": "ready"}
 
 
 @app.get("/health")

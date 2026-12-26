@@ -1,4 +1,5 @@
 import re
+from chatbot.task_intent import explicit_detail
 from typing import Optional, List
 
 from chatbot.intent_detector import detect_intent, detect_extended_mode_semantic
@@ -65,7 +66,7 @@ DETAIL_KEYWORDS = [
 def detect_detail_mode(question: str) -> bool:
     """Returns True if the user wants an in-depth explanation. Sync — still keyword-based."""
     q = question.lower()
-    return any(kw in q for kw in DETAIL_KEYWORDS)
+    return explicit_detail(question) or any(kw in q for kw in DETAIL_KEYWORDS)
 
 
 # ─────────────────────────────────────────────────────────────────────────────

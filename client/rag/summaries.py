@@ -5,7 +5,7 @@ from collections import OrderedDict
 from typing import Awaitable, Callable
 
 from config.settings import settings
-from llm.openai_client import client
+from llm.openai_client import background_client as client
 
 
 async def summarize_text(text: str, label: str) -> str:

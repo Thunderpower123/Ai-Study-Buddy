@@ -1,4 +1,5 @@
 import re
+import asyncio
 from typing import List
 
 from fastapi import HTTPException
@@ -8,6 +9,7 @@ from rag.retrieve import retrieve_chunks
 from chatbot.prompt_builder import build_prompt, get_node_mode, is_greeting
 from chatbot.message_router import route_message
 from llm.openai_client import get_chat_response
+from cache.usage_limits import META_COMMANDS, budget_left, current_owner, refund_meta, take_meta
 
 from schemas.query import QueryRequest, QueryResponse, Source
 from utils.logging import get_logger
@@ -20,7 +22,9 @@ _REFUSAL = re.compile(r"(?:from your notes:\s*)?i could not find (?:that|this) i
 
 async def run_chat(body: QueryRequest) -> QueryResponse:
 
+    charged_meta = False
     try:
+        current_owner.set(body.owner or "")
         session_id = body.get_session_id()
         user_profile = body.get_user_profile()
         question = body.question
@@ -56,6 +60,10 @@ async def run_chat(body: QueryRequest) -> QueryResponse:
                 sources=[],
                 confidence=None,
             )
+
+        # C6: everything below can call a paid model
+        if not await budget_left():
+            raise HTTPException(status_code=429, detail="Daily capacity reached. Please try again tomorrow.")
 
         if route == "general_question" and mode_hint == "general":
             answer = await get_chat_response([
@@ -120,6 +128,12 @@ async def run_chat(body: QueryRequest) -> QueryResponse:
                 confidence="low"
             )
 
+        # C6: meta-commands cost more, so they have their own daily limit
+        if meta in META_COMMANDS:
+            if not await take_meta(body.owner or session_id):
+                raise HTTPException(status_code=429, detail="Daily limit for notes, quizzes and summaries reached.")
+            charged_meta = True
+
         # Step 4: Build prompt
         # build_prompt is ASYNC — must be awaited
         # Pass meta so build_prompt doesn't need to re-detect intent either
@@ -173,7 +187,17 @@ async def run_chat(body: QueryRequest) -> QueryResponse:
             confidence=confidence
         )
 
+    except asyncio.CancelledError:
+        if charged_meta:
+            await refund_meta(body.owner or session_id)
+        raise
+    except HTTPException:
+        if charged_meta:
+            await refund_meta(body.owner or session_id)
+        raise
     except Exception as e:
+        if charged_meta:
+            await refund_meta(body.owner or session_id)
         # F18: a real error status, so Node can tell failure from an answer.
         # The detail is generic on purpose; the cause is only in the log.
         logger.error(f"Chat pipeline failed: {e}")

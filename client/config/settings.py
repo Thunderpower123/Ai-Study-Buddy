@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 from typing import Annotated
 
-from pydantic import StringConstraints, ValidationError
+from pydantic import Field, StringConstraints, ValidationError
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # client/.env regardless of the working directory. ENV_FILE overrides it (tests, deploys).
@@ -34,6 +34,11 @@ class Settings(BaseSettings):
     OPENAI_CHAT_MODEL: str = "gpt-6-luna"
     OPENAI_EMBEDDING_MODEL: str = "text-embedding-3-small"
     VISION_BUDGET_USD: float = 0.50  # Estimated per-document limit for opt-in vision extraction.
+
+    # Set NODE_ENV=production in deployments to disable API documentation.
+    NODE_ENV: str = "development"
+
+    QUERY_DEADLINE_SECONDS: float = Field(default=110.0, gt=0, lt=120)
 
     PORT: int = 8001
     BACKEND_URL: str = "http://localhost:8000"

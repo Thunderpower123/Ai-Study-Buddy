@@ -36,6 +36,9 @@ NEIGHBOR_TOKEN_BUDGET = 1200
 RELEVANCE_MARGIN = 0.10
 MIN_PASSAGES = 2
 
+def minimum_passages(question, history):
+    return MIN_PASSAGES if history or re.search(r"\b(?:and|while|both|compare)\b", question, re.I) else 1
+
 
 def source_section(row: Dict) -> str:
     """Human-readable location from indexed page/slide metadata."""
@@ -95,8 +98,10 @@ async def expand_adjacent_formula_chunks(session_id: str, selected: List[Dict], 
                 continue
             remaining -= cost
             nearby.append(body)
+            parent.setdefault("neighbors", []).append(dict(metadata))
             seen.add(identity)
         if nearby:
+            parent.setdefault("base_text", parent["text"])
             parent["text"] = "\n\n".join([parent["text"], *nearby])
     return selected
 
@@ -253,6 +258,7 @@ async def retrieve_chunks(
     owner: str | None = None,
     source_keys: List[str] | None = None,
     chapter_key: str | None = None,
+    trace: dict | None = None,
 ) -> Tuple[str, List[Dict], str, Optional[str]]:
     """
     Full retrieval pipeline.
@@ -320,9 +326,9 @@ async def retrieve_chunks(
         # F15: variant text -> vector, kept so Step 5 (MMR) does not embed the
         # rewritten question a second time.
         query_vectors: Dict[str, list] = {}
-        for q in queries:
+        vectors = await asyncio.gather(*(get_embedding(q) for q in queries))
+        for q, query_vector in zip(queries, vectors):
             logger.info(f"Embedding + searching: '{q[:60]}'")
-            query_vector = await get_embedding(q)
             query_vectors[q] = query_vector
             if not query_vector:
                 logger.warning(f"Empty embedding returned for query variant: '{q[:60]}'")
@@ -414,7 +420,7 @@ async def retrieve_chunks(
 
         if meta is None and not is_detail and relevance_from_question_vector:
             cutoff = max(r["relevance"] for r in selected) - RELEVANCE_MARGIN
-            selected[:] = [r for i, r in enumerate(selected) if i < MIN_PASSAGES or r["relevance"] >= cutoff]
+            selected[:] = [r for i, r in enumerate(selected) if i < minimum_passages(question, chat_history) or r["relevance"] >= cutoff]
 
         # Preserve precise literal anchors even when an unrelated vector scores higher.
         selected_ids = {(row.get("sourceKey"), row.get("chunk_index")) for row in selected}
@@ -433,6 +439,9 @@ async def retrieve_chunks(
                 selected = await expand_adjacent_formula_chunks(session_id, selected, owner)
             else:
                 await expand_adjacent_formula_chunks(session_id, selected[:2], owner, already=selected)
+
+        if trace is not None:
+            trace["selected"] = [dict(row) for row in selected]
 
         # Step 6: Build context string
         context_chunks = [f"[{i}] {r.get('text', '').strip()}" for i, r in enumerate(selected, 1) if r.get("text")]

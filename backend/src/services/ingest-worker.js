@@ -9,13 +9,13 @@ const LEASE_MS = 12 * 60 * 1000;
 const MAX_ATTEMPTS = 3;
 let active = false;
 
-export async function processNextIngestJob() {
+export async function processNextIngestJob({ jobId } = {}) {
   if (active) return false;
   active = true;
   let heartbeat;
   try {
     const now = new Date();
-    const exhausted = await IngestJob.find({ status: "processing", leaseUntil: { $lt: now },
+    const exhausted = await IngestJob.find({ ...(jobId ? { _id: jobId } : {}), status: "processing", leaseUntil: { $lt: now },
       attempts: { $gte: MAX_ATTEMPTS } }).select("_id documentId").lean();
     for (const stale of exhausted) {
       await IngestJob.updateOne({ _id: stale._id, status: "processing" },
@@ -24,6 +24,7 @@ export async function processNextIngestJob() {
         { $set: { status: "failed", error: "Ingestion stopped; please upload again" } });
     }
     const job = await IngestJob.findOneAndUpdate({
+      ...(jobId ? { _id: jobId } : {}),
       attempts: { $lt: MAX_ATTEMPTS },
       $or: [{ status: "pending" }, { status: "processing", leaseUntil: { $lt: now } }],
     }, { $set: { status: "processing", leaseUntil: new Date(Date.now() + LEASE_MS) },
@@ -88,10 +89,20 @@ export async function processNextIngestJob() {
   }
 }
 
-export function startIngestWorker() {
-  const timer = setInterval(() => processNextIngestJob().catch(error =>
-    console.error("Ingest worker failed:", error.message)), 2000);
+export function startIngestWorker({ processJob = processNextIngestJob, intervalMs = 2000 } = {}) {
+  let stopped = false;
+  let pending = null;
+  const tick = () => {
+    if (stopped || pending) return;
+    pending = Promise.resolve().then(processJob).catch(error =>
+      console.error("Ingest worker failed:", error.message)).finally(() => { pending = null; });
+  };
+  const timer = setInterval(tick, intervalMs);
   timer.unref();
-  return () => clearInterval(timer);
+  return async () => {
+    stopped = true;
+    clearInterval(timer);
+    if (pending) await pending;
+  };
 }
 

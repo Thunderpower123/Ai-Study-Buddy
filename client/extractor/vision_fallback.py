@@ -5,7 +5,7 @@ import re
 import fitz
 
 from config.settings import settings
-from llm.openai_client import client
+from llm.openai_client import background_client as client
 from utils.logging import get_logger
 
 logger = get_logger(__name__)

@@ -1,4 +1,5 @@
-from pydantic import BaseModel
+from schemas.base import ApiModel as BaseModel
+from pydantic import Field
 
 
 class DeleteNamespaceRequest(BaseModel):
@@ -9,7 +10,7 @@ class DeleteNamespaceRequest(BaseModel):
         Deleting the namespace removes ALL vectors for every document in that session.
         Called by session.controller.js before deleting the Session document.
     """
-    sessionId: str
+    sessionId: str = Field(min_length=1, max_length=128, pattern=r"\S")
 
 
 class DeleteNamespaceResponse(BaseModel):
@@ -25,8 +26,8 @@ class DeleteDocumentRequest(BaseModel):
     documentId: Filters and deletes only vectors whose metadata.documentId
                 matches this value. Other documents in the session are untouched.
     """
-    sessionId: str
-    documentId: str
+    sessionId: str = Field(min_length=1, max_length=128, pattern=r"\S")
+    documentId: str = Field(min_length=1, max_length=128, pattern=r"\S")
 
 
 class DeleteDocumentResponse(BaseModel):

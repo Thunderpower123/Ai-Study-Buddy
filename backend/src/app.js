@@ -1,7 +1,9 @@
 import express from 'express';
+import { validateApiRequest } from './middleware/validate.js';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import multer from 'multer';
+import { securityHeaders } from './middleware/security.js';
 
 import authRouter    from "./routes/auth.route.js";
 import studentRoutes from "./routes/student.route.js";
@@ -14,6 +16,8 @@ import { requestId, errorHandler } from "./middleware/errorHandler.js";
 
 
 const app = express();
+app.disable("x-powered-by");
+app.use(securityHeaders);
 
 // F17: request id on every request (returned in X-Request-Id and in error bodies)
 app.use(requestId);
@@ -25,7 +29,8 @@ app.use(cors({
     origin: process.env.CORS_ORIGIN || "http://localhost:5173",
     credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization", "x-service-key"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+    exposedHeaders: ["X-Request-Id"],
 }));
 
 // JSON limit: chat messages and profile data are small.
@@ -35,6 +40,7 @@ app.use(cors({
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true, limit: "1mb" }));
 app.use(cookieParser());
+app.use("/api", validateApiRequest);
 
 // --------------------
 // Routes
